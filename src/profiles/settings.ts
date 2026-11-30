@@ -460,7 +460,6 @@ export const PROCESS_PARAMS: ParamDef[] = [
   { key: 'single_extruder_multi_material_priming', label: 'Prime all printing extruders', tab: 'Others', group: 'Prime tower', type: 'bool', def: false, advanced: true, disabledWhen: noTower, tip: 'At the start of the print every filament used is primed with a line along the front edge of the bed.' },
   { key: 'preheat_steps', label: 'Preheat steps', tab: 'Others', group: 'Prime tower', type: 'int', min: 1, max: 10, def: 1, advanced: true, tip: 'Tool changers: the preheat of a parked head is written as this many commands spread over the preheat time (Prusa XL). 1 for other printers.' },
   { key: 'flush_volume', label: 'Flush volume', tab: 'Others', group: 'Prime tower', type: 'float', unit: 'mm³', min: 0, max: 2000, def: 280, advanced: true, tip: 'Filament purged when changing colour if the flushing-volume matrix has no value (into the chute on A1/P1/X1/H2 printers, onto the tower on manual-change printers).' },
-  { key: 'mmu_paint_depth', label: 'Artwork colour depth', tab: 'Others', group: 'Prime tower', type: 'float', unit: 'mm', min: 0.4, max: 10, step: 0.1, def: 1.5, advanced: true, tip: 'How deep Patternex artwork set to "paint depth" reaches in from the surface. Colour paint uses "Maximum width of a segmented region".' },
 
   { key: 'flush_into_infill', label: 'Flush into objects\' infill', tab: 'Others', group: 'Flush options', type: 'bool', def: false, tip: 'After a filament change, the sparse infill still to be printed is printed with the new filament and counted as flush, so less is wasted.' },
   { key: 'flush_into_objects', label: 'Flush into this object', tab: 'Others', group: 'Flush options', type: 'bool', def: false, advanced: true, tip: 'Per object: the whole object is printed right after filament changes and counted as flush. Its colour will be mixed.' },
@@ -550,7 +549,7 @@ export const GLOBAL_ONLY_KEYS = new Set([
   'wipe_tower_rotation_angle', 'wipe_tower_wall_type', 'wipe_tower_cone_angle', 'wipe_tower_extra_flow', 'wipe_tower_extra_spacing', 'wipe_tower_bridging', 'wipe_tower_max_purge_speed',
   'wipe_tower_no_sparse_layers', 'wipe_tower_sparse_layers_combination', 'prime_tower_enable_framework', 'wipe_tower_filament', 'wiping_volumes_extruders', 'single_extruder_multi_material_priming', 'preheat_steps',
   'default_junction_deviation', 'process_change_extrusion_role_gcode',
-  'flush_volume', 'mmu_paint_depth', 'flush_into_infill', 'flush_into_support', 'slicing_mode', 'print_sequence', 'spiral_mode', 'spiral_mode_smooth', 'spiral_mode_max_xy_smoothing',
+  'flush_volume', 'flush_into_infill', 'flush_into_support', 'slicing_mode', 'print_sequence', 'spiral_mode', 'spiral_mode_smooth', 'spiral_mode_max_xy_smoothing',
   'timelapse_type', 'reduce_infill_retraction_mode', 'gcode_add_line_number', 'exclude_object', 'filename_format', 'process_notes', 'enable_arc_fitting', 'resolution',
 ]);
 /** Settings that may be overridden per object (Objects tab). */

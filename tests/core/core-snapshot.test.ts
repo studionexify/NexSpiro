@@ -1,5 +1,7 @@
 // Core v0.3 safety net: G-code for the 4 target machines must stay byte-identical while optional modules are removed.
-// Hashes in core-snapshot.json were captured on v0.2-final. Regenerate only on purpose: UPDATE_CORE_SNAPSHOT=1.
+// Hashes in core-snapshot.json were captured on v0.2-final, then regenerated once when the Patternex-only setting
+// `mmu_paint_depth` was dropped from the schema (verified by diff: that single `; mmu_paint_depth = 1.5` config-block
+// comment is the ONLY difference to v0.2-final output; every move is identical). Regenerate only on purpose: UPDATE_CORE_SNAPSHOT=1.
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';

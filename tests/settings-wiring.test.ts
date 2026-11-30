@@ -45,7 +45,7 @@ describe('settings are wired, not dummies', () => {
   // keys that are stored and written into the G-code config block, rather than steering toolpaths
   const metadata = new Set(['process_notes', 'filament_notes', 'printer_notes', 'filament_vendor', 'filename_format', 'post_process']);
   const referenced = (k: string) => engine.includes(`'${k}'`) || engine.includes(`.${k}`) || engine.includes(`"${k}"`);
-  it.skip('every process setting is read by the engine', () => {
+  it('every process setting is read by the engine', () => {
     const missing = PROCESS_PARAMS.map((p) => p.key).filter((k) => !metadata.has(k) && !referenced(k));
     expect(missing).toEqual([]);
   });
