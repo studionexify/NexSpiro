@@ -4,3 +4,6 @@ release/
 electron/dist/
 out/
 desktop-build/
+tests/golden/out/
+tests/golden/models/stress-1m.stl
+tests/golden/ref/*.gcode

@@ -1,0 +1,70 @@
+{
+ "bbl-a1": {
+  "machine": {
+   "name": "Bambu Lab A1 0.4 nozzle",
+   "source": "resources/profiles/BBL/machine/Bambu Lab A1 0.4 nozzle.json",
+   "keys": 93
+  },
+  "process": {
+   "name": "0.20mm Standard @BBL A1",
+   "source": "resources/profiles/BBL/process/0.20mm Standard @BBL A1.json",
+   "keys": 196
+  },
+  "filament": {
+   "name": "Bambu PLA Basic @BBL A1",
+   "source": "resources/profiles/BBL/filament/Bambu PLA Basic @BBL A1.json",
+   "keys": 76
+  }
+ },
+ "bbl-p1s": {
+  "machine": {
+   "name": "Bambu Lab P1S 0.4 nozzle",
+   "source": "resources/profiles/BBL/machine/Bambu Lab P1S 0.4 nozzle.json",
+   "keys": 96
+  },
+  "process": {
+   "name": "0.20mm Standard @BBL P1P",
+   "source": "resources/profiles/BBL/process/0.20mm Standard @BBL P1P.json",
+   "keys": 198
+  },
+  "filament": {
+   "name": "Bambu PLA Basic @BBL P1P",
+   "source": "resources/profiles/BBL/filament/P1P/Bambu PLA Basic @BBL P1P.json",
+   "keys": 79
+  }
+ },
+ "snapmaker-u1": {
+  "machine": {
+   "name": "Snapmaker U1 (0.4 nozzle)",
+   "source": "resources/profiles/Snapmaker/machine/Snapmaker U1 (0.4 nozzle).json",
+   "keys": 93
+  },
+  "process": {
+   "name": "0.20 Standard @Snapmaker U1 (0.4 nozzle)",
+   "source": "resources/profiles/Snapmaker/process/0.20 Standard @Snapmaker U1 (0.4 nozzle).json",
+   "keys": 121
+  },
+  "filament": {
+   "name": "Generic PLA @U1 0.4 nozzle",
+   "source": "resources/profiles/Snapmaker/filament/Generic PLA @U1 0.4 nozzle.json",
+   "keys": 73
+  }
+ },
+ "elegoo-neptune4max": {
+  "machine": {
+   "name": "Elegoo Neptune 4 Max 0.4 nozzle",
+   "source": "resources/profiles/Elegoo/machine/EN4SERIES/Elegoo Neptune 4 Max 0.4 nozzle.json",
+   "keys": 83
+  },
+  "process": {
+   "name": "0.20mm Standard @Elegoo N4Max 0.4 nozzle",
+   "source": "resources/profiles/Elegoo/process/EN4SERIES/0.20mm Standard @Elegoo N4Max 0.4 nozzle.json",
+   "keys": 199
+  },
+  "filament": {
+   "name": "Elegoo PLA @EN4 Series",
+   "source": "resources/profiles/Elegoo/filament/EN4SERIES/Elegoo PLA @EN4 Series.json",
+   "keys": 71
+  }
+ }
+}
