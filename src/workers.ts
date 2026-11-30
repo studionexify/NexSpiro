@@ -6,9 +6,8 @@
 // and later workers start from that in-memory copy, which always matches the page's own code.
 import slicerUrl from './engine/worker.ts?worker&url';
 import nestUrl from './engine/nestWorker.ts?worker&url';
-import analysisUrl from './engine/advanced/analysisWorker.ts?worker&url';
 
-export const WORKERS = { slicer: slicerUrl, nest: nestUrl, analysis: analysisUrl } as const;
+export const WORKERS = { slicer: slicerUrl, nest: nestUrl } as const;
 export type WorkerName = keyof typeof WORKERS;
 
 const blobs = new Map<WorkerName, string>();

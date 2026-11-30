@@ -9,8 +9,6 @@ import { newId, useStore, type SceneObject } from '../src/state/store';
 import { addWallPart, centreOnBed, primitive, PRIMITIVE_CHORD_TOL, setPartWall, shellPrimitive } from '../src/state/ops';
 import { addShape, pieces } from '../src/state/objectOps';
 import { bakedWorldMesh } from '../src/state/tools';
-import { layerPhase, waveValue } from '../src/plugins/motionex/modifier';
-import type { MotionBrush } from '../src/plugins/motionex/model';
 
 const S = () => useStore.getState();
 function reset(...objs: SceneObject[]) {
@@ -117,30 +115,6 @@ describe('wall cutters and wall shells', () => {
     p = S().objects[0].parts![0];
     expect(p.prim?.wall).toBe(1.2);
     expect(p.name).toMatch(/1\.2 mm/);
-  });
-});
-
-describe('Motionex lead/lag wave', () => {
-  const brush = (layers: MotionBrush['layers']) => ({ layers } as MotionBrush);
-  it('wave shapes run lead → 0 → lag → 0', () => {
-    for (const s of ['sine', 'triangle', 'rounded'] as const) {
-      expect(waveValue(s, 0)).toBeCloseTo(0, 6);
-      expect(waveValue(s, 0.25)).toBeCloseTo(1, 6);
-      expect(waveValue(s, 0.75)).toBeCloseTo(-1, 6);
-    }
-    expect(waveValue('square', 0.1)).toBe(1);
-    expect(waveValue('square', 0.6)).toBe(-1);
-  });
-  it('lead and lag amounts are separate', () => {
-    const e = { shift_deg: 40, lag_deg: 10, mode: 'wave' as const, wave_shape: 'triangle' as const, every: 8, band_on: 0, band_off: 0 };
-    expect(layerPhase(brush(e), 2)).toBeCloseTo(40, 6);
-    expect(layerPhase(brush(e), 6)).toBeCloseTo(-10, 6);
-  });
-  it('alternate keeps its old behaviour without a lag and lags with one', () => {
-    const e = { shift_deg: 180, mode: 'alternate' as const, every: 1, band_on: 0, band_off: 0 };
-    expect(layerPhase(brush(e), 0)).toBe(0);
-    expect(layerPhase(brush(e), 1)).toBe(180);
-    expect(layerPhase(brush({ ...e, lag_deg: 30 }), 0)).toBe(-30);
   });
 });
 

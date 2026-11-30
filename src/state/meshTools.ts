@@ -10,7 +10,7 @@ import { dropToBed, edgeSelHistory, useStore, worldBounds, type ObjectPaint, typ
 function remapPaint(p: ObjectPaint | undefined, src: Uint32Array): ObjectPaint | undefined {
   if (!p) return p;
   const out: ObjectPaint = {};
-  for (const k of ['support', 'seam', 'color', 'motion', 'adv'] as const) if (p[k]) out[k] = remapTriArray(p[k], src);
+  for (const k of ['support', 'seam', 'color'] as const) if (p[k]) out[k] = remapTriArray(p[k], src);
   return out;
 }
 

@@ -5,21 +5,12 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { slice, slotFromConfig } from '../../src/engine/slicer';
-import { TECHS, type TechDef } from '../../src/engine/advanced/techs';
-import { PRESETS as MOTION_PRESETS } from '../../src/plugins/motionex/presets';
-import { defaultToolhead } from '../../src/plugins/motionex/core/toolhead';
-import { DEFAULT_OPTIONS } from '../../src/plugins/motionex/modifier';
-import { preset as hanexPreset } from '../../src/plugins/hanex/core/profile';
-import { DEFAULT_BULNEX } from '../../src/plugins/bulnex/model';
-import { builtinPattern, newPlacement } from '../../src/plugins/patternex';
-import { adv, paintBy } from '../advanced/helpers';
-import { indexed, dome } from '../advanced/shapes';
 import { box, cylinder, tee } from '../fixtures';
 import type { Config } from '../../src/profiles/settings';
 import {
   LINE_WIDTH_KEYS, PLANAR_THETA_MAX_DEG, PRINTER, PROFILE_BOUNDARY, PROFILE_EXTREME, PROFILES,
-  advRampLimit, plungeFor, cfgWith, errorRow, M, meshOf, outerWallWidth, pointsOf, REPORT_FIRST_FAILURES,
-  specParams, standardRows, statusRow, toRows, type Profile, type Row, type VolCtx,
+  cfgWith, errorRow, M, meshOf, outerWallWidth, pointsOf, REPORT_FIRST_FAILURES,
+  standardRows, toRows, type Profile, type Row, type VolCtx,
 } from './runner';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -103,193 +94,8 @@ function coreRun(kind: CoreKind) {
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// 2. Every Advanced technology, enabled alone, with the fixture and machine it needs to RUN (see advCase)
-// ---------------------------------------------------------------------------------------------------------
-const CAUSTIC = { width: 8, height: 8, pixels: Array.from({ length: 64 }, (_, k) => ((k % 8) < 4 ? 1 : 0)), throwMm: 300, mode: 'lens' as const };
-
-interface AdvCase {
-  printer: string; intent: Intent; mesh: any; ov: Record<string, unknown>;
-  filamentId?: string; filaments?: unknown[]; extra?: Record<string, unknown>;
-  techs?: string[]; params?: Record<string, Record<string, number | boolean | string>>;
-}
-
-/**
- * Setup per technology: the machine, intent and shape from tests/advanced/phase*.test.ts (the setups those tests
- * prove RUN). Default techs keep the v1 setup (20 mm cube, A1, structural).
- */
-function advCase(id: string, profile: Profile): AdvCase {
-  const tiny = profile === PROFILE_BOUNDARY;
-  const ov = boundaryOv(profile);
-  const s = tiny ? 6 : 20;
-  const base: AdvCase = { printer: PRINTER, intent: 'structural', mesh: meshOf(box(100, 100, 0, s, s, s)), ov };
-  switch (id) {
-    case 'conformal_layers': return { ...base, printer: 'bbl-x1c', intent: 'aesthetic', mesh: meshOf(dome(100, 100, 20, 8, 4)) };
-    case 'subvoxel_aa': return { ...base, printer: 'bbl-x1c', mesh: meshOf(dome(100, 100, 20, 8, 4)) };
-    case 'corner_overshoot': return { ...base, printer: 'creality-ender3v2', intent: 'aesthetic', mesh: meshOf(cylinder(100, 100, 12, 6, 3)) };
-    case 'dovetail': {
-      // Two materials painted per triangle (paint.color = filament index + 1) on an AMS machine.
-      const m: any = indexed(box(110, 80, 0, 30, 30, 10), 'b');
-      m.paint = { color: paintBy(m, (x) => (x < 125 ? 1 : 2)) }; // left half filament 1, right half filament 2
-      const a = slotFromConfig(cfgWith('bbl-x1c', {}));
-      return { ...base, printer: 'bbl-x1c', mesh: m, ov: { ...ov, has_ams: true }, filaments: [a, { ...a, name: 'Black', color: '#111111' }] };
-    }
-    case 'sgd_slicing': return { ...base, printer: 'bbl-x1c', intent: 'aesthetic', mesh: meshOf(tee(100, 100)) };
-    case 'gloss_modulation': {
-      const m: any = indexed(box(80, 80, 0, 30, 30, 10), 'b');
-      m.paint = { adv: paintBy(m, (x) => (x < 95 ? 3 : 4)) };
-      return { ...base, printer: 'bbl-x1c', intent: 'optical', mesh: m };
-    }
-    case 'foam_control': return { ...base, printer: 'bbl-x1c', intent: 'acoustic', filamentId: 'generic-lw-pla', mesh: meshOf(box(70, 70, 0, 70, 70, 8)) };
-    case 'knot_braiding': return { ...base, printer: 'bbl-x1c', ov: { ...ov, wall_loops: 4 }, mesh: meshOf(cylinder(100, 100, 12, 8)) };
-    case 'harmonic_dome': return { ...base, printer: 'bbl-x1c', mesh: meshOf(dome(100, 100, 20, 8, 4)) };
-    case 'conformal_ironing': return { ...base, printer: 'bbl-x1c', mesh: meshOf(dome(100, 100, 20, 8, 2.5)) };
-    case 'monge_ampere': return { ...base, printer: 'bbl-x1c', intent: 'optical', mesh: meshOf(box(80, 80, 0, 40, 40, 6)), extra: { caustic: CAUSTIC } };
-    case 'spinor_fields': return {
-      ...base, printer: 'bbl-x1c', mesh: meshOf(box(80, 80, 0, 30, 30, 10)),
-      techs: ['fea_stress', 'spinor_fields'], params: { fea_stress: { threshold: 0, family: 'max' } },
-    };
-    case 'co_molding': return { ...base, printer: 'bbl-x1c', mesh: meshOf(box(80, 80, 0, 40, 40, 20)) };
-    case 'tangent_entry': return { ...base, printer: 'bbl-p1s', mesh: meshOf(box(90, 90, 0, 30, 30, 8)) };
-    case 'band_gap': return { ...base, printer: 'bbl-x1c', intent: 'acoustic', mesh: meshOf(box(70, 70, 0, 60, 60, 10)) };
-    default: return base;
-  }
-}
-
-function advRun(tech: TechDef) {
-  return (profile: Profile): Row[] => {
-    const c = advCase(tech.id, profile);
-    const params = specParams(tech.params, profile);
-    const { out, rep } = adv(c.mesh, c.printer, (c.techs ?? [tech.id]) as any, c.intent, {
-      overrides: c.ov,
-      ...(c.filamentId ? { filamentId: c.filamentId } : {}),
-      ...(c.filaments ? { filaments: c.filaments } : {}),
-      ...(c.extra ? { extra: c.extra } : {}),
-      params: { ...(c.params ?? {}), ...(params ? { [tech.id]: params } : {}) },
-    });
-    const cfg = cfgWith(c.printer, c.ov, c.filamentId);
-    const t = rep.get(tech.id);
-    const { moves, ctx, results } = standardRows(out, cfg, advRampLimit(c.printer, cfg), plungeFor(c.printer, cfg));
-    if (tech.id === 'z_weave') results.push(zWeaveCheck(moves, cfg, profile));
-    return [statusRow(t?.status, t?.reason, profile), ...finish(results, moves, ctx)];
-  };
-}
-
-// ---------------------------------------------------------------------------------------------------------
-// 3. Engine plugins (manifest section 6b recipes)
-// ---------------------------------------------------------------------------------------------------------
-const SINE = MOTION_PRESETS.find((b) => b.id === 'preset-sine')!;
-
-/**
- * Motionex 'sine' preset: a steady lateral wave on the outer wall (no per-layer phase flip), so the XY check is
- * the spirographic signature only (no alternating-phase weave to test).
- */
-function motionexRun(profile: Profile): Row[] {
-  const tiny = profile === PROFILE_BOUNDARY;
-  const R = tiny ? 3 : 10, H = tiny ? 6 : 20;
-  const amp = profile === PROFILE_EXTREME ? 2.0 : tiny ? 0.05 : SINE.amplitude;
-  const period = profile === PROFILE_EXTREME ? 2 : tiny ? 2 : SINE.period_mm;
-  const brush = { ...SINE, amplitude: amp, period_mm: period };
-  const cfg = cfgWith('bbl-x1c', { enable_arc_fitting: false, ...boundaryOv(profile) });
-  const mx = {
-    applications: [{ brush_id: SINE.id, target: { type: 'body', walls: 'outer' }, mask: { z_start: 2, z_end: 1e4, fade_in_mm: 0, fade_out_mm: 0 }, order: 0, blend: 'add', enabled: true }],
-    brushes: [brush], options: DEFAULT_OPTIONS, collisionMode: 'clamp', toolhead: defaultToolhead('bbl-x1c'), printerId: 'bbl-x1c',
-  };
-  const out = slice([meshOf(cylinder(100, 100, R, H))], cfg, () => {}, { plugins: { motionex: mx } });
-  const { moves, ctx, results } = standardRows(out, cfg, PLANAR_THETA_MAX_DEG);
-  const Rwall = R - outerWallWidth(cfg) / 2;
-  const lobes = Math.round((2 * Math.PI * Rwall) / period);
-  const modulated = [...new Set(pointsOf(moves, 'outer wall').filter((p) => p.z >= MOTION_Z_START).map((p) => p.layer))];
-  results.push(M.checkSpiroSignature(pointsOf(moves, 'outer wall'), { center: { x: 100, y: 100 }, lobes, amplitude: amp, layers: modulated }));
-  return finish(results, moves, ctx);
-}
-
-function hanexRun(profile: Profile): Row[] {
-  const tiny = profile === PROFILE_BOUNDARY;
-  const cfg = cfgWith(PRINTER, boundaryOv(profile));
-  const p = profile === PROFILE_EXTREME ? { tipDiameter: 2.5, minArea: 50 } : tiny ? { tipDiameter: 0.4, minArea: 0 } : { tipDiameter: 1.0, minArea: 4 };
-  const soup = tiny ? box(100, 100, 0, 6, 6, 6) : tee(100, 100);
-  const out = slice([meshOf(soup)], cfg, () => {}, { plugins: { hanex: { profile: hanexPreset('hanex-pla'), ...p } } });
-  const { moves, ctx, results } = standardRows(out, cfg, PLANAR_THETA_MAX_DEG);
-  return finish(results, moves, ctx);
-}
-
-function bulnexRun(profile: Profile): Row[] {
-  const tiny = profile === PROFILE_BOUNDARY;
-  const cfg = cfgWith(PRINTER, boundaryOv(profile));
-  const b = profile === PROFILE_EXTREME
-    ? { ...DEFAULT_BULNEX, cycles: 9, passes: 4, pushHeightPct: 0.9, coolWaitMin: 15 }
-    : tiny ? { ...DEFAULT_BULNEX, cycles: 1, passes: 1, pushHeightPct: 0.05, coolWaitMin: 0 }
-      : { ...DEFAULT_BULNEX, cycles: 3, passes: 2, coolWaitMin: 2 };
-  const soup = tiny ? box(120, 20, 0, 6, 6, 6) : box(120, 20, 0, 16, 16, 12);
-  const out = slice([meshOf(soup)], cfg, () => {}, { plugins: { bulnex: b } });
-  const { moves, ctx, results } = standardRows(out, cfg, PLANAR_THETA_MAX_DEG);
-  return finish(results, moves, ctx);
-}
-
-function patternexRun(profile: Profile): Row[] {
-  const tiny = profile === PROFILE_BOUNDARY;
-  const cfg = cfgWith('bbl-p1s', boundaryOv(profile));
-  const a = slotFromConfig(cfg);
-  const filaments = [a, { ...a, name: 'Black', color: '#111111' }, { ...a, name: 'Red', color: '#ff0000' }];
-  const pattern = builtinPattern('dots');
-  const top = tiny ? 6 : 4;
-  const at = tiny ? 63 : 70;
-  const scale = profile === PROFILE_EXTREME ? 1.8 : tiny ? 0.3 : 1;
-  const placement = {
-    ...newPlacement('p1', pattern, 'm:0', [at, at, top], [0, 0, 1]),
-    object: 0, position_xyz: [at, at, top], projection_axis: [0, 0, 1], scale_xy: [scale, scale],
-  };
-  const purge = profile === PROFILE_EXTREME
-    ? { mode: 'reduced', volume_mm3: 30, change_point_shift_mm: 0 }
-    : tiny ? { mode: 'none', change_point_shift_mm: 0 } : { mode: 'full', change_point_shift_mm: 0 };
-  const action = { region_ref: { placement_id: 'p1' }, material: { mode: 'slot', slot_index: 1 }, purge, motion: null };
-  const pcfg = { patterns: [pattern], placements: [placement], actions: [action], singleColour: 'skip', transitionVolume: [] };
-  const soup = tiny ? box(60, 60, 0, 6, 6, 6) : box(60, 60, 0, 20, 20, 4);
-  const out = slice([meshOf(soup, 'm')], cfg, () => {}, { filaments, plugins: { patternex: pcfg as any } });
-  const { moves, ctx, results } = standardRows(out, cfg, PLANAR_THETA_MAX_DEG);
-  return finish(results, moves, ctx);
-}
-
-// ---------------------------------------------------------------------------------------------------------
-// 4. z_weave: the weave is a Z modulation (egg-crate), checked by anti-phase Z offsets of adjacent layers
-// ---------------------------------------------------------------------------------------------------------
-const ZW = TECHS.find((t) => t.id === 'z_weave')!;
-
-function zWeaveCheck(moves: M.GMove[], cfg: Config, profile: Profile): M.AssertionResult {
-  const defaults = Object.fromEntries(ZW.params.map((s) => [s.key, s.def])) as Record<string, number>;
-  const eff = { ...defaults, ...((specParams(ZW.params, profile) ?? {}) as Record<string, number>) };
-  // Inner walls carry the weave (weave.ts WOVEN). Min amplitude: 0.2 * amp * layer_height * 0.5 (mm).
-  return M.checkZWeaveAntiPhase(pointsOf(moves, 'inner wall'), {
-    fromLayer: WEAVE_FIRST_LAYER, cell: ZW_CELL, minAmplitude: 0.2 * eff.amp * Number(cfg.layer_height) * 0.5,
-  });
-}
-
-function weaveRun(profile: Profile, pins = false): Row[] {
-  const tiny = profile === PROFILE_BOUNDARY;
-  const R = tiny ? 3 : 10, H = tiny ? 6 : 20;
-  const ov = boundaryOv(profile);
-  const p = specParams(ZW.params, profile);
-  const { out, rep } = adv([meshOf(cylinder(100, 100, R, H))] as any, PRINTER, ['z_weave'], 'structural', {
-    overrides: ov, ...(p || pins ? { params: { z_weave: { ...(p ?? {}), ...(pins ? { pins: true } : {}) } } } : {}),
-  });
-  const cfg = cfgWith(PRINTER, ov);
-  const t = rep.get('z_weave');
-  const { moves, ctx, results } = standardRows(out, cfg, advRampLimit(PRINTER, cfg), plungeFor(PRINTER, cfg));
-  results.push(zWeaveCheck(moves, cfg, profile));
-  return [statusRow(t?.status, t?.reason, profile), ...finish(results, moves, ctx)];
-}
-
-// ---------------------------------------------------------------------------------------------------------
 const TARGETS: Target[] = [
   ...(['cube', 'cylinder', 'tee', 'vase', 'thick-bridge', 'width-mix'] as CoreKind[]).map((k) => ({ id: `core/${k}`, run: coreRun(k) })),
-  ...TECHS.map((t) => ({ id: `adv/${t.id}`, run: advRun(t) })),
-  { id: 'plugin/motionex', run: motionexRun },
-  { id: 'plugin/hanex', run: hanexRun },
-  { id: 'plugin/bulnex', run: bulnexRun },
-  { id: 'plugin/patternex', run: patternexRun },
-  { id: 'weave/z_weave-cylinder', run: (p: Profile) => weaveRun(p) },
-  // Z-pins are opt-in: with them on, every vertical plunge must pass the clear-void check
-  { id: 'weave/z_weave-pins-cylinder', run: (p: Profile) => weaveRun(p, true) },
 ];
 
 const report: ReportRow[] = [];

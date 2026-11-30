@@ -121,7 +121,7 @@ export interface PaletteItem {
 
 /** The Prepare edit tools (Fill bed opens its dialog on the selected object). */
 const TOOLS: [Tool, string, string?][] = [
-  ['cut', 'Cut', 'C'], ['boolean', 'Boolean', 'B'], ['text', 'Text / SVG', 'T'], ['measure', 'Measure', 'U'], ['edges', 'Edges', 'G'],
+  ['cut', 'Cut', 'C'], ['boolean', 'Boolean', 'B'], ['text', 'Text / SVG', 'T'], ['measure', 'Measure', 'U'],
   ['paint_support', 'Support paint', 'L'], ['paint_seam', 'Seam paint', 'P'], ['paint_color', 'Colour paint', 'N'],
   ['vlh', 'Variable layer height', 'H'], ['brim_ears', 'Brim ears', 'E'],
   ['move', 'Move', 'M'], ['rotate', 'Rotate', 'R'], ['scale', 'Scale', 'S'], ['face', 'Lay on face', 'F'],

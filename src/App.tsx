@@ -127,8 +127,8 @@ function useShortcuts() {
 
 export default function App() {
   const { theme, workspace: ws } = useStore();
-  // a saved 'motion' workspace (removed) opens Prepare
-  const workspace = ws === 'motion' ? 'prepare' : ws;
+  // a saved 'motion' workspace (removed in Core) opens Prepare
+  const workspace = (ws as string) === 'motion' ? 'prepare' : ws;
   const [dragOver, setDragOver] = useState(false);
   useShortcuts();
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);

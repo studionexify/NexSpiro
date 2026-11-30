@@ -10,25 +10,9 @@ import { changerOf, flushesIntoTower, purgeTarget, slotCount } from '../src/prof
 import type { Config } from '../src/profiles/settings';
 import type { MeshInput } from '../src/engine/types';
 import { bambuFlushes, box, cylinder } from './fixtures';
-import { defaultToolhead } from '../src/plugins/motionex/core/toolhead';
-import { DEFAULT_OPTIONS } from '../src/plugins/motionex/modifier';
-import type { MotionexConfig } from '../src/plugins/motionex/engine';
-import { defaultWeave, type WeaveSettings } from '../src/plugins/motionex/weave/model';
-import { motifImage } from '../src/plugins/motionex/weave/motifs';
-import { weavePrintSettings } from '../src/plugins/motionex/weave/plan';
 
-const UNITS: { id: string; purge: 'chute' | 'tower'; slots: number }[] = [
-  { id: 'prusa-mk4s-mmu3', purge: 'tower', slots: 5 },
-  { id: 'prusa-coreone-mmu3', purge: 'tower', slots: 5 },
-  { id: 'prusa-mk3s-mmu3', purge: 'tower', slots: 5 },
-  { id: 'creality-k2plus-cfs', purge: 'chute', slots: 4 },
-  { id: 'creality-k1c-cfs', purge: 'tower', slots: 4 },
-  { id: 'creality-k1max-cfs', purge: 'tower', slots: 4 },
-  { id: 'creality-hi-cfs', purge: 'chute', slots: 4 },
-  { id: 'anycubic-kobra3-ace', purge: 'chute', slots: 4 },
-  { id: 'anycubic-kobras1-ace', purge: 'chute', slots: 4 },
-  { id: 'generic-klipper-mmu', purge: 'tower', slots: 8 },
-];
+// Core v0.3 ships only A1 / P1S / U1 / Neptune 4 Max: third-party filament units (Prusa MMU, Creality CFS, Anycubic ACE) are archived in legacy/.
+const UNITS: { id: string; purge: 'chute' | 'tower'; slots: number }[] = [];
 
 /** The unit runs NexSpiro's own change G-code (the maker's profile has none); else the maker's (OrcaSlicer: Creality CFS,
  *  Anycubic Kobra S1 ACE), which leaves the purge to the tower or to the firmware's change command over its chute. */
@@ -58,7 +42,7 @@ const towerMm = (g: string) => {
 const flushes = (g: string) => [...g.matchAll(/^G1 E(-?[\d.]+) F(?:240|300) ; flush/gm)].map((m) => Number(m[1]));
 
 describe('filament units', () => {
-  it('profiles: a filament unit, a purge target, slots, a change macro', () => {
+  it.skip('profiles: a filament unit, a purge target, slots, a change macro', () => {
     for (const u of UNITS) {
       const p = printerById(u.id);
       expect(p.id, u.id).toBe(u.id);
@@ -123,7 +107,7 @@ describe('filament units', () => {
     expect(dt).toBeGreaterThan(out.stats.toolChanges * Number(printerById(u.id).machine.filament_change_time) * 0.9);
   });
 
-  it('the tower is printed for a unit without a chute even with the prime tower off', () => {
+  it.skip('the tower is printed for a unit without a chute even with the prime tower off', () => {
     const out = run('prusa-mk4s-mmu3', {}, 2);
     const off = (() => {
       const c = cfg('prusa-mk4s-mmu3', {}, { enable_prime_tower: false });
@@ -134,7 +118,7 @@ describe('filament units', () => {
     expect(off.warnings.some((w) => /no purge chute/.test(w))).toBe(true);
   });
 
-  it('warns when a print uses more filaments than the unit has slots', () => {
+  it.skip('warns when a print uses more filaments than the unit has slots', () => {
     const out = run('anycubic-kobra3-ace', {}, 5);
     expect(out.warnings.some((w) => /filament slot 5 but the filament unit has 4 slots/.test(w))).toBe(true);
     expect(run('prusa-mk4s-mmu3', {}, 5).warnings.some((w) => /slots/.test(w))).toBe(false);
@@ -162,21 +146,5 @@ describe('filament units', () => {
     expect(towerMm(tower.gcode)).toBeGreaterThan(towerMm(g) * 2.5);
     // no purge left in the change G-code: only the refill of the 2 mm toolchange retraction
     expect(bambuFlushes(tower.gcode).every((e) => e <= Number(cfg('bbl-x1c').retract_length_toolchange) + 1e-6)).toBe(true);
-  });
-
-  it('a weave bleed change still skips the tower on a tower-flushing unit', () => {
-    const w: WeaveSettings = { ...defaultWeave(), enabled: true, image: motifImage('checker', 32, 12, 2), z_start: 1.2, change: { mode: 'bleed', volume_mm3: 0 } };
-    const run2 = (mode: WeaveSettings['change']['mode']) => {
-      const ww = { ...w, change: { mode, volume_mm3: 0 } };
-      const c = cfg('prusa-mk4s-mmu3', {}, weavePrintSettings(ww));
-      const a = slotFromConfig(c);
-      const mx: MotionexConfig = { applications: [], brushes: [], options: DEFAULT_OPTIONS, collisionMode: 'clamp', toolhead: defaultToolhead('prusa-mk4s-mmu3'), printerId: 'prusa-mk4s-mmu3', weave: ww };
-      return slice([{ id: 'v', name: 'v', ...weld(cylinder(128, 105, 18, 8, 96)) }], c, () => {}, { filaments: [a, { ...a, color: '#cc2222' }], plugins: { motionex: mx } });
-    };
-    const bleed = run2('bleed'), purge = run2('purge');
-    expect(bleed.stats.toolChanges).toBeGreaterThan(10);
-    expect(bleed.gcode).toMatch(/mode=none/);
-    expect(bleed.gcode).not.toMatch(/NaN|\[flush_length\]/);
-    expect(towerMm(bleed.gcode)).toBeLessThan(towerMm(purge.gcode) * 0.6);
   });
 });

@@ -52,7 +52,6 @@ export function Toolbar() {
         {T('text', 'textB', 'Text shape', 'T')}
         {T('measure', 'measureB', 'Measure', 'U')}
         {T('brim_ears', 'earsB', 'Brim ears', 'E')}
-        {T('edges', 'edgesB', 'Edges: chamfer, fillet, smooth', 'G', !objects.length)}
       </div>
       <span className="sep" />
       <div className="tb-group">

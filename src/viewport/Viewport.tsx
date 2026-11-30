@@ -632,7 +632,7 @@ export function Viewport() {
         entry.mesh.visible = !o.hidden && !covered;
         // edge overlay: creases / open borders / colour outlines (Edges tool or the View toggle), and the picked edges
         const edgeSel = s.edgeSel && s.edgeSel.objectId === o.id ? s.edgeSel : null;
-        const wantEdges = s.workspace === 'prepare' && (s.showEdges || s.tool === 'edges') && !o.hidden;
+        const wantEdges = s.workspace === 'prepare' && s.showEdges && !o.hidden;
         const deps = [o.mesh, wantEdges, s.edgeAngle, o.paint?.color, slots.join(), edgeSel];
         if (!entry.edgeDeps || deps.some((d, i) => d !== entry!.edgeDeps![i])) {
           entry.edgeDeps = deps;
@@ -1053,7 +1053,6 @@ export function Viewport() {
           }
           if (h !== hoverId) { hoverId = h; applyHover(); }
           if (st.tool === 'face') hoverFace(ev);
-          else if (st.tool === 'edges') hoverEdge(ev);
           else if (hoverLine.visible) { hoverLine.visible = false; hoverKey = ''; invalidate(); }
         }
       }
@@ -1133,15 +1132,6 @@ export function Viewport() {
       }
       const id = hit.object.userData.id as string;
       const partId = hit.object.userData.partId as string | undefined;
-      if (s.tool === 'edges' && !partId) {
-        // pick the run of edges nearest the click; Shift adds / removes, Alt picks one tessellation edge
-        if (hit.faceIndex != null) {
-          const p = hit.object.worldToLocal(hit.point.clone());
-          s.set({ selected: [id] });
-          pickEdge(id, hit.faceIndex, [p.x, p.y, p.z], { add: ev.shiftKey, single: ev.altKey });
-        }
-        return;
-      }
       if (s.tool === 'brim_ears' && !partId) {
         // click near an ear removes it, elsewhere adds one (ears sit on the first layer, so only XY matters)
         const o = s.objects.find((x) => x.id === id)!;
@@ -1539,7 +1529,7 @@ export function Viewport() {
         if (s.printerId !== prev.printerId || s.activePlate !== prev.activePlate || s.plates.length !== prev.plates.length) setView('iso');
       }
       if (s.objects !== prev.objects || s.selected !== prev.selected || s.selectedPart !== prev.selectedPart || s.selectedRange !== prev.selectedRange || s.filaments !== prev.filaments || s.showOverhangs !== prev.showOverhangs || s.showEdges !== prev.showEdges || s.shadeSmooth !== prev.shadeSmooth || s.edgeAngle !== prev.edgeAngle || s.edgeSel !== prev.edgeSel || s.paintOverhangAngle !== prev.paintOverhangAngle
-        || s.tool !== prev.tool || s.printerId !== prev.printerId || s.theme !== prev.theme || s.overrides !== prev.overrides || s.plates !== prev.plates || s.workspace !== prev.workspace || s.plugins !== prev.plugins || s.slice.result !== prev.slice.result || s.slice.status !== prev.slice.status) syncObjects();
+        || s.tool !== prev.tool || s.printerId !== prev.printerId || s.theme !== prev.theme || s.overrides !== prev.overrides || s.plates !== prev.plates || s.workspace !== prev.workspace || s.slice.result !== prev.slice.result || s.slice.status !== prev.slice.status) syncObjects();
       if (s.cutPlane !== prev.cutPlane || s.cutConnectorMode !== prev.cutConnectorMode) { syncTools(); syncGizmo(); }
       if (s.cutPlane !== prev.cutPlane || s.cutSwap !== prev.cutSwap || s.cutMode !== prev.cutMode) syncCutPrev();
       if (s.workspace !== prev.workspace || s.slice.result !== prev.slice.result || s.layerRange !== prev.layerRange || s.moveCursor !== prev.moveCursor

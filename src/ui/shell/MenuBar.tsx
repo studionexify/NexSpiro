@@ -105,7 +105,6 @@ function useMenus(openPrefs: () => void): [string, Item[]][] {
       { label: 'Left', kbd: 'Ctrl+5', onClick: () => viewApi.current?.setView('left') },
       { label: 'Right', kbd: 'Ctrl+6', onClick: () => viewApi.current?.setView('right') },
       { sep: true },
-      { label: 'Toolpath view', checked: s.liveToolpaths, onClick: () => s.set({ liveToolpaths: !s.liveToolpaths }) },
       { label: 'Highlight overhangs', checked: s.showOverhangs, onClick: () => s.set({ showOverhangs: !s.showOverhangs }) },
       { label: 'Dark theme', checked: s.theme === 'dark', onClick: () => s.set({ theme: s.theme === 'dark' ? 'light' : 'dark' }) },
       { sep: true },
@@ -151,7 +150,7 @@ function useMenus(openPrefs: () => void): [string, Item[]][] {
 const SCALES: [UiScale, string][] = [['auto', 'Auto (fit window)'], [0.8, 'Compact (80%)'], [0.9, 'Small (90%)'], [1, 'Default (100%)'], [1.1, 'Large (110%)']];
 
 function Preferences({ onClose }: { onClose: () => void }) {
-  const { theme, liveToolpaths, showOverhangs, set } = useStore();
+  const { theme, showOverhangs, set } = useStore();
   const { uiScale, set: setUi } = useUi();
   return (
     <Modal title="Preferences" onClose={onClose}>
@@ -166,7 +165,6 @@ function Preferences({ onClose }: { onClose: () => void }) {
             <option value="light">Light</option><option value="dark">Dark</option>
           </select>
         </label>
-        <label className="row"><input type="checkbox" checked={liveToolpaths} onChange={() => set({ liveToolpaths: !liveToolpaths })} />Show toolpath view while preparing</label>
         <label className="row"><input type="checkbox" checked={showOverhangs} onChange={() => set({ showOverhangs: !showOverhangs })} />Highlight overhangs</label>
         <div className="row" style={{ gap: 8 }}><span style={{ flex: 1 }}>Studio previews (Plantex, Lumonex, Flenex, Clickex)</span><Live3DToggle /></div>
         <PrinterSwitchReset />

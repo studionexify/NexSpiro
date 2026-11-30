@@ -15,16 +15,13 @@ import { filamentById } from '../profiles/filaments';
 import { mixColor, type MixedFilament } from '../profiles/mixing';
 import { sanitizeUserPresets, type UserPreset } from '../profiles/userPresets';
 
-export type Workspace = 'home' | 'prepare' | 'preview' | 'motion' | 'device' | 'project' | 'calibration';
+export type Workspace = 'home' | 'prepare' | 'preview' | 'device' | 'project' | 'calibration';
 /** Tools the core slicer owns. */
-export type CoreTool = 'select' | 'move' | 'rotate' | 'scale' | 'face' | 'paint_support' | 'paint_seam' | 'paint_color' | 'vlh' | 'cut' | 'text' | 'measure' | 'boolean' | 'paint_adv' | 'brim_ears' | 'edges';
-/** Tool ids reserved for optional plugins. Core code never depends on them; a plugin registers
- *  its own id here (or the generic `plugin:<name>` form) so a core build compiles without it. */
-export type PluginTool = 'paint_motion' | 'pick_motion' | 'lasso_motion' | 'band_motion' | 'object_motion' | 'place_pattern' | 'sculpt_pick' | `plugin:${string}`;
-export type Tool = CoreTool | PluginTool;
+export type CoreTool = 'select' | 'move' | 'rotate' | 'scale' | 'face' | 'paint_support' | 'paint_seam' | 'paint_color' | 'vlh' | 'cut' | 'text' | 'measure' | 'boolean' | 'brim_ears';
+export type Tool = CoreTool;
 export type Theme = 'dark' | 'light';
-export type ColorScheme = 'feature' | 'filament' | 'wave' | 'speed' | 'height' | 'width' | 'flow' | 'layer_time' | 'layer_time_log' | 'fan' | 'temperature';
-const COLOR_SCHEMES: unknown[] = ['feature', 'filament', 'wave', 'speed', 'height', 'width', 'flow', 'layer_time', 'layer_time_log', 'fan', 'temperature'] satisfies ColorScheme[];
+export type ColorScheme = 'feature' | 'filament' | 'speed' | 'height' | 'width' | 'flow' | 'layer_time' | 'layer_time_log' | 'fan' | 'temperature';
+const COLOR_SCHEMES: unknown[] = ['feature', 'filament', 'speed', 'height', 'width', 'flow', 'layer_time', 'layer_time_log', 'fan', 'temperature'] satisfies ColorScheme[];
 
 export type Vec3 = [number, number, number];
 export interface SceneEdgeSel { objectId: string; edges: [number, number][] }
@@ -42,8 +39,7 @@ export interface ScenePart {
   prim?: PrimSpec;
 }
 
-/** motion: surface sets for plugins such as Motionex (0 none, n = surface set n). adv: Advanced mode (1 fixture, 2 load, 3 matte, 4 gloss). */
-export interface ObjectPaint { support?: Uint8Array; seam?: Uint8Array; color?: Uint8Array; motion?: Uint8Array; adv?: Uint8Array }
+export interface ObjectPaint { support?: Uint8Array; seam?: Uint8Array; color?: Uint8Array }
 
 export interface SceneObject {
   id: string;
@@ -162,15 +158,6 @@ interface State {
   /** Overhang highlight angle in support painting (°). */
   paintOverhangAngle: number;
   paintColor: number; // 1-based slot for colour painting
-  /** Surface set being picked/painted for plugins (1-based). */
-  motionSet: number;
-  /** Click-to-pick spreads across edges flatter than this (degrees). */
-  motionGrowAngle: number;
-  /** Draw tool shape for Motionex: freehand lasso or a box. */
-  motionDraw: 'lasso' | 'box';
-  /** Installed plugins (ids) and the right dock. */
-  plugins: string[];
-  dock: { open: boolean; width: number; tab: string };
   overhangOnly: boolean;
 
   slice: SliceState;
@@ -206,10 +193,6 @@ interface State {
   /** Surface point picked for Text / SVG volumes. */
   surfacePick: { objId: string; point: Vec3; normal: Vec3 } | null;
   contextMenu: ContextMenuState | null;
-  /** Draw the plugins' quick motion preview on the model in Prepare (no slicing). */
-  liveToolpaths: boolean;
-  /** Draw the quick toolpath view as real-size threads (true) or single lines (false). */
-  threadView: boolean;
 
   set: (p: Partial<State>) => void;
   addObjects: (o: SceneObject[]) => void;
@@ -317,8 +300,6 @@ export const useStore = create<State>((set, get) => ({
   arrangeSettings: { spacing: 6, rotate: false, align: 'center' },
   surfacePick: null,
   contextMenu: null,
-  liveToolpaths: !!prefs.liveToolpaths,
-  threadView: prefs.threadView !== false,
 
   printerId: prefs.printerId ?? 'bbl-p1s',
   plate: (prefs.plate as PlateType) ?? 'textured_pei_plate',
@@ -345,11 +326,6 @@ export const useStore = create<State>((set, get) => ({
   gapArea: 2,
   paintOverhangAngle: 30,
   paintColor: 2,
-  motionSet: 1,
-  motionGrowAngle: 15,
-  motionDraw: 'lasso',
-  plugins: Array.isArray(prefs.plugins) ? prefs.plugins : [],
-  dock: { open: true, width: 340, tab: 'motionex', ...(prefs.dock ?? {}) },
   overhangOnly: false,
 
   slice: { status: 'idle', stage: '', progress: 0, result: null, error: null, dirty: true, plate: 0 },
@@ -438,7 +414,7 @@ useStore.subscribe((s) => {
     localStorage.setItem(LS, JSON.stringify({
       theme: s.theme, printerId: s.printerId, plate: s.plate, filaments: s.filaments, mixes: s.mixes,
       presetId: s.presetId, overrides: s.overrides, machineOverrides: s.machineOverrides,
-      plugins: s.plugins, dock: s.dock, liveToolpaths: s.liveToolpaths, threadView: s.threadView, colorScheme: s.colorScheme, myPrinters: s.myPrinters, configVersion: CONFIG_VERSION, userPresetId: s.userPresetId,
+      colorScheme: s.colorScheme, myPrinters: s.myPrinters, configVersion: CONFIG_VERSION, userPresetId: s.userPresetId,
     }));
     if (s.userPresets !== lastUserPresets) {
       lastUserPresets = s.userPresets;

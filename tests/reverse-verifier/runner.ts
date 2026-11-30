@@ -7,7 +7,6 @@
 import { resolveConfig } from '../../src/profiles/resolve';
 import type { Config } from '../../src/profiles/settings';
 import type { SliceOutput } from '../../src/engine/types';
-import { machineCaps } from '../../src/engine/advanced/machine';
 import { weld } from '../../src/engine/mesh';
 import { parseGcode } from './gcodeParser';
 import * as M from './mathAssertions';
@@ -206,10 +205,10 @@ function alignedMap(out: SliceOutput, moves: M.GMove[]): Declared {
   return map;
 }
 
-export interface VolCtx { cfg: Config; decl: Declared; d: number; /** bridges are round beads: core thick_bridges, and always in the Advanced (classic) engine */ circleBridges: boolean }
+export interface VolCtx { cfg: Config; decl: Declared; d: number; /** bridges are round beads: core thick_bridges */ circleBridges: boolean }
 
 export function makeCtx(out: SliceOutput, cfg: Config, moves: M.GMove[]): VolCtx {
-  return { cfg, decl: declaredMap(out, moves), d: Number(cfg.filament_diameter), circleBridges: cfg.thick_bridges === true || out.advanced !== undefined };
+  return { cfg, decl: declaredMap(out, moves), d: Number(cfg.filament_diameter), circleBridges: cfg.thick_bridges === true };
 }
 
 /**
@@ -367,11 +366,6 @@ export function standardRows(out: SliceOutput, cfg: Config, thetaMaxDeg: number,
   return { moves, ctx, results };
 }
 
-/** Advanced techs: ramp limit is the machine's steepest riding slope (machine.ts maxSlopeDeg). */
-export function advRampLimit(printerId: string, cfg: Config): number {
-  return machineCaps(printerId, cfg).maxSlopeDeg;
-}
-
 export function pickMoves(moves: M.GMove[], feature: string) {
   const f = featName(feature);
   return moves.filter((m) => featName(m.feature) === f);
@@ -401,12 +395,3 @@ export function specParams(
 }
 
 export { M };
-
-/** Nozzle-cone geometry for the clear-void exemption of vertical plunges (same cone the engine's clearance pass uses). */
-export function plungeFor(printerId: string, cfg: Config): M.PlungeOptions {
-  const head = machineCaps(printerId, cfg).toolhead;
-  return {
-    tipRadius: head.nozzle.tip_diameter / 2, coneAngleDeg: head.nozzle.cone_angle_deg, tipLen: head.nozzle.tip_len,
-    margin: head.margin, beadHalfWidth: outerWallWidth(cfg) / 2,
-  };
-}
