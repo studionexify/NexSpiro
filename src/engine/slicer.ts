@@ -1,7 +1,6 @@
 // The NexSpiro slicing pipeline (stages 2–10). Pure TypeScript, runs in a Web Worker or Node.
 import { smoothPaths } from './outlineSmooth';
 import { calibProgram } from './calibGcode';
-import { slice as advancedSlice } from './advanced/classic/slicer';
 import { floatOrPercent, HEIGHT_RANGE_KEYS, MODIFIER_KEYS, OBJECT_KEYS, WAVE_KEYS, type Config } from '../profiles/settings';
 import {
   area, bounds, clipLines, difference, exToPaths, intersection, offset, opening, SCALE, toExPolygons, union,
@@ -15,8 +14,6 @@ import { orderPaths, pickSeam, rotateLoop, simplify, type SeamHints, type SeamMo
 import { mixProblems, mixSubSlots, resolveFilament, subPassCount } from '../profiles/mixing';
 import { colorRegionsAtZ, footprintsInBand, paintedTris, pointsAtZ, type PaintedTri } from './paint';
 import { sliceMesh, type SlicingMode } from './slice';
-import { preparePlugins, programBodyPlugins, runPlugins } from '../plugins/engine';
-import { TRANSITION_MARKER, type FaceRegion, type TransitionPlan } from '../plugins/api';
 import { changerOf, flushesIntoTower, slotCount, toolheadCount } from '../profiles/changer';
 import { computeOverhangs, filterOverhangs, generateSupport, generateTreeSupport, treeStyle } from './support';
 import { decimateLoop, enforceFirstLayers, organicTipSpacing, sharpCorners, smallSupportSpeed } from './supportExtras';
@@ -37,8 +34,6 @@ import type { ExPolygon, FeatureType, FilamentSlot, MeshInput, PartInput, Paths,
 import { pushAll } from './util';
 import { checkInputs } from './validate';
 import { calibTopOrder, combinedTowerHeights, coneBody, farthestPoint, loadUnloadFlush, minimalPurge, mmuLoad, mmuUnload, multitoolRam, multitoolRamming, rotatePathsAbout, rotatorAbout, towerBandsPerLayer, towerTuning, type TowerCtx } from './wipeTower';
-import type { BulnexReport } from '../plugins/bulnex/model';
-
 
 export type ProgressFn = (stage: string, pct: number) => void;
 
@@ -105,7 +100,6 @@ function pathToPoly(p: Paths[number]): number[] {
   for (const q of p) out.push(q.X / SCALE, q.Y / SCALE);
   return out;
 }
-
 
 /** Even-odd point-in-polygons test with the edges bucketed by Y, for many queries against the same outline. */
 function insideTester(paths: Paths): (x: number, y: number) => boolean {
@@ -268,22 +262,6 @@ interface Regions {
   bridge2?: { paths: Paths; internal: boolean }[];
 }
 
-/**
- * Settings of the Advanced engine's frozen classic core under the names it reads: keys the Basic settings renamed
- * are filled from their new equivalents (or the old defaults), so Advanced output does not depend on the rename.
- */
-export function legacyConfig(cfg: Config): Config {
-  const fuzzy = cfg.fuzzy_skin === 'allwalls' ? 'all' : cfg.fuzzy_skin;
-  return {
-    ...cfg,
-    label_objects: cfg.label_objects ?? cfg.exclude_object ?? true,
-    reduce_infill_retraction: cfg.reduce_infill_retraction ?? (cfg.reduce_infill_retraction_mode !== undefined ? cfg.reduce_infill_retraction_mode !== 'disabled' : true),
-    overhang_speed: cfg.overhang_speed ?? (Number(cfg.overhang_3_4_speed) || 30),
-    flow_ratio_scale: cfg.flow_ratio_scale ?? 1,
-    ...(fuzzy !== undefined ? { fuzzy_skin: fuzzy } : {}),
-  };
-}
-
 /** Pressure advance command for the firmware flavour. */
 export const paLine = (flavor: string, k: number) => (flavor === 'klipper' ? `SET_PRESSURE_ADVANCE ADVANCE=${k}` : `M900 K${k}`);
 
@@ -301,9 +279,6 @@ export function slice(meshes: MeshInput[], cfg: Config, progress: ProgressFn = (
 }
 
 function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, opts: SliceOptions): SliceOutput {
-  // drawn calibration programs need no slicing; otherwise Advanced mode is a separate engine (its own frozen
-  // classic core plus the physics modules) and Basic mode is this one
-  if (opts.advanced) return advancedSlice(meshes, legacyConfig(cfg), progress, opts);
   // values changed mid-print by 'config' layer actions (calibration towers etc.)
   const live: Record<string, number> = {};
   const num = (k: string) => (k in live ? live[k] : Number(cfg[k] ?? 0));
@@ -522,22 +497,6 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
   const penTop = Math.max(0, Math.round(num('top_color_penetration_layers'))), penBot = Math.max(0, Math.round(num('bottom_color_penetration_layers')));
   const paintPenetration = penTop || penBot ? { top: penTop ? penTop * num('layer_height') - 1e-3 : paintFlatReach, bottom: penBot ? penBot * num('layer_height') - 1e-3 : paintFlatReach } : undefined;
   const paintDepthAt = (i: number) => (segWidth > 0 ? segWidth + (segInterlock > 0 && i % 2 === 1 ? segInterlock : 0) : 0);
-  // plugins that add material regions (Patternex) are set up here, before perimeters
-  const sessions = preparePlugins(opts.plugins, {
-    cfg, meshes, layerZ: zs, layerH: hs, planes, sliceAt: (o, i) => objSlices[o]?.[i] ?? [],
-    filamentCount: filaments.length, hasAms, changer, toolheads: toolheadCount(cfg), warn,
-  });
-  // raised / recessed artwork changes the cross-sections themselves, before walls, surfaces and support
-  const reshapers = [...sessions.values()].filter((x) => x.reshape);
-  if (reshapers.length) {
-    const next = objSlices.map((sl, o) => sl.map((p, i) => reshapers.reduce((acc, x) => x.reshape!(o, i, acc), p)));
-    next.forEach((sl, o) => sl.forEach((p, i) => { objSlices[o][i] = p; }));
-    for (let i = 0; i < N; i++) layerSlices[i] = union(objSlices.flatMap((sl) => sl[i]));
-  }
-  const modifierPlugins = [...sessions.values()].filter((x) => x.modifiersAt);
-  const regionPlugins = [...sessions.values()].filter((x) => x.regionsAt);
-  const transitionPlugins = [...sessions.values()].filter((x) => x.transition);
-  const supportBlockPlugins = [...sessions.values()].filter((x) => x.supportBlockersAt);
   const filRegionsCache = new Map<number, FilRegion[]>();
   const paintOverlapWarned = new Set<number>();
   const filRegions = (o: number, i: number): FilRegion[] => {
@@ -552,8 +511,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
     const sl = objSlices[o][i];
     if (!sl.length) return [];
     const base = baseFilAt(o, i);
-    const contribs = regionPlugins.flatMap((x) => x.regionsAt!(o, i));
-    if (!colorTris[o].length && !contribs.length) return [{ ...base, paths: sl }];
+    if (!colorTris[o].length) return [{ ...base, paths: sl }];
     const map = colorTris[o].length ? colorRegionsAtZ(meshes[o] as IndexedMesh, colorTris[o], sl, planes[i], paintDepthAt(i), paintFlatReach, paintPenetration) : new Map<number, Paths>();
     let out: FilRegion[] = [];
     let taken: Paths = [];
@@ -566,18 +524,6 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
     }
     const rest = taken.length ? difference(sl, taken) : sl;
     if (rest.length) out.unshift({ ...base, paths: rest });
-    // plugin regions win over paint and the base material; later contributions win over earlier ones
-    for (const c of contribs) {
-      const r = intersection(c.paths, sl);
-      if (!r.length) continue;
-      if (taken.length && !paintOverlapWarned.has(o) && intersection(r, taken).length) {
-        paintOverlapWarned.add(o);
-        warnings.push(`${meshes[o].name}: Patternex artwork covers colour paint; the artwork's ink is used there (artwork › paint › object filament).`);
-      }
-      out = out.map((e) => ({ ...e, paths: difference(e.paths, r) })).filter((e) => e.paths.length);
-      out.push({ fil: filAt(c.fil, i, o), paths: r });
-    }
-    // merge regions sharing a filament
     // merge regions sharing a filament (a subdivided mix stays apart: its passes differ)
     const merged = new Map<string, FilRegion>();
     for (const r of out) {
@@ -781,17 +727,6 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
           angle: mod.ov.infill_direction !== undefined ? Number(mod.ov.infill_direction) : undefined,
         });
       }
-      // plugin regions with their own infill (Patternex effects) work the same way
-      for (const x of modifierPlugins) for (const mod of x.modifiersAt!(o, i)) {
-        if (!sparse.length) break;
-        const r = intersection(sparse, mod.paths);
-        if (!r.length) continue;
-        sparse = difference(sparse, mod.paths);
-        const d = mod.overrides.sparse_infill_density !== undefined ? Number(mod.overrides.sparse_infill_density) / 100 : density;
-        const pat = (mod.overrides.sparse_infill_pattern ?? ostr(o, i, 'sparse_infill_pattern')) as SparsePattern;
-        if (d >= 0.999) solid = union(solid, r);
-        else if (d > 0) sparseMods.push({ paths: r, density: d, pattern: pat });
-      }
       // detect floating vertical shells: solid infill standing on sparse infill prints at bridge speed
       let floating: Paths = [];
       if (!vase && i > objStart && obool(o, i, 'detect_floating_vertical_shell') && solid.length) {
@@ -947,8 +882,6 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       if (add.length) over[i] = union(over[i], add);
       if (sub.length && over[i].length) over[i] = difference(over[i], union(sub));
       if (blkVol[i].length) blocked[i] = union(blkVol[i]);
-      // plugins that print an overhang themselves (Hanex) keep support from starting under it
-      for (const x of supportBlockPlugins) { const b = x.supportBlockersAt!(i); if (b.length && over[i].length) over[i] = difference(over[i], b); }
     }
     // a soluble / support-material interface touches the model: no Z gap
     const ifaceSlot = num('support_interface_filament') > 0 ? clampFil(num('support_interface_filament') - 1) : -1;
@@ -1363,11 +1296,6 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
   const smoothLapse = str('timelapse_type') === 'smooth';
   if (smoothLapse && timelapse && !useTower) warn('Smooth timelapse needs a prime tower to wipe the nozzle; snapshots are taken in place.');
   const avoidWalls = bool('reduce_crossing_wall');
-  type MotionApp = { enabled?: boolean; target?: { type?: string }; mask?: { z_start?: number; z_end?: number; fade_in_mm?: number; fade_out_mm?: number } };
-  // whole-body motions move every wall in their height range; motions on picked faces only touch part of a layer
-  const motionApps = ((opts.plugins as Record<string, { applications?: MotionApp[] }> | undefined)?.motionex?.applications ?? []).filter((a) => a.enabled !== false && (a.target?.type ?? 'body') === 'body');
-  /** Whether a whole-body Motionex motion may move walls at this height (its mask range, fades included). */
-  const motionAt = (zz: number) => motionApps.some((a) => zz >= (a.mask?.z_start ?? 0) - (a.mask?.fade_in_mm ?? 0) - 1e-6 && zz <= (a.mask?.z_end ?? Infinity) + (a.mask?.fade_out_mm ?? 0) + 1e-6);
   const scarfFromProcess = bool('override_filament_scarf_seam_setting');
 
   const layerOps: LayerOps[] = [];
@@ -1856,8 +1784,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
         const dens = vase ? 0 : onum(o, i, 'sparse_infill_density') / 100;
         const pat = ostr(o, i, 'sparse_infill_pattern') as SparsePattern;
         // anchors hug the inner wall; where Motionex moves walls it trims infill near them, so anchors would only be cut up
-        const motionHere = motionAt(zTop);
-        const anchorLen = motionHere ? 0 : floatOrPercent(ocfg(o, i).sparse_infill_anchor, spw), anchorMax = motionHere ? 0 : floatOrPercent(ocfg(o, i).sparse_infill_anchor_max, spw);
+        const anchorLen = floatOrPercent(ocfg(o, i).sparse_infill_anchor, spw), anchorMax = floatOrPercent(ocfg(o, i).sparse_infill_anchor_max, spw);
         // sparse rotation template (replaces the infill direction), separated infills, symmetric infill Y axis
         const sparseTpl = templateAngle(String(ocf.sparse_infill_rotate_template ?? ''), li);
         const separated = ocf.separated_infills === true;
@@ -1961,9 +1888,6 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       const prev = curTool < 0 ? 0 : curTool;
       // a tool changer picks up a head that is already loaded: only the ooze of the parked head is primed
       let flushVol = toolChanger ? num('tool_prime_volume') : flushOf(prev, next);
-      let plan: TransitionPlan | undefined;
-      for (const x of transitionPlugins) plan = x.transition!({ layer: i, from: prev, to: next, flushVolume: flushVol }) ?? plan;
-      if (plan?.flushVolume !== undefined) flushVol = toolChanger ? Math.min(flushVol, plan.flushVolume) : plan.flushVolume;
       // material printed right after the change absorbs part of the flush
       let absorbed = 0;
       for (const it of deferred) absorbed += volumeOf(it);
@@ -1975,13 +1899,11 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       const supportNow = support && curTool >= 0 && !flushSupportDone && bool('flush_into_support') && supportFil < 0 && ifaceFil < 0 && (support.base[i].length || support.iface[i].length);
       if (supportNow) absorbed += supportVolume();
       if (absorbed > 0 && curTool >= 0) flushVol = Math.max(0, flushVol - absorbed);
-      if (plan) ops.push({ k: 'raw', text: `${TRANSITION_MARKER} ${prev}->${next} mode=${plan.skipTower ? 'none' : plan.flushVolume !== undefined ? 'reduced' : 'full'} shift=${(plan.shiftMm ?? 0).toFixed(3)}${plan.regionId ? ` region=${plan.regionId}` : ''}` });
-      if (plan?.label && !hasAms) ops.push({ k: 'raw', text: `M117 Load ${plan.label.replace(/[;\n]/g, ' ')}` });
       // no chute: the tower band printed right after the change takes the flush, the change G-code purges nothing
       const flushLen = towerFlush && towerActive ? 0 : (flushVol || 0) / (Math.PI * (fl.diameter / 2) ** 2);
       // the tower takes the old filament first: the MMU unload (ramming, cooling tube, parking) or a tool changer's ramming
       let ramDepth = 0, unloaded = false;
-      const towerSeq = towerActive && curTool >= 0 && !plan?.skipTower && !priming;
+      const towerSeq = towerActive && curTool >= 0 && !priming;
       if (towerSeq && tune.wallFilament >= 0 && curTool === tune.wallFilament) towerOutline();
       if (towerSeq && hasAms && !toolChanger && towerFlush && bool('enable_filament_ramming')) {
         const c = bandCtx(bandsDone, filaments[curTool]?.settings);
@@ -2054,7 +1976,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
         travel(towerCx, towerCy, 'travel', curZ);
         ops.push({ k: 'raw', text: `M109 ${toolChanger ? `T${next} ` : ''}S${newT} ; wait for the temperature over the prime tower` });
       }
-      if (towerActive && (!wasFirst || towerFlush) && !plan?.skipTower && !priming) { towerOutline(); towerBand(bandsDone++, true, ramDepth); }
+      if (towerActive && (!wasFirst || towerFlush) && !priming) { towerOutline(); towerBand(bandsDone++, true, ramDepth); }
       // flush targets, printed with the new filament
       if (deferred.length) { for (const it of orderPaths(deferred, isNaN(px) ? 0 : px, isNaN(py) ? 0 : py).paths) extrudePath(it); deferred = []; }
       if (deferredJobs.length) { const dj = deferredJobs; deferredJobs = []; for (const d of dj) emitJob(d.o, d.job, () => true); }
@@ -2573,7 +2495,6 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
         objSupport.set(o, { base: support.base.map((b, i) => (b.length ? intersection(b, mask[i]) : [])), iface: support.iface.map((b, i) => (b.length ? intersection(b, mask[i]) : [])), bottomIface: support.bottomIface?.map((b, i) => (b.length ? intersection(b, mask[i]) : [])) });
       }
     }
-    if (opts.plugins && Object.keys(opts.plugins).length) warn('Plugins are not applied when printing by object.');
     const objGcode = str('printing_by_object_gcode');
     byObjOrder.forEach((o, k) => {
       if (k > 0) {
@@ -2628,39 +2549,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
     const x0 = b.minX / SCALE, y0 = b.minY / SCALE, x1 = b.maxX / SCALE, y1 = b.maxY / SCALE;
     return { name: labelName(o), cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, polygon: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] as [number, number][] };
   }).filter((l) => isFinite(l.cx));
-  // ---------- plugins: post-toolpath, pre-G-code
-  let pluginRun: ReturnType<typeof runPlugins> = { header: [], reports: {} };
-  if (opts.plugins && Object.keys(opts.plugins).length && !byObject) {
-    progress('Running plugins', 0.9);
-    const faceRegions: FaceRegion[] = [];
-    meshes.forEach((m, o) => (m.faceSets ?? []).forEach((fs) => {
-      if (!fs.tris.length) return;
-      const tris: PaintedTri[] = [];
-      const v = m.vertices, ix = m.indices;
-      for (const t of fs.tris) {
-        const za = v[ix[t * 3] * 3 + 2], zb = v[ix[t * 3 + 1] * 3 + 2], zc = v[ix[t * 3 + 2] * 3 + 2];
-        tris.push({ t, zmin: Math.min(za, zb, zc), zmax: Math.max(za, zb, zc), value: 1 });
-      }
-      // The strip reaches in far enough to cover every wall line under the picked surface.
-      const depth = Math.max(1, onum(o, objStart, 'wall_loops')) * olw(o, objStart, 'inner_wall_line_width') + olw(o, objStart, 'outer_wall_line_width');
-      const cache = new Map<number, [number, number][][]>();
-      faceRegions.push({
-        id: `${m.id}:${fs.id}`, name: fs.name,
-        polygonsAt(li) {
-          const hit = cache.get(li);
-          if (hit) return hit;
-          const sl = objSlices[o][li];
-          const map = sl?.length ? colorRegionsAtZ(m as IndexedMesh, tris, sl, planes[li], depth) : new Map();
-          const r = (map.get(1) ?? []).map((p: Paths[number]) => p.map((q) => [q.X / SCALE, q.Y / SCALE] as [number, number]));
-          cache.set(li, r);
-          return r;
-        },
-      });
-    }));
-    pluginRun = runPlugins(layerOps, opts.plugins, { cfg, layerZ: zs, faceRegions, warn }, sessions);
-  }
-  const bodyTransform = programBodyPlugins(opts.plugins, { cfg, layerZ: zs, faceRegions: [], warn: (msg) => { if (!warnings.includes(msg)) warnings.push(msg); } }, sessions);
-  const res = emit({ cfg, filaments, layers: layerOps, objectLabels: labels ? objectLabels : [], headerLines: pluginRun.header, bodyTransform, templateExtra: vendorTpl ? { in_head_wrap_detect_zone: inHeadWrapZone(), max_print_z: Math.ceil(zs[N - 1] ?? 0) } : undefined });
+  const res = emit({ cfg, filaments, layers: layerOps, objectLabels: labels ? objectLabels : [], templateExtra: vendorTpl ? { in_head_wrap_detect_zone: inHeadWrapZone(), max_print_z: Math.ceil(zs[N - 1] ?? 0) } : undefined });
 
   const bx = num('bed_x'), by = num('bed_y');
   const all = bounds(layerSlices.flat());
@@ -2674,18 +2563,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
   for (const k of usedMixes) if (mixProblems(mixes[k], filaments.length).length) warn(`Mixed filament ${filaments.length + k + 1}: ${mixProblems(mixes[k], filaments.length).join(' ')}`);
   if (toolChanger && Math.max(...usedFils) + 1 > toolheadCount(cfg)) warn(`This print uses filament slot ${Math.max(...usedFils) + 1} but the tool changer has ${toolheadCount(cfg)} heads. Slot n prints with head n: move the filaments to slots 1–${toolheadCount(cfg)}.`);
   progress('Done', 1);
-  // a program that repeats the print (Bulnex) is longer than the single print the preview and stats describe: say so
-  const bx1 = pluginRun.reports.bulnex as BulnexReport | undefined;
-  if (bx1 && !bx1.calibration && bx1.cycles >= 1 && bx1.row) {
-    const st = res.stats, n = bx1.cycles;
-    st.repeat = {
-      cycles: n, partsPerCycle: bx1.row.parts, perCycleSeconds: st.timeSeconds,
-      coolSeconds: bx1.coolS, pushSeconds: bx1.pushS, reheatSeconds: bx1.reheatS,
-      totalSeconds: n * (st.timeSeconds + bx1.coolS + bx1.pushS) + (n - 1) * bx1.reheatS,
-      totalGrams: st.filamentGrams * n, totalMm: st.filamentMm * n, totalCost: st.filamentCost * n,
-    };
-  }
-  return { ...res, warnings, pluginReports: pluginRun.reports };
+  return { ...res, warnings };
 }
 
 /** Whether the straight travel A→B crosses the outline of the layer (Auto Z hop picks the spiral lift then). */

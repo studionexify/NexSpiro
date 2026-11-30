@@ -173,11 +173,6 @@ export async function exportGcode() {
   let r = s.slice.result;
   if (!r || s.slice.dirty) r = await sliceNow();
   if (!r) return;
-  const mx = r.pluginReports?.motionex as { check?: { blocking?: boolean; collisionCount?: number } } | undefined;
-  if (mx?.check?.blocking) {
-    s.set({ toast: { kind: 'error', text: `Motionex: the print head would hit the print in ${mx.check.collisionCount} spots. Export is stopped — see the Motionex panel.` } });
-    return;
-  }
   // same file as Export plate: filename_format, post-processing scripts, thumbnails, the sliced plate's objects
   const { exportPlateFile } = await import('./printjob');
   await exportPlateFile('gcode');

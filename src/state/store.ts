@@ -1,5 +1,4 @@
 // Application state (zustand). Scene objects are immutable records; meshes are shared by reference.
-import type { PluginStep } from './steps';
 import type { CalibProgram } from '../engine/calibGcode';
 import type { MeasureFeature, MeasureMode } from './measure';
 import type { BrushType } from '../engine/brush';
@@ -12,7 +11,6 @@ import type { PrimSpec } from './ops';
 import type { PlateType } from '../profiles/printers';
 import { printerById } from '../profiles/printers';
 import { CONFIG_VERSION, migrateConfig, type Config, type ProcessTab } from '../profiles/settings';
-import type { ObjectPatternex } from '../plugins/patternex/ui/state';
 import { filamentById } from '../profiles/filaments';
 import { mixColor, type MixedFilament } from '../profiles/mixing';
 import { sanitizeUserPresets, type UserPreset } from '../profiles/userPresets';
@@ -64,8 +62,6 @@ export interface SceneObject {
   layerHeights?: number[];
   /** false: kept on the plate but left out of slicing. */
   printable?: boolean;
-  /** Patternex artwork on this object (object-local), so undo, project files and object operations carry it. */
-  patternex?: ObjectPatternex;
   /** Height range modifiers: their own settings for a band of layers (object-relative mm). */
   heightRanges?: HeightRange[];
   /** Brim ear points painted with the brim ears tool (object-local XY, mm). */
@@ -73,8 +69,6 @@ export interface SceneObject {
   brimEars?: [number, number, number?][];
   /** Hidden in the 3D view (object list eye); still sliced unless not printable. */
   hidden?: boolean;
-  /** Plugins that made this object and were applied to it, in order (each can be reopened in its Studio). */
-  steps?: PluginStep[];
 }
 
 export interface HeightRange { id: string; z0: number; z1: number; overrides: Config }
@@ -257,13 +251,11 @@ export function cloneObject(o: SceneObject, over: Partial<SceneObject> = {}): Sc
     position: [...o.position] as Vec3, rotation: [...o.rotation] as Vec3, scale: [...o.scale] as Vec3,
     overrides: o.overrides ? { ...o.overrides } : undefined,
     parts: o.parts?.map((p) => ({ ...p, id: newId('part'), position: [...p.position] as Vec3, rotation: [...p.rotation] as Vec3, scale: [...p.scale] as Vec3, overrides: { ...p.overrides } })),
-    paint: o.paint ? { support: cloneTyped(o.paint.support), seam: cloneTyped(o.paint.seam), color: cloneTyped(o.paint.color), motion: cloneTyped(o.paint.motion), adv: cloneTyped(o.paint.adv) } : undefined,
+    paint: o.paint ? { support: cloneTyped(o.paint.support), seam: cloneTyped(o.paint.seam), color: cloneTyped(o.paint.color) } : undefined,
     layerHeights: o.layerHeights ? [...o.layerHeights] : undefined,
     heightRanges: o.heightRanges?.map((r) => ({ ...r, id: newId('hr'), overrides: { ...r.overrides } })),
     brimEars: o.brimEars?.map((e) => [...e] as [number, number, number?]),
-    patternex: o.patternex ? clonePlain(o.patternex) : undefined,
   };
-  if (c.patternex) c.patternex = { ...c.patternex, placements: c.patternex.placements.map((p: any) => ({ ...p, object_id: id })) };
   return { ...c, ...over, id };
 }
 

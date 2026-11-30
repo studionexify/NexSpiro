@@ -1,27 +1,18 @@
 // Inspector (right column of the redesigned workspace): progressive disclosure of every setting.
 // Plate view → printer, filament / AMS, inline process settings, objects tree.
-// Object view → pinned params, effects stack, Physics Core (advanced), inline per-object settings.
+// Object settings are the same process rows in Objects mode (InlineSettings).
 // Replaces the old left Sidebar; it reuses the Sidebar's cards and process model so behaviour is identical.
 import { askOk } from '../askOk';
 import { useEffect, useRef, useState } from 'react';
 import { PARAM_BY_KEY, PROCESS_PRESETS, PROCESS_TABS, type ProcessTab } from '../../profiles/settings';
 import { useStore } from '../../state/store';
-import { useAdvanced } from '../../state/advanced';
-import { setTool } from '../../state/advanced';
-import { applyIntentPreset, INTENT_PRESETS, openEffect, setEffectEnabled, useActiveIntentPreset, useObjectEffects, useUi } from '../../state/ui';
+import { applyIntentPreset, INTENT_PRESETS, useActiveIntentPreset, useUi } from '../../state/ui';
 import { ParamRow } from '../ParamRow';
 import { Icon } from '../icons';
 import { Modal } from '../Modals';
 import { FilamentCard, PART_HELP, PresetOptions, PrinterCard, useProcessModel } from '../Sidebar';
-import { isWaveZone } from '../../plugins/motionex/weave/zones';
-import { WeaveZoneSettings } from '../../plugins/motionex/ui/WeavePanel';
 import { activeUserPreset, applyUserPreset, currentPresetValue, deleteUserPreset, isActiveUserPresetModified, renameUserPreset, saveUserPreset, selectPresetValue, updateUserPreset } from '../../state/userPresets';
-import { AdvancedPanel } from '../advanced/AdvancedPanel';
-import { useTools, type ResolvedTool } from '../advanced/hooks';
 import { HINTS } from './hints';
-import { PLUGINS } from '../../plugins/registry';
-import { studioOf } from '../../plugins/studios';
-import { BigPicker, foldPickers, type PickTarget } from './BigPick';
 import './inspector.css';
 
 export function Inspector() {
@@ -92,7 +83,7 @@ function PresetSection() {
           }}>
           {!up && !active && <option value="">Custom</option>}
           <optgroup label="Presets">
-            {INTENT_PRESETS.map((p) => <option key={p.id} value={`i:${p.id}`}>{p.engine === 'advanced' ? '⚛ ' : ''}{p.label}{!up && active === p.id && modified ? ' (modified)' : ''}</option>)}
+            {INTENT_PRESETS.map((p) => <option key={p.id} value={`i:${p.id}`}>{p.label}{!up && active === p.id && modified ? ' (modified)' : ''}</option>)}
           </optgroup>
           {s.userPresets.length > 0 && (
             <optgroup label="My presets">
@@ -159,12 +150,10 @@ function PresetModal({ onClose }: { onClose: () => void }) {
 /* ---------- plate view ---------- */
 
 function PlateView() {
-  const advanced = useAdvanced((a) => a.engineMode === 'advanced');
   const objMode = useUi((u) => u.inspectorCtx) === 'object';
   const setUi = useUi((u) => u.set);
   return <>
     <div className="insp-cards"><PrinterCard /><FilamentCard /></div>
-    {advanced && <PhysicsCore />}
     <InlineSettings objMode={objMode} preset={!objMode && <PresetSection />} title={
       <span className="proc-mode">Process
         <span className="seg proc-seg" role="tablist" aria-label="Process settings for">
@@ -172,19 +161,6 @@ function PlateView() {
           <button role="tab" aria-selected={objMode} className={objMode ? 'on' : ''} title="Settings for the selected object only; the object keeps them when you switch back to Global" onClick={() => setUi({ inspectorCtx: 'object' })}>Objects</button>
         </span>
       </span>} />
-  </>;
-}
-
-/* ---------- object view ---------- */
-
-function ObjectView() {
-  const advanced = useAdvanced((a) => a.engineMode === 'advanced');
-  return <>
-    <PresetSection />
-    <Pinned />
-    <Effects />
-    {advanced && <PhysicsCore />}
-    <InlineSettings objMode title="Process · this object" />
   </>;
 }
 
@@ -204,63 +180,6 @@ function Pinned() {
         return <ParamRow key={k} {...props} hint={perObj ? HINTS[k] : `${HINTS[k] ? HINTS[k] + ' ' : ''}Applies to the whole plate.`}
           pin={{ on: true, toggle: () => togglePinParam(k) }} />;
       })}
-    </section>
-  );
-}
-
-function Effects() {
-  const s = useStore();
-  const id = s.selected[0] ?? null;
-  const fx = useObjectEffects(id);
-  const openDock = () => s.set({ dock: { ...useStore.getState().dock, open: true } });
-  return (
-    <section>
-      <div className="h">Effects on this object <a role="button" tabIndex={0} onClick={openDock}><Icon name="add" size={12} />Add</a></div>
-      <div className="fx">
-        {fx.map((f) => (
-          <div key={f.id} className={`fx-i ${f.enabled ? '' : 'muted'}`} role="button" tabIndex={0} title="Edit this effect in its plugin panel"
-            onClick={() => id && openEffect(id, f.id)} onKeyDown={(e) => e.key === 'Enter' && id && openEffect(id, f.id)}>
-            <span className="ic">{f.badge}</span>
-            <span className="t"><div>{f.label}</div><div>{f.detail}</div></span>
-            {f.status !== 'ok' && <span className={`dot ${f.status}`} title={f.status === 'error' ? 'Problem — open the effect to see details' : 'Check this effect'} />}
-            <button className="eye" aria-label={f.enabled ? `Turn off ${f.label}` : `Turn on ${f.label}`} title={f.enabled ? 'Turn off (keeps its settings)' : 'Turn on'}
-              onClick={(e) => { e.stopPropagation(); if (id) setEffectEnabled(id, f.id, !f.enabled); }}>
-              <Icon name={f.enabled ? 'eye' : 'eyeOff'} size={15} />
-            </button>
-          </div>
-        ))}
-        <button className="fx-add" onClick={openDock}><Icon name="add" size={14} />Add effect: wave, weave, pattern, texture…</button>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- Physics Core (advanced engine) ---------- */
-
-function PhysicsCore() {
-  const tools = useTools();
-  const a = useAdvanced();
-  const [full, setFull] = useState(false);
-  const toggle = (t: ResolvedTool) => setTool(t.def.id, t.enabled
-    ? { enabled: false, parts: t.active.map((r) => r.def.id) }
-    : { enabled: true, parts: a.tools[t.def.id]?.parts });
-  const on = tools.filter((t) => t.enabled).length;
-  return (
-    <section>
-      <div className="h">Physics Core tools <span className="muted-s">{on} of {tools.length} on</span>
-        <a role="button" tabIndex={0} onClick={() => setFull(!full)} aria-expanded={full}>{full ? 'Less' : 'Intent, zones & all tools'}<Icon name="chevronDown" size={12} style={{ transform: full ? 'rotate(180deg)' : undefined }} /></a>
-      </div>
-      {!full && (
-        <div className="pc">
-          {tools.map((t) => (
-            <div key={t.def.id} className="r" title={t.def.does}>
-              <span className="t">{t.def.name}<code>{t.def.id}</code></span>
-              <button className={`toggle ${t.enabled ? 'on' : ''}`} aria-label={`${t.enabled ? 'Turn off' : 'Turn on'} ${t.def.name}`} onClick={() => toggle(t)} />
-            </div>
-          ))}
-        </div>
-      )}
-      {full && <div className="insp-adv"><AdvancedPanel /></div>}
     </section>
   );
 }
@@ -285,11 +204,8 @@ function InlineSettings({ objMode, title, preset }: { objMode: boolean; title: R
   const pool = changedOnly ? m.visible.filter((p) => m.changed(p.key)) : m.visible;
   const tabs = PROCESS_TABS.filter((t) => m.visible.some((p) => p.tab === t));
   const tab = tabs.includes(s.processTab) ? s.processTab : tabs[0];
-  // plugins turned on in File → Plugins sit after the process tabs; s.dock.tab / open say which one is shown
-  const plugins = PLUGINS.filter((p) => s.plugins.includes(p.id));
-  const plugin = s.dock.open ? plugins.find((p) => p.id === s.dock.tab) : undefined;
-  const showTab = (t: ProcessTab) => s.set({ processTab: t, dock: { ...s.dock, open: false } });
-  const flat = !plugin && (!!q || changedOnly);
+  const showTab = (t: ProcessTab) => s.set({ processTab: t });
+  const flat = !!q || changedOnly;
   const list = q
     ? pool.filter((p) => `${p.label} ${p.group} ${p.key} ${p.tab} ${HINTS[p.key] ?? ''}`.toLowerCase().includes(q))
     : changedOnly ? pool : pool.filter((p) => p.tab === tab);
@@ -324,25 +240,18 @@ function InlineSettings({ objMode, title, preset }: { objMode: boolean; title: R
       )}
       {noSel ? (
         <div className="proc-nosel">Select an object on the plate or in Objects to give it its own settings. Objects keep their own settings when you switch back to Global.</div>
-      ) : objMode && (m.part ? m.part.type === 'modifier' && isWaveZone(m.part.overrides) : m.range && isWaveZone(m.range.overrides)) ? (
-        <WeaveZoneSettings objectId={m.selObjs[0].id} partId={m.part?.id} rangeId={m.range?.id} />
       ) : solidPart ? (
         <div className="empty-hint">{PART_HELP[m.part!.type]} It has no settings of its own; move, rotate or scale it with the toolbar.</div>
       ) : <>
         {!flat && (
           <div className="stabs" role="tablist">
             {tabs.map((t) => (
-              <button key={t} role="tab" aria-selected={!plugin && tab === t} className={!plugin && tab === t ? 'on' : ''} title={TAB_HINT[t]} onClick={() => showTab(t)}>
+              <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} title={TAB_HINT[t]} onClick={() => showTab(t)}>
                 {t}{tabCount(t) > 0 && <span className="c" title={`${tabCount(t)} changed`}>{tabCount(t)}</span>}
               </button>
             ))}
-            {plugins.map((p) => (
-              <button key={p.id} role="tab" aria-selected={plugin?.id === p.id} className={`ptab ${plugin?.id === p.id ? 'on' : ''}`} title={p.name}
-                onClick={() => s.set({ dock: { ...s.dock, open: true, tab: p.id } })}>{p.name}</button>
-            ))}
           </div>
         )}
-        {plugin ? <PluginTab id={plugin.id} /> : <>
         <div className="ssearch">
           <Icon name="search" size={14} />
           <input id="param-search" placeholder={`Search ${m.visible.length} settings (Ctrl+F)`} value={s.search} aria-label="Search settings"
@@ -361,42 +270,7 @@ function InlineSettings({ objMode, title, preset }: { objMode: boolean; title: R
           ))}
           {!list.length && <div className="muted-s" style={{ padding: 16, textAlign: 'center' }}>{changedOnly && !q ? 'Nothing changed — everything uses the preset.' : 'No matching settings.'}</div>}
         </div>
-        </>}
       </>}
     </section>
   );
 }
-
-/**
- * A plugin's settings, shown as a tab beside Quality / Strength / … and laid out like them: one row per setting
- * (name left, control right) under small group headings. Its "More settings" folds follow the Expert switch.
- */
-function PluginTab({ id }: { id: string }) {
-  const p = PLUGINS.find((x) => x.id === id)!;
-  // Plantex, Lumonex, Clickex and Flenex show their own Studio button; Motionex and Patternex get one here
-  const studio = studioOf(id);
-  const Panel = p.Panel;
-  const expert = useStore((s) => s.showAdvanced);
-  const box = useRef<HTMLDivElement>(null);
-  const [pick, setPick] = useState<PickTarget | null>(null);
-  // Expert on: every advanced fold shown open; off: hidden
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const apply = () => el.querySelectorAll<HTMLDetailsElement>('details.px-more, details.mx-more').forEach((d) => { if (expert && !d.open) d.open = true; });
-    apply();
-    const mo = new MutationObserver(apply);
-    mo.observe(el, { childList: true, subtree: true });
-    return () => mo.disconnect();
-  }, [expert, id]);
-  // long dropdowns, picture libraries and chip rows open a centred picker window
-  useEffect(() => { const el = box.current; return el ? foldPickers(el, setPick) : undefined; }, [id]);
-  return (
-    <div className={`insp-plugin ${expert ? 'expert' : ''}`} ref={box}>
-      {studio && (id === 'motionex' || id === 'patternex') && <button className="btn-secondary btn-small insp-studio" onClick={studio.open}>Open {studio.label} ↗</button>}
-      <div className="dock-body"><Panel /></div>
-      {pick && <BigPicker target={pick} onClose={() => setPick(null)} />}
-    </div>
-  );
-}
-

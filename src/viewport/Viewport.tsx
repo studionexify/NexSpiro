@@ -20,27 +20,13 @@ import {
 import { layOnFace, silhouette } from '../state/ops';
 import { convexHull, type Pt } from '../engine/arrange';
 import { machineConfig } from '../profiles/resolve';
-import { allTris, assignMotion, SURFACE_COLORS, trisInScreenPolygon } from '../state/motionPaint';
 import { ToolpathView } from './toolpaths';
-import { ThreadMesh } from './threads';
 import { clearKeepOut, currentConfig } from '../state/slicing';
-import { hasThreads, linesToThreads, mergeThreads, type PluginPreview, type ThreadData } from '../plugins/threads';
-import { setDrool } from '../plugins/droolState';
-import { mx } from '../plugins/motionex/ui/MotionexPanel';
-import { cellCentre, pickChanged, pickedOf, pickPoint } from '../plugins/motionex/sculpt/selection';
-import { placeDown, placeMove, placeUp, placeDragging, syncPlacementOverlay, syncPreviewOverlay } from '../plugins/patternex/ui/overlay';
-import type { PatternexReport } from '../plugins/patternex/engine';
-import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
-import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
-import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
-import { PLUGINS } from '../plugins/registry';
 import { buildPlate, iconTexture, type PlateIcon } from './plate';
 import { addPlate, arrange, deletePlate, orientPlate, updatePlate } from '../state/ops';
 import { selectPlate } from '../state/objectOps';
 import { openPlateSettings } from '../ui/PlateControls';
-import { useAdvanced } from '../state/advanced';
 import { planeHit, ringRadius, rotateAngle, tickBasis } from './rotateSnap';
-import { fieldColor, ZONE_RGB } from '../ui/advanced/colors';
 
 export type ViewName = 'iso' | 'top' | 'bottom' | 'front' | 'left' | 'right' | 'back';
 export interface ViewApi {
@@ -61,11 +47,8 @@ const THEMES = {
 };
 
 const PART_COLORS: Record<string, string> = { negative: '#FF3B30', modifier: '#FFC107', support_enforcer: '#1E88E5', support_blocker: '#E53935' };
-/** Motionex weave zones: a modifier (or height band) that says "wave here" or "keep plain". */
-const WAVE_ZONE_COLOR = '#14B8A6', PLAIN_ZONE_COLOR = '#94A3B8';
-const zoneMode = (ov: Record<string, unknown>) => (ov.wave_mode === 'wave' || ov.wave_mode === 'plain' ? ov.wave_mode : null);
-const partColor = (p: ScenePart) => { const z = p.type === 'modifier' ? zoneMode(p.overrides) : null; return z === 'wave' ? WAVE_ZONE_COLOR : z === 'plain' ? PLAIN_ZONE_COLOR : PART_COLORS[p.type]; };
-const PAINT = { support: ['#1E88E5', '#E53935'], seam: ['#FFFFFF', '#E53935'], adv: ['#26A69A', '#FF7043', '#5B6770', '#FFFFFF'] };
+const partColor = (p: ScenePart) => PART_COLORS[p.type];
+const PAINT = { support: ['#1E88E5', '#E53935'], seam: ['#FFFFFF', '#E53935'] };
 
 function backgroundTexture(theme: 'dark' | 'light') {
   const t = THEMES[theme];
@@ -132,55 +115,28 @@ function geometryFor(mesh: SceneObject['mesh'], smoothDeg = 0): THREE.BufferGeom
 }
 
 /** Per-triangle colours: base filament colour + the paint layer relevant to the current tool. */
-function paintColors(geo: THREE.BufferGeometry, o: SceneObject, tool: Tool, slots: string[], showMotion = motionShown()) {
+function paintColors(geo: THREE.BufferGeometry, o: SceneObject, tool: Tool, slots: string[]) {
   const attr = geo.getAttribute('color') as THREE.BufferAttribute;
   const arr = attr.array as Float32Array;
   const base = new THREE.Color(slots[Math.min(o.filament ?? 0, slots.length - 1)] ?? '#5DBE7A');
   const slotC = slots.map((c) => new THREE.Color(c));
   const tris = arr.length / 9;
   const p: ObjectPaint = o.paint ?? {};
-  const motion = isMotionTool(tool);
-  const advTool = tool === 'paint_adv';
-  const layer = tool === 'paint_support' ? p.support : tool === 'paint_seam' ? p.seam : motion ? p.motion : advTool ? p.adv : undefined;
-  const layerC = (tool === 'paint_support' ? PAINT.support : motion ? SURFACE_COLORS : advTool ? PAINT.adv : PAINT.seam).map((c) => new THREE.Color(c));
-  const dim = tool === 'paint_support' || tool === 'paint_seam' || motion || advTool ? 0.55 : 1;
-  const motionC = SURFACE_COLORS.map((c) => new THREE.Color(c));
+  const layer = tool === 'paint_support' ? p.support : tool === 'paint_seam' ? p.seam : undefined;
+  const layerC = (tool === 'paint_support' ? PAINT.support : PAINT.seam).map((c) => new THREE.Color(c));
+  const dim = tool === 'paint_support' || tool === 'paint_seam' ? 0.55 : 1;
   const c = new THREE.Color();
-  // Advanced mode: the Zone Inspector heatmap replaces the filament colours
-  const heat = heatmapFor(o, tool);
   for (let t = 0; t < tris; t++) {
     const cv = p.color?.[t] ?? 0;
-    if (heat) c.setRGB(heat[t * 3], heat[t * 3 + 1], heat[t * 3 + 2]).multiplyScalar(advTool ? 0.75 : 1);
-    else c.copy(cv ? slotC[Math.min(cv - 1, slotC.length - 1)] ?? base : base).multiplyScalar(dim);
+    c.copy(cv ? slotC[Math.min(cv - 1, slotC.length - 1)] ?? base : base).multiplyScalar(dim);
     const lv = layer?.[t] ?? 0;
     if (lv) c.copy(layerC[(lv - 1) % layerC.length]);
-    // Picked surfaces stay coloured with any tool while a surface plugin is installed.
-    else if (!motion && showMotion && p.motion?.[t]) c.copy(motionC[(p.motion[t] - 1) % motionC.length]);
     for (let k = 0; k < 3; k++) { arr[t * 9 + k * 3] = c.r; arr[t * 9 + k * 3 + 1] = c.g; arr[t * 9 + k * 3 + 2] = c.b; }
   }
   attr.needsUpdate = true;
 }
 
-/** Motion lines drawn on the model: the Prepare toggle, and always in the Motion tab. */
-const showsMotion = (s: { workspace: string; liveToolpaths: boolean }) => (s.workspace === 'prepare' && s.liveToolpaths) || s.workspace === 'motion';
-export const isMotionTool = (t: Tool) => t === 'paint_motion' || t === 'pick_motion' || t === 'lasso_motion' || t === 'band_motion' || t === 'object_motion';
-export const isPaintTool = (t: Tool) => t === 'paint_support' || t === 'paint_seam' || t === 'paint_color' || t === 'paint_adv' || isMotionTool(t);
-
-/** Per-triangle heatmap colours (rgb) when Advanced mode shows the Zone Inspector on this object. */
-function heatmapFor(o: SceneObject, tool: Tool): Float32Array | null {
-  const a = useAdvanced.getState();
-  if (a.engineMode !== 'advanced' || !a.heatmap || (isPaintTool(tool) && tool !== 'paint_adv')) return null;
-  const an = a.analysis[o.id];
-  if (!an || an.mesh !== o.mesh) return null;
-  const f = an.fields[a.field], range = an.ranges[a.field];
-  if (!f || !range || f.length * 3 !== o.mesh.indices.length) return null;
-  const out = new Float32Array(f.length * 3);
-  for (let t = 0; t < f.length; t++) { const c = fieldColor(a.field, f[t], range); out[t * 3] = c[0]; out[t * 3 + 1] = c[1]; out[t * 3 + 2] = c[2]; }
-  return out;
-}
-
-/** True when an installed plugin uses picked surfaces. */
-const motionShown = () => useStore.getState().plugins.includes('motionex');
+export const isPaintTool = (t: Tool) => t === 'paint_support' || t === 'paint_seam' || t === 'paint_color';
 
 const adjCache = new WeakMap<object, { adj: Uint32Array[]; normals: Float32Array }>();
 
@@ -266,31 +222,6 @@ export function Viewport() {
     let printer = printerById(useStore.getState().printerId);
     const objGroup = new THREE.Group();
     scene.add(objGroup);
-    // Advanced mode: interior volume zones of the Zone Inspector, drawn as points
-    const voxelPts = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ size: 1.6, vertexColors: true, sizeAttenuation: true, transparent: true, opacity: 0.85, depthWrite: false }));
-    voxelPts.raycast = () => {};
-    voxelPts.renderOrder = 3;
-    scene.add(voxelPts);
-    const syncVoxels = () => {
-      const a = useAdvanced.getState(), s = useStore.getState();
-      const show = a.engineMode === 'advanced' && a.showVoxels && s.workspace === 'prepare';
-      voxelPts.visible = show;
-      if (show) {
-        const pos: number[] = [], col: number[] = [];
-        for (const o of s.objects) {
-          const an = a.analysis[o.id];
-          if (!an || an.mesh !== o.mesh) continue;
-          const v = an.voxels;
-          for (let i = 0; i < v.length; i += 4) { pos.push(v[i], v[i + 1], v[i + 2]); col.push(...(ZONE_RGB[v[i + 3]] ?? [1, 1, 1])); }
-        }
-        voxelPts.geometry.dispose();
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-        g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-        voxelPts.geometry = g;
-      }
-      invalidate();
-    };
     const meshes = new Map<string, { mesh: THREE.Mesh; src: SceneObject['mesh']; colorKey: string; hull?: THREE.Mesh; shade: number; edges?: THREE.LineSegments; edgeDeps?: unknown[]; picked?: THREE.LineSegments }>();
     const edgeMat = new THREE.LineBasicMaterial({ vertexColors: true });
     const pickMat = new THREE.LineBasicMaterial({ vertexColors: true, depthTest: false, transparent: true });
@@ -303,32 +234,19 @@ export function Viewport() {
     const partMeshes = new Map<string, { mesh: THREE.Mesh; src: ScenePart['mesh'] }>();
     const selBoxes = new THREE.Group();
     scene.add(selBoxes);
-    // weave wave bands (height ranges with a wave): translucent slabs round their object, not pickable
-    const waveBands = new THREE.Group();
-    scene.add(waveBands);
     const toolpaths = new ToolpathView();
     scene.add(toolpaths.group);
-    // Patternex: placement outlines (prepare) and region/bleed/swap overlays (preview)
-    const pxPrep = new THREE.Group();
-    scene.add(pxPrep);
-    const pxPrev = new THREE.Group();
-    scene.add(pxPrev);
     const brush = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 48), new THREE.MeshBasicMaterial({ color: '#2563EB', side: THREE.DoubleSide, depthTest: false, transparent: true }));
     brush.renderOrder = 10;
     brush.visible = false;
     scene.add(brush);
-    // Lasso / box outline drawn over the canvas.
+
+    // Box-select rectangle drawn over the canvas.
     const overlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     overlay.setAttribute('class', 'lasso-overlay');
     const outline = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
     overlay.appendChild(outline);
     el.appendChild(overlay);
-    // Height band preview for the band tool.
-    const bandMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#2563EB', transparent: true, opacity: 0.22, depthWrite: false }));
-    bandMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color: '#2563EB' })));
-    bandMesh.visible = false;
-    bandMesh.renderOrder = 9;
-    scene.add(bandMesh);
 
     const proxy = new THREE.Object3D();
     scene.add(proxy);
@@ -693,8 +611,7 @@ export function Viewport() {
           meshes.set(o.id, entry);
           objGroup.add(mesh);
         }
-        const adv = useAdvanced.getState();
-        const colorKey = `${s.tool}|${slots.join()}|${o.filament ?? 0}|${adv.engineMode}|${adv.heatmap}|${adv.field}|${adv.analysis[o.id] ? 1 : 0}|${adv.analysisVersion}|${motionShown()}`;
+        const colorKey = `${s.tool}|${slots.join()}|${o.filament ?? 0}`;
         if (colorKey !== entry.colorKey || entry.mesh.userData.paint !== o.paint) {
           paintColors(entry.mesh.geometry, o, s.tool, slots);
           entry.colorKey = colorKey;
@@ -726,7 +643,7 @@ export function Viewport() {
           if (pg) { entry.picked = new THREE.LineSegments(pg, pickMat); entry.picked.renderOrder = 11; entry.picked.raycast = () => {}; entry.mesh.add(entry.picked); }
         }
         // see-through while the live toolpath is shown on it, and for objects left out of the print
-        const ghost = showsMotion(s) || inPreview ? 0.45 : o.printable === false ? 0.45 : 1;
+        const ghost = inPreview ? 0.45 : o.printable === false ? 0.45 : 1;
         if (mat.opacity !== ghost) { mat.transparent = ghost < 1; mat.opacity = ghost; mat.depthWrite = ghost === 1; mat.needsUpdate = true; }
         const u = mat.userData.uniforms;
         u.uOverhang.value = s.showOverhangs || s.tool === 'paint_support' ? 1 : 0;
@@ -764,25 +681,6 @@ export function Viewport() {
           }
         }
       }
-      waveBands.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
-      waveBands.clear();
-      if (s.workspace === 'prepare' && !isPaintTool(s.tool)) for (const o of s.objects) {
-        if (o.hidden) continue;
-        for (const r of o.heightRanges ?? []) {
-          const mode = zoneMode(r.overrides);
-          if (!mode) continue;
-          const b = worldBounds(o), top = b.max[2] - b.min[2];
-          const z0 = b.min[2] + Math.max(0, r.z0), z1 = b.min[2] + Math.min(top, r.z1);
-          if (!(z1 > z0)) continue;
-          const on = s.selectedRange === r.id;
-          const band = new THREE.Mesh(new THREE.BoxGeometry(b.max[0] - b.min[0] + 3, b.max[1] - b.min[1] + 3, z1 - z0),
-            new THREE.MeshStandardMaterial({ color: mode === 'wave' ? WAVE_ZONE_COLOR : PLAIN_ZONE_COLOR, transparent: true, opacity: on ? 0.3 : 0.16, depthWrite: false, roughness: 0.6 }));
-          band.position.set((b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, (z0 + z1) / 2);
-          band.renderOrder = 2;
-          band.raycast = () => {};
-          waveBands.add(band);
-        }
-      }
       selBoxes.traverse((o: any) => o.geometry?.dispose?.());
       selBoxes.clear();
       selBoxes.position.set(0, 0, 0);
@@ -799,7 +697,6 @@ export function Viewport() {
         selBoxes.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: s.theme === 'dark' ? '#F4F4F5' : '#2563EB' })));
       }
       applyHover();
-      syncPatternex();
       if (!isPaintTool(s.tool)) brush.visible = false;
       selBoxes.visible = s.workspace === 'prepare';
       syncCutPrev();
@@ -1011,38 +908,6 @@ export function Viewport() {
     const objectMeshes = () => [...meshes.values()].map((m) => m.mesh);
     let downAt: [number, number] | null = null;
     let painting: { id: string; value: number; layer: keyof ObjectPaint; first?: boolean } | null = null;
-    let drawing: { pts: [number, number][]; value: number; box: boolean } | null = null;
-    let band: { id: string; z0: number; z1: number; value: number; anchor: THREE.Vector3 } | null = null;
-    const showOutline = () => {
-      const r = renderer.domElement.getBoundingClientRect();
-      if (!drawing) { outline.setAttribute('points', ''); return; }
-      let pts = drawing.pts;
-      if (drawing.box && pts.length > 1) { const [a, b] = [pts[0], pts[pts.length - 1]]; pts = [a, [b[0], a[1]], b, [a[0], b[1]]]; }
-      outline.setAttribute('points', pts.map(([x, y]) => `${x - r.left},${y - r.top}`).join(' '));
-      outline.setAttribute('class', drawing.value ? '' : 'erase');
-    };
-    const showBand = () => {
-      const s = useStore.getState();
-      const o = band && s.objects.find((x) => x.id === band!.id);
-      bandMesh.visible = !!o;
-      if (o && band) {
-        const b = worldBounds(o);
-        const lo = Math.min(band.z0, band.z1), hi = Math.max(band.z0, band.z1, lo + 0.2);
-        bandMesh.position.set((b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, (lo + hi) / 2);
-        bandMesh.scale.set(b.max[0] - b.min[0] + 4, b.max[1] - b.min[1] + 4, hi - lo);
-        (bandMesh.material as THREE.MeshBasicMaterial).color.set(band.value ? '#2563EB' : '#888888');
-      }
-      invalidate();
-    };
-    /** Height under the cursor on a vertical plane through the band's start point, facing the camera. */
-    const bandHeight = (ev: PointerEvent) => {
-      ray.setFromCamera(ndc(ev), camera);
-      const n = new THREE.Vector3(camera.position.x - band!.anchor.x, camera.position.y - band!.anchor.y, 0);
-      if (n.lengthSq() < 1e-9) n.set(0, -1, 0);
-      const hitP = ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n.normalize(), band!.anchor), new THREE.Vector3());
-      return hitP ? Math.max(0, hitP.z) : band!.z1;
-    };
-    // per-triangle bounding spheres (centre xyz + radius) for fast brush culling
     const sphereCache = new WeakMap<object, Float32Array>();
     const spheres = (mesh: SceneObject['mesh']) => {
       let c = sphereCache.get(mesh);
@@ -1065,7 +930,6 @@ export function Viewport() {
 
     const paintAt = (ev: PointerEvent) => {
       const s = useStore.getState();
-      if (s.tool === 'lasso_motion' || s.tool === 'band_motion' || s.tool === 'object_motion') return;
       ray.setFromCamera(ndc(ev), camera);
       const hit = ray.intersectObjects(objectMeshes(), false)[0];
       if (!hit) { if (brush.visible) { brush.visible = false; invalidate(); } return; }
@@ -1076,7 +940,6 @@ export function Viewport() {
       brush.visible = true;
       invalidate();
       if (!painting) return;
-      if (s.tool === 'pick_motion') return; // click-to-pick fills the whole surface on press
       const id = hit.object.userData.id as string;
       if (id !== painting.id) return;
       const o = s.objects.find((x) => x.id === id);
@@ -1131,8 +994,6 @@ export function Viewport() {
           const nn = B.sub(A).cross(Cc.sub(A)).applyMatrix3(nm).normalize();
           if (nn.z > -thr) continue;
         }
-        // erasing a motion's surfaces leaves other motions' surfaces alone
-        if (painting.layer === 'motion' && !painting.value && arr[t] !== s.motionSet) continue;
         if (arr[t] !== painting.value) { arr[t] = painting.value; changed = true; }
       }
       if (changed) {
@@ -1142,17 +1003,6 @@ export function Viewport() {
     };
 
     const capture = (ev: PointerEvent) => { try { renderer.domElement.setPointerCapture(ev.pointerId); } catch { /* pointer already up */ } };
-    // Path sculpt: pick cells of the unrolled wall map by dragging over the model
-    let sculpting = false;
-    const sculptPickAt = (ev: PointerEvent, erase: boolean) => {
-      ray.setFromCamera(ndc(ev), camera);
-      const hit = ray.intersectObjects(objectMeshes(), false)[0];
-      if (!hit) return;
-      const o = useStore.getState().objects.find((x) => x.id === hit.object.userData.id);
-      if (!o) return;
-      const b = worldBounds(o);
-      if (pickPoint(mx.sculpt, (b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, b.max[2], hit.point.x, hit.point.y, hit.point.z, erase)) pickChanged();
-    };
     const onDown = (ev: PointerEvent) => {
       downAt = [ev.clientX, ev.clientY];
       // middle and right buttons always pan; only the left button paints
@@ -1162,47 +1012,13 @@ export function Viewport() {
     /** Paint, pick or draw at the pointer. erase: take paint off · alt: the tool's second action (block / object filament). */
     const startPaint = (ev: PointerEvent, eraseIn: boolean, alt: boolean) => {
       const s = useStore.getState();
-      if (s.tool === 'sculpt_pick' && s.workspace === 'prepare' && ev.button === 0) {
-        sculpting = true; capture(ev);
-        sculptPickAt(ev, eraseIn);
-        return;
-      }
-      if (s.tool === 'place_pattern' && s.workspace === 'prepare' && ev.button === 0) {
-        ray.setFromCamera(ndc(ev), camera);
-        const hit = ray.intersectObjects(objectMeshes(), false)[0];
-        if (hit?.face && hit.faceIndex != null && placeDown(hit.object.userData.id, hit.point, hit.face.normal.clone().transformDirection(hit.object.matrixWorld), hit.faceIndex)) {
-          capture(ev);
-        }
-        return;
-      }
       if (!isPaintTool(s.tool) || s.workspace !== 'prepare') return;
-      const erase = eraseIn || (alt && isMotionTool(s.tool));
-      if (s.tool === 'lasso_motion') {
-        drawing = { pts: [[ev.clientX, ev.clientY]], value: erase ? 0 : s.motionSet, box: s.motionDraw === 'box' };
-        capture(ev);
-        showOutline();
-        return;
-      }
       ray.setFromCamera(ndc(ev), camera);
       const hit = ray.intersectObjects(objectMeshes(), false)[0];
       if (!hit) return;
       const id = hit.object.userData.id as string;
-      if (s.tool === 'object_motion') {
-        // click an object: the whole object; clicking it again (or right click) takes it off
-        const o = s.objects.find((x) => x.id === id)!;
-        const all = !!o.paint?.motion?.every((v) => v === s.motionSet);
-        assignMotion(new Map([[id, allTris(o)]]), erase || all ? 0 : s.motionSet);
-        return;
-      }
-      if (s.tool === 'band_motion') {
-        band = { id, z0: hit.point.z, z1: hit.point.z, value: erase ? 0 : s.motionSet, anchor: hit.point.clone() };
-        capture(ev);
-        showBand();
-        return;
-      }
-      const motion = s.tool === 'paint_motion' || s.tool === 'pick_motion';
-      const layer: keyof ObjectPaint = s.tool === 'paint_support' ? 'support' : s.tool === 'paint_seam' ? 'seam' : motion ? 'motion' : s.tool === 'paint_adv' ? 'adv' : 'color';
-      const value = eraseIn ? 0 : layer === 'adv' ? (alt ? 0 : useAdvanced.getState().paintValue) : layer === 'color' ? (alt ? 0 : s.paintColor) : motion ? (erase ? 0 : s.motionSet) : alt ? 2 : 1;
+      const layer: keyof ObjectPaint = s.tool === 'paint_support' ? 'support' : s.tool === 'paint_seam' ? 'seam' : 'color';
+      const value = eraseIn ? 0 : layer === 'color' ? (alt ? 0 : s.paintColor) : alt ? 2 : 1;
       // copy-on-write so undo keeps the previous paint
       s.updateObjects((o) => {
         const tris = o.mesh.indices.length / 3;
@@ -1210,21 +1026,10 @@ export function Viewport() {
         return { ...o, paint: { ...(o.paint ?? {}), [layer]: prev ? prev.slice() : new Uint8Array(tris) } };
       }, [id]);
       painting = { id, value, layer, first: true };
-      if (s.tool === 'pick_motion' && hit.faceIndex != null) {
-        // click a surface: take it and every smoothly joined neighbour (a flat side, or a whole curved wall)
-        const o = useStore.getState().objects.find((x) => x.id === id)!;
-        let a = adjCache.get(o.mesh);
-        if (!a) { a = { adj: triAdjacency(o.mesh), normals: triNormals(o.mesh) }; adjCache.set(o.mesh, a); }
-        const arr = o.paint!.motion!;
-        for (const t of growFaces(o.mesh, hit.faceIndex, s.motionGrowAngle, a.adj, a.normals)) if (value || arr[t] === s.motionSet) arr[t] = value;
-        paintColors(meshes.get(id)!.mesh.geometry, o, s.tool, choiceColors(s));
-        invalidate();
-      }
       capture(ev);
       paintAt(ev);
     };
     const onMove = (ev: PointerEvent) => {
-      if (sculpting) { if (ev.buttons === 1) sculptPickAt(ev, ev.shiftKey); return; }
       if (objDrag) { moveObjectDrag(ev); return; }
       if (cutDrag) { moveCutDrag(ev); return; }
       if (ev.buttons === 0 && cutPlaneMesh.visible && !useStore.getState().cutConnectorMode) {
@@ -1253,21 +1058,6 @@ export function Viewport() {
         }
       }
       const s = useStore.getState();
-      if (placeDragging()) {
-        ray.setFromCamera(ndc(ev), camera);
-        const hit = ray.intersectObjects(objectMeshes(), false)[0];
-        if (hit?.face && hit.faceIndex != null) placeMove(hit.object.userData.id, hit.point, hit.face.normal.clone().transformDirection(hit.object.matrixWorld), hit.faceIndex);
-        return;
-      }
-      if (drawing) {
-        const last = drawing.pts[drawing.pts.length - 1];
-        if (drawing.box) drawing.pts = [drawing.pts[0], [ev.clientX, ev.clientY]];
-        else if (Math.hypot(ev.clientX - last[0], ev.clientY - last[1]) > 3) drawing.pts.push([ev.clientX, ev.clientY]);
-        showOutline();
-        return;
-      }
-      if (band) { band.z1 = bandHeight(ev); showBand(); return; }
-      if (s.tool === 'lasso_motion' || s.tool === 'band_motion' || s.tool === 'object_motion') return;
       if (isPaintTool(s.tool) && s.workspace === 'prepare') paintAt(ev);
     };
     const endPaint = () => {
@@ -1278,7 +1068,6 @@ export function Viewport() {
       s.markDirty();
     };
     const onUp = (ev: PointerEvent) => {
-      if (sculpting) { sculpting = false; downAt = null; return; }
       if (pressedIcon) {
         const pi = pressedIcon;
         pressedIcon = null;
@@ -1289,38 +1078,6 @@ export function Viewport() {
       if (cutDrag) { cutDrag = null; downAt = null; renderer.domElement.style.cursor = ''; return; }
       if (boxSel && finishBoxSelect(ev)) return;
       if (endObjectDrag()) return;
-      if (placeUp()) { downAt = null; return; }
-      if (useStore.getState().tool === 'place_pattern') { downAt = null; return; }
-      if (drawing) {
-        const d = drawing;
-        drawing = null;
-        showOutline();
-        downAt = null;
-        let poly = d.pts;
-        if (d.box && poly.length > 1) { const [a, b] = [poly[0], poly[poly.length - 1]]; poly = [a, [b[0], a[1]], b, [a[0], b[1]]]; }
-        const s = useStore.getState();
-        const rect = renderer.domElement.getBoundingClientRect();
-        camera.updateMatrixWorld();
-        const sel = new Map<string, number[]>();
-        for (const o of s.objects) sel.set(o.id, trisInScreenPolygon(o, poly, camera, rect));
-        assignMotion(sel, d.value);
-        return;
-      }
-      if (band) {
-        const b = band;
-        band = null;
-        downAt = null;
-        showBand();
-        const s = useStore.getState();
-        const o = s.objects.find((x) => x.id === b.id);
-        const lo = Math.min(b.z0, b.z1), hi = Math.max(b.z0, b.z1);
-        // A band is a height range, not a set of triangles (one triangle can span the whole height
-        // of a low-poly model), so it is handed to the plugin panel to set the motion's heights.
-        if (o && (hi - lo > 0.05 || !b.value)) {
-          window.dispatchEvent(new CustomEvent('nx-motion-band', { detail: { id: o.id, from: lo, to: hi, erase: !b.value } }));
-        }
-        return;
-      }
       if (painting) { endPaint(); return; }
       if (!downAt) return;
       if (ev.button === 2) {
@@ -1329,7 +1086,7 @@ export function Viewport() {
         if (isPaintTool(s.tool) && s.workspace === 'prepare') {
           const moved = Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]);
           downAt = null;
-          if (moved <= 4 && s.tool !== 'lasso_motion' && s.tool !== 'band_motion') { startPaint(ev, true, false); endPaint(); }
+          if (moved <= 4) { startPaint(ev, true, false); endPaint(); }
           return;
         }
         if (s.tool === 'cut' && s.workspace === 'prepare' && Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) <= 4) {
@@ -1451,7 +1208,7 @@ export function Viewport() {
       downAt = null;
       const s = useStore.getState();
       // no menu while painting or placing artwork (right button belongs to the tool there)
-      if (moved > 4 || s.workspace !== 'prepare' || isPaintTool(s.tool) || s.tool === 'place_pattern') return;
+      if (moved > 4 || s.workspace !== 'prepare' || isPaintTool(s.tool)) return;
       ray.setFromCamera(ndc(ev), camera);
       const parts = [...partMeshes.values()].filter((p) => p.mesh.visible).map((p) => p.mesh);
       const hit = ray.intersectObjects([...parts, ...objectMeshes()], false)[0];
@@ -1696,9 +1453,8 @@ export function Viewport() {
       if (ev.button === 0 && ev.target === renderer.domElement && s.workspace === 'prepare' && (pressedIcon = iconAt(ev))) {
         paints = true;
         capture(ev);
-      } else if (ev.button === 0 && (isPaintTool(s.tool) || s.tool === 'place_pattern' || s.tool === 'sculpt_pick') && s.workspace === 'prepare' && ev.target === renderer.domElement) {
-        if (s.tool === 'lasso_motion') paints = true;
-        else { ray.setFromCamera(ndc(ev), camera); paints = ray.intersectObjects(objectMeshes(), false).length > 0; }
+      } else if (ev.button === 0 && (isPaintTool(s.tool)) && s.workspace === 'prepare' && ev.target === renderer.domElement) {
+        ray.setFromCamera(ndc(ev), camera); paints = ray.intersectObjects(objectMeshes(), false).length > 0;
       } else if (ev.target === renderer.domElement && (startCutDrag(ev) || startBoxSelect(ev) || startObjectDrag(ev))) paints = true;
       controls.mouseButtons = paints ? { ...paintButtons } : { ...normalButtons };
     };
@@ -1716,7 +1472,7 @@ export function Viewport() {
     renderer.domElement.addEventListener('dblclick', onDouble);
     const onCancel = () => {
       cutDrag = null;
-      drawing = null; band = null; boxSel = null; pressedIcon = null; showOutline(); showBand();
+      boxSel = null; pressedIcon = null;
       if (objDrag) { objDrag = null; dragging = false; renderer.domElement.style.cursor = ''; syncObjects(); }
     };
     renderer.domElement.addEventListener('pointerdown', onDown);
@@ -1727,101 +1483,6 @@ export function Viewport() {
     renderer.domElement.addEventListener('pointercancel', onCancel);
 
     // ---------------- motion preview in Prepare: plugin lines drawn on the model, no slicing
-    const motionMat = new LineMaterial({ linewidth: 2, vertexColors: true, worldUnits: false, depthTest: true, transparent: true });
-    const motionLines = new LineSegments2(new LineSegmentsGeometry(), motionMat);
-    motionLines.renderOrder = 5;
-    motionLines.visible = false;
-    motionLines.frustumCulled = false;
-    scene.add(motionLines);
-    // thick-thread twin of the lines: real-size beads and the hot drips (set while the toolpath view is on)
-    const threadMesh = new ThreadMesh();
-    scene.add(threadMesh.group);
-    let previewTimer: ReturnType<typeof setTimeout> | null = null;
-    const rebuildMotionPreview = () => {
-      if (previewTimer) clearTimeout(previewTimer);
-      previewTimer = setTimeout(() => {
-        previewTimer = null;
-        const s = useStore.getState();
-        if (!showsMotion(s)) return;
-        const t0 = performance.now();
-        // every installed plugin adds its lines (Patternex inks, Motionex motion); drawn together
-        const parts: PluginPreview[] = [];
-        for (const p of PLUGINS) if (s.plugins.includes(p.id) && p.preview) { const l = p.preview(); if (l && l.positions.length) parts.push(l); }
-        // thread view: parts with threads draw them (their markers stay lines); the rest turn into plain beads
-        const cfg = currentConfig();
-        const lw = Number(cfg.outer_wall_line_width) || Number(cfg.line_width) || 0.42, lh = Number(cfg.layer_height) || 0.2;
-        let lines = parts.map((l) => ({ positions: l.positions, colors: l.colors }));
-        let threads: ThreadData | null = null;
-        if (s.threadView && parts.length) {
-          const sets = parts.map((l) => ({ threads: hasThreads(l.threads) ? l.threads : linesToThreads(l.positions, l.colors, lw, lh), report: l.drool ?? { worstMm: 0, safeMm: 0, dripMm: 0, beads: 0, sagging: 0, dripping: 0, drips: 0, strings: 0, thinned: false, level: 'ok' as const } }));
-          threads = mergeThreads(sets)?.threads ?? null;
-          lines = parts.filter((l) => hasThreads(l.threads) && l.markers).map((l) => l.markers!);
-        }
-        setDrool(parts.map((l) => l.drool).filter((d): d is NonNullable<typeof d> => !!d));
-        threadMesh.set(threads);
-        const geo = new LineSegmentsGeometry();
-        if (lines.length) {
-          const n = lines.reduce((a, l) => a + l.positions.length, 0);
-          const P = new Float32Array(n), C = new Float32Array(n);
-          let o = 0;
-          for (const l of lines) { P.set(l.positions, o); C.set(l.colors, o); o += l.positions.length; }
-          if (n) { geo.setPositions(P); geo.setColors(C); }
-        }
-        motionLines.geometry.dispose();
-        motionLines.geometry = geo;
-        (window as any).__nxPreviewMs = performance.now() - t0;
-        window.dispatchEvent(new Event('nx-preview-built'));
-        invalidate();
-      }, 200);
-    };
-    window.addEventListener('nx-plugin-preview', rebuildMotionPreview);
-
-    // Path sculpt marks on the model: picked cells white, moved cells orange (out) or blue (in), found by casting
-    // a ray from the axis out through each cell's centre to the wall
-    const marks = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ size: 5, sizeAttenuation: false, vertexColors: true, depthTest: false, transparent: true }));
-    marks.renderOrder = 12; marks.visible = false; marks.frustumCulled = false;
-    scene.add(marks);
-    let marksTimer: ReturnType<typeof setTimeout> | null = null;
-    const rebuildMarks = () => {
-      if (marksTimer) clearTimeout(marksTimer);
-      marksTimer = setTimeout(() => {
-        marksTimer = null;
-        const s = useStore.getState(), sc = mx.sculpt;
-        const show = s.workspace === 'prepare' && sc.enabled && (s.tool === 'sculpt_pick' || Object.keys(sc.d).length > 0);
-        marks.visible = show;
-        if (!show) { invalidate(); return; }
-        const picked = pickedOf('sculpt', sc.w, sc.h);
-        const cells = new Set<number>([...Object.keys(sc.d).map(Number), ...picked]);
-        const ids = new Set(sc.objects ?? []);
-        const objs = s.objects.filter((o) => o.printable !== false && (!ids.size || ids.has(o.id)));
-        const targets = objectMeshes().filter((m) => objs.some((o) => o.id === m.userData.id));
-        const P: number[] = [], C: number[] = [];
-        const stride = Math.max(1, Math.ceil(cells.size / 1500));
-        let n = 0;
-        for (const i of cells) {
-          if (n++ % stride) continue;
-          for (const o of objs) {
-            const b = worldBounds(o), cx = (b.min[0] + b.max[0]) / 2, cy = (b.min[1] + b.max[1]) / 2, big = Math.hypot(b.max[0] - b.min[0], b.max[1] - b.min[1]) + 5;
-            const { u, z } = cellCentre(sc, b.max[2], i % sc.w, Math.floor(i / sc.w));
-            const a = u * 2 * Math.PI, dx = Math.cos(a), dy = Math.sin(a);
-            ray.set(new THREE.Vector3(cx + dx * big, cy + dy * big, z), new THREE.Vector3(-dx, -dy, 0));
-            const hit = ray.intersectObjects(targets.filter((m) => m.userData.id === o.id), false)[0];
-            if (!hit) continue;
-            P.push(hit.point.x + dx * 0.15, hit.point.y + dy * 0.15, hit.point.z);
-            const m = sc.d[i] ?? 0;
-            if (picked.has(i)) C.push(1, 1, 1); else if (m > 0) C.push(1, 0.47, 0.12); else C.push(0.16, 0.47, 1);
-          }
-        }
-        marks.geometry.dispose();
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-        g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-        marks.geometry = g;
-        invalidate();
-      }, 90);
-    };
-    window.addEventListener('nx-sculpt-pick', rebuildMarks);
-    window.addEventListener('nx-plugin-preview', rebuildMarks);
 
     // ---------------- preview
     let lastColorKey = '';
@@ -1840,8 +1501,6 @@ export function Viewport() {
       objGroup.visible = true;
       selBoxes.visible = s.workspace === 'prepare';
       toolpaths.group.visible = preview;
-      motionLines.visible = showsMotion(s);
-      threadMesh.group.visible = showsMotion(s);
       if (preview) {
         if (toolpaths.result !== s.slice.result) { toolpaths.setResult(s.slice.result); lastColorKey = ''; }
         const [ox, oy] = plateOrigin(s.slice.plate, s.printerId);
@@ -1850,25 +1509,10 @@ export function Viewport() {
         toolpaths.setRange(s.layerRange[0], s.layerRange[1], s.moveCursor);
         toolpaths.showTravel(s.showTravel);
       }
-      pxPrev.visible = preview;
-      if (preview) {
-        const [ox, oy] = plateOrigin(s.slice.plate, s.printerId);
-        pxPrev.position.set(ox, oy, 0);
-        const r = s.slice.result;
-        syncPreviewOverlay(pxPrev, r?.pluginReports?.patternex as PatternexReport | undefined, s.layerRange, r ? r.layers.map((l) => l.z) : [], s.filaments.map((f) => f.color));
-      }
       syncGizmo();
       invalidate();
     };
 
-    function syncPatternex() {
-      const s = useStore.getState();
-      pxPrep.visible = (s.workspace === 'prepare' || s.workspace === 'motion') && s.plugins.includes('patternex');
-      if (pxPrep.visible) syncPlacementOverlay(pxPrep, s.objects);
-      invalidate();
-    }
-    const onPatternex = () => { syncPatternex(); if (useStore.getState().workspace === 'preview') syncPreview(); };
-    window.addEventListener('nx-patternex', onPatternex);
 
     const resize = () => {
       const w = el.clientWidth, h = el.clientHeight;
@@ -1876,8 +1520,6 @@ export function Viewport() {
       renderer.domElement.style.width = w + 'px';
       renderer.domElement.style.height = h + 'px';
       camera.aspect = w / Math.max(h, 1);
-      motionMat.resolution.set(w, h);
-      threadMesh.setResolution(w, h);
       outlineMat.uniforms.uRes.value.set(w, h);
       camera.updateProjectionMatrix();
       invalidate();
@@ -1891,10 +1533,6 @@ export function Viewport() {
     syncObjects();
     syncPreview();
 
-    const unsubAdv = useAdvanced.subscribe((a, prev) => {
-      if (a.engineMode !== prev.engineMode || a.heatmap !== prev.heatmap || a.field !== prev.field || a.analysisVersion !== prev.analysisVersion) syncObjects();
-      if (a.engineMode !== prev.engineMode || a.showVoxels !== prev.showVoxels || a.analysisVersion !== prev.analysisVersion) syncVoxels();
-    });
     const unsub = useStore.subscribe((s, prev) => {
       if (s.printerId !== prev.printerId || s.theme !== prev.theme || s.plates !== prev.plates || s.plate !== prev.plate || s.activePlate !== prev.activePlate) {
         rebuildPlates();
@@ -1902,16 +1540,11 @@ export function Viewport() {
       }
       if (s.objects !== prev.objects || s.selected !== prev.selected || s.selectedPart !== prev.selectedPart || s.selectedRange !== prev.selectedRange || s.filaments !== prev.filaments || s.showOverhangs !== prev.showOverhangs || s.showEdges !== prev.showEdges || s.shadeSmooth !== prev.shadeSmooth || s.edgeAngle !== prev.edgeAngle || s.edgeSel !== prev.edgeSel || s.paintOverhangAngle !== prev.paintOverhangAngle
         || s.tool !== prev.tool || s.printerId !== prev.printerId || s.theme !== prev.theme || s.overrides !== prev.overrides || s.plates !== prev.plates || s.workspace !== prev.workspace || s.plugins !== prev.plugins || s.slice.result !== prev.slice.result || s.slice.status !== prev.slice.status) syncObjects();
-      if (s.tool !== prev.tool || s.workspace !== prev.workspace || s.objects !== prev.objects) rebuildMarks();
-      if (s.liveToolpaths !== prev.liveToolpaths) syncObjects();
       if (s.cutPlane !== prev.cutPlane || s.cutConnectorMode !== prev.cutConnectorMode) { syncTools(); syncGizmo(); }
       if (s.cutPlane !== prev.cutPlane || s.cutSwap !== prev.cutSwap || s.cutMode !== prev.cutMode) syncCutPrev();
-      if (showsMotion(s) && (s.liveToolpaths !== prev.liveToolpaths || s.workspace !== prev.workspace || s.objects !== prev.objects || s.activePlate !== prev.activePlate
-        || s.printerId !== prev.printerId || s.presetId !== prev.presetId || s.overrides !== prev.overrides || s.plugins !== prev.plugins || s.filaments !== prev.filaments || s.threadView !== prev.threadView || s.colorScheme !== prev.colorScheme)) rebuildMotionPreview();
-      if (s.liveToolpaths !== prev.liveToolpaths || s.workspace !== prev.workspace || s.slice.result !== prev.slice.result || s.layerRange !== prev.layerRange || s.moveCursor !== prev.moveCursor
+      if (s.workspace !== prev.workspace || s.slice.result !== prev.slice.result || s.layerRange !== prev.layerRange || s.moveCursor !== prev.moveCursor
         || s.colorScheme !== prev.colorScheme || s.hiddenFeatures !== prev.hiddenFeatures || s.showTravel !== prev.showTravel || s.filaments !== prev.filaments) syncPreview();
       if (s.brushSize !== prev.brushSize) { brush.scale.setScalar(s.brushSize / 2); invalidate(); }
-      if (s.workspace !== prev.workspace || s.objects !== prev.objects) syncVoxels();
       if (s.cutPlane !== prev.cutPlane || s.cutConnectors !== prev.cutConnectors || s.cutConnector !== prev.cutConnector || s.cutMode !== prev.cutMode || s.cutGroove !== prev.cutGroove || s.measureFeatures !== prev.measureFeatures || s.surfacePick !== prev.surfacePick || s.overrides !== prev.overrides || s.plates !== prev.plates || s.activePlate !== prev.activePlate || s.machineOverrides !== prev.machineOverrides || s.tool !== prev.tool || s.selected !== prev.selected || s.objects !== prev.objects || s.workspace !== prev.workspace) { syncTools(); syncFaces(); syncGizmo(); }
     });
 
@@ -1936,27 +1569,18 @@ export function Viewport() {
 
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener('nx-patternex', onPatternex);
       unsub();
-      unsubAdv();
-      voxelPts.geometry.dispose(); (voxelPts.material as THREE.Material).dispose();
       ro.disconnect();
       gizmo.dispose();
       controls.dispose();
       toolpaths.dispose();
-      threadMesh.dispose();
       renderer.dispose();
       el.removeChild(renderer.domElement);
       el.removeChild(overlay);
-      window.removeEventListener('nx-plugin-preview', rebuildMotionPreview);
-      window.removeEventListener('nx-sculpt-pick', rebuildMarks);
-      window.removeEventListener('nx-plugin-preview', rebuildMarks);
-      marks.geometry.dispose();
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', onKey);
       tip.remove();
       el.removeEventListener('pointerdown', onPressCapture, true);
-      motionLines.geometry.dispose(); motionMat.dispose();
       viewApi.current = null;
     };
   }, []);

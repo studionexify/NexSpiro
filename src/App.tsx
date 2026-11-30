@@ -16,15 +16,11 @@ import { startAutoFilamentSync } from './state/amsSync';
 import { Icon } from './ui/icons';
 import { CalibrationPage, HomePage, ProjectPage } from './ui/Pages';
 import { DevicePage } from './ui/DevicePage';
-import { BooleanPanel, CutPanel, EdgesPanel, MeasurePanel, TextPanel } from './ui/ToolPanels';
+import { BooleanPanel, CutPanel, MeasurePanel, TextPanel } from './ui/ToolPanels';
 import { PrintDialogHost, openPrintDialog } from './ui/PrintModal';
 import { HolderPromptHost } from './ui/FilamentHolders';
-import { StepPromptHost } from './ui/StepPrompt';
-import { MachinePromptHost } from './ui/MachinePrompt';
-import { startMachineSync } from './state/machineSync';
-import { startStepTracking } from './state/steps';
 import { openProjectDialog, saveProject } from './state/project';
-import { BrimEarsPanel, LiveChip, ObjectInfo, PaintPanel, Toolbar, TransformPanel, ViewCube, VlhPanel } from './ui/PrepareOverlays';
+import { BrimEarsPanel, ObjectInfo, PaintPanel, Toolbar, TransformPanel, ViewCube, VlhPanel } from './ui/PrepareOverlays';
 import { LayerSlider, Legend, MoveSlider, PreviewEmpty } from './ui/PreviewOverlays';
 import { ContextMenu } from './ui/ContextMenu';
 import { FillBedHost } from './ui/FillBedDialog';
@@ -34,19 +30,11 @@ import { arrangeAll, arrangeSelected } from './state/ops';
 import { copyObjects, pasteObjects } from './state/objectOps';
 import { cancelSlice } from './state/slicing';
 import { Viewport, viewApi } from './viewport/Viewport';
-import { PLUGINS } from './plugins/registry';
-import { LumonexStudioHost } from './plugins/lumonex/ui/Studio';
-import { ClickexStudioHost } from './plugins/clickex/ui/Studio';
-import { MotionStudioHost } from './plugins/motionex/ui/studioWindow';
-import { PatternexStudioHost } from './plugins/patternex/ui/PatternexStudio';
-import { SelectWindowHost } from './plugins/motionex/ui/SelectWindow';
-import { FlenexStudioHost } from './plugins/flenex/ui/Studio';
-import { AdvPaintPanel } from './ui/advanced/AdvPaintPanel';
 
 function Toast() {
   const { toast, set } = useStore();
   // Reconnect saved printers as soon as NexSpiro opens.
-  useEffect(() => { startAutoFilamentSync(); startStepTracking(); startMachineSync(); void initDevices(); }, []);
+  useEffect(() => { startAutoFilamentSync(); void initDevices(); }, []);
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => set({ toast: null }), toast.action ? 15000 : toast.kind === 'error' ? 9000 : 5000);
@@ -122,7 +110,6 @@ function useShortcuts() {
       else if (k === 'u') s.set({ tool: s.tool === 'measure' ? 'select' : 'measure', measureFeatures: [] });
       else if (k === 'b') s.set({ tool: s.tool === 'boolean' ? 'select' : 'boolean' });
       else if (k === 'e') s.set({ tool: s.tool === 'brim_ears' ? 'select' : 'brim_ears' });
-      else if (k === 'g') s.set({ tool: s.tool === 'edges' ? 'select' : 'edges', edgeSel: null });
       else if (s.tool === 'paint_color' && k >= '1' && k <= '9' && +k <= s.filaments.length) s.set({ paintColor: +k });
       else if (k === 'm') s.set({ tool: s.tool === 'move' ? 'select' : 'move' });
       else if (k === 'r') s.set({ tool: s.tool === 'rotate' ? 'select' : 'rotate' });
@@ -140,7 +127,7 @@ function useShortcuts() {
 
 export default function App() {
   const { theme, workspace: ws } = useStore();
-  // the old Motion tab is gone (its editor opens from the Motionex tab on the right): a saved 'motion' opens Prepare
+  // a saved 'motion' workspace (removed) opens Prepare
   const workspace = ws === 'motion' ? 'prepare' : ws;
   const [dragOver, setDragOver] = useState(false);
   useShortcuts();
@@ -165,7 +152,7 @@ export default function App() {
       <div className="sh-body" style={{ gridTemplateColumns: bodyCols }}>
         <main className={`stage sh-stage ws-${workspace}`} style={is3d || Studio ? undefined : { display: 'none' }}>
           <ErrorBoundary area="The 3D view"><Viewport /></ErrorBoundary>
-          {workspace === 'prepare' && <><Toolbar /><TransformPanel /><PaintPanel /><AdvPaintPanel /><VlhPanel /><CutPanel /><BooleanPanel /><EdgesPanel /><TextPanel /><MeasurePanel /><BrimEarsPanel /><PlateList /><ObjectInfo /><LiveChip /><Outliner /></>}
+          {workspace === 'prepare' && <><Toolbar /><TransformPanel /><PaintPanel /><VlhPanel /><CutPanel /><BooleanPanel /><TextPanel /><MeasurePanel /><BrimEarsPanel /><PlateList /><ObjectInfo /><Outliner /></>}
           {workspace === 'preview' && <><PlateList /><Legend /><LayerSlider /><MoveSlider /><PreviewEmpty /></>}
           <ViewBar />
           {is3d && <ActionDock />}
@@ -184,18 +171,10 @@ export default function App() {
       </div>
       <Toast />
       <HolderPromptHost />
-      <StepPromptHost />
-      <MachinePromptHost />
       <ContextMenu />
       <PrintDialogHost />
       <PlateSettingsHost />
       <FillBedHost />
-      <LumonexStudioHost />
-      <ClickexStudioHost />
-      <FlenexStudioHost />
-      <MotionStudioHost />
-      <PatternexStudioHost />
-      <SelectWindowHost />
       <ImportDialogHost />
       <TouchMods />
       <InstantTooltips />

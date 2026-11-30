@@ -15,11 +15,8 @@ import { openPrintDialog } from '../PrintModal';
 import { openPlateSettings } from '../PlateControls';
 import { openFillBed } from '../FillBedDialog';
 import { Modal } from '../Modals';
-import { PLUGINS } from '../../plugins/registry';
-import { togglePlugin } from './Rail';
 import { useSliced } from './FileMenu';
 import { PlateSelect } from './TopRight';
-import { ModeToggle } from '../advanced/ModeToggle';
 import { Icon } from '../icons';
 
 interface Item { switch?: boolean; head?: string; keep?: boolean; label?: string; kbd?: string; onClick?: () => void; disabled?: boolean; checked?: boolean; sep?: true }
@@ -144,7 +141,6 @@ function useMenus(openPrefs: () => void): [string, Item[]][] {
       { sep: true },
       { label: 'Calibration…', onClick: () => go('calibration') },
     ]],
-    ['Plugins', PLUGINS.map((p): Item => ({ label: p.name, switch: true, checked: s.plugins.includes(p.id), keep: true, onClick: () => togglePlugin(p.id) }))],
     ['Help', [
       { label: 'Keyboard shortcuts', kbd: '?', onClick: () => s.set({ shortcutsOpen: true }) },
       { label: 'Search everything', kbd: 'Ctrl+K', onClick: () => useUi.getState().set({ paletteOpen: true }) },
@@ -252,7 +248,6 @@ export function MenuBar() {
       <button className="sh-ib" title="Undo (Ctrl+Z)" aria-label="Undo" disabled={!undoStack.length} onClick={undo}><Icon name="undo" size={15} /></button>
       <button className="sh-ib" title="Redo (Ctrl+Y)" aria-label="Redo" disabled={!redoStack.length} onClick={redo}><Icon name="redo" size={15} /></button>
       <span className="sh-div" />
-      <ModeToggle compact />
       <span className="spacer" />
       <button className="sh-ib" title="Search (Ctrl+K)" aria-label="Search" onClick={() => useUi.getState().set({ paletteOpen: true })}><Icon name="search" size={15} /></button>
       {is3d && <PlateSelect />}

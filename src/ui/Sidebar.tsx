@@ -13,12 +13,8 @@ import { amsUnavailableReason, syncAmsFromPrinter } from '../state/amsSync';
 import { useDevices } from '../state/devices';
 import { activeKey, relink, useHolders } from '../state/holders';
 import { HolderBadge } from './FilamentHolders';
-import { generatorOf, stepLabel, stepsOf } from '../state/steps';
-import { editStep } from '../plugins/stepEdit';
 import { isOutOfBounds, objectPlate, slotColor, useStore } from '../state/store';
 import { updateHeightRange, updatePart } from '../state/ops';
-import { isWaveZone } from '../plugins/motionex/weave/zones';
-import { WeaveZoneSettings } from '../plugins/motionex/ui/WeavePanel';
 import { renameObject } from '../state/objectOps';
 import { Icon } from './icons';
 import { FilamentModal, Modal, PrinterModal } from './Modals';
@@ -362,8 +358,6 @@ export function ProcessCard() {
       </div>
       {objMode && !selObjs.length ? (
         <div className="empty-hint">Select an object in the object list or the 3D view to give it its own settings. Settings changed here apply to the selected objects only.</div>
-      ) : objMode && (part ? part.type === 'modifier' && isWaveZone(part.overrides) : range && isWaveZone(range.overrides)) ? (
-        <WeaveZoneSettings objectId={selObjs[0].id} partId={part?.id} rangeId={range?.id} />
       ) : objMode && part && part.type !== 'modifier' ? (
         <div className="empty-hint">{PART_HELP[part.type]} It has no settings of its own; move, rotate or scale it with the toolbar.</div>
       ) : <>
@@ -450,10 +444,6 @@ export function ObjectsCard() {
                         <Icon name={o.hidden ? 'eyeOff' : 'eye'} size={13} />
                       </button>
                       <span className="name" title={o.name}>{o.name}</span>
-                      {stepsOf(o).map((st, i) => (
-                        <button key={st.plugin + i} className={`badge step ${generatorOf(o) === st ? 'gen' : ''}`} title={`${i === 0 && generatorOf(o) ? 'Made with' : 'Then'} ${stepLabel(st.plugin)} — click to edit in its Studio`}
-                          onClick={(e) => { e.stopPropagation(); editStep(o, st); }}>{stepLabel(st.plugin).slice(0, 2)}</button>
-                      ))}
                       {paintBadges(o).map(([k, t]) => <span key={k} className="badge paint" title={t}>{k}</span>)}
                       {o.layerHeights && <span className="badge" title="Variable layer height">VLH</span>}
                       {o.openEdges > 0 && <span className="warn" title={`${o.openEdges} open edges — mesh is not watertight`}><Icon name="warn" size={14} /></span>}
@@ -488,7 +478,7 @@ export function ObjectsCard() {
                     {!shut && (o.parts ?? []).map((p) => (
                       <div key={p.id} className={`objrow part ${s.selectedPart === p.id ? 'sel' : ''}`}
                         onClick={() => s.set({ selected: [o.id], selectedPart: p.id, activePlate: pi })} onContextMenu={(e) => menuAt(e, 'part', o.id, p.id)}>
-                        <span className="part-dot" style={{ background: p.type === 'modifier' && isWaveZone(p.overrides) ? (p.overrides.wave_mode === 'plain' ? '#94A3B8' : '#14B8A6') : PART_DOT[p.type] }} />
+                        <span className="part-dot" style={{ background: PART_DOT[p.type] }} />
                         <span className="name">{p.name}</span>
                         {Object.keys(p.overrides).length > 0 && <Icon name="gear" size={12} />}
                       </div>

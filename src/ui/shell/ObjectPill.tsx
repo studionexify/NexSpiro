@@ -2,14 +2,10 @@
 import { autoOrient } from '../../state/actions';
 import { repairObjects } from '../../state/meshTools';
 import { useStore, type Tool } from '../../state/store';
-import { useClearanceStatus } from '../../state/ui';
 import { Icon } from '../icons';
-
-const DOT: Record<string, string> = { collision: 'var(--ns-err, var(--error))', warn: 'var(--ns-warn, var(--warning))', ok: 'var(--ns-ok, var(--success))', none: 'var(--text-muted)' };
 
 export function ObjectPill() {
   const { selected, objects, tool, set, duplicateSelected, removeSelected } = useStore();
-  const clearance = useClearanceStatus();
   if (!selected.length) return null;
   const name = selected.length === 1 ? objects.find((o) => o.id === selected[0])?.name ?? 'Object' : `${selected.length} objects`;
   const T = (t: Tool, label: string, key: string) => (
@@ -19,7 +15,7 @@ export function ObjectPill() {
   );
   return (
     <div className="float sh-float sh-pill" role="toolbar" aria-label="Selected object">
-      <span className="sh-pill-name" title={clearance.message || name}><span className="sh-dot" style={{ background: DOT[clearance.state] }} />{name}</span>
+      <span className="sh-pill-name" title={name}>{name}</span>
       <span className="sh-div" />
       {T('move', 'Move', 'M')}
       {T('rotate', 'Rotate', 'R')}

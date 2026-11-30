@@ -1,5 +1,4 @@
 // Core engine types. All engine geometry is in millimetres unless noted.
-import type { AdvancedConfig, AdvancedReport } from './advanced/types';
 
 /** Clipper integer point (scaled by SCALE). */
 export interface IntPoint { X: number; Y: number }
@@ -158,12 +157,8 @@ export interface SliceOptions {
   filamentSequence?: import('./toolmap').FilamentSequence;
   /** Mixed filaments (colour mixing); filament index filaments.length + k is mixes[k]. */
   mixes?: import('../profiles/mixing').MixedFilament[];
-  /** Config for each enabled plugin, keyed by plugin id (plain data). */
-  plugins?: Record<string, unknown>;
   /** A drawn calibration program (PA line / pattern) instead of sliced models. */
   program?: import('./calibGcode').CalibProgram;
-  /** Advanced mode (NexSpiro physics core). Undefined: Basic mode, the classic engine only. */
-  advanced?: AdvancedConfig;
 }
 
 export interface SliceStats {
@@ -178,21 +173,6 @@ export interface SliceStats {
   byFeature: Partial<Record<FeatureType, { time: number; filamentMm: number; grams?: number }>>;
   /** Filament purged during filament changes (flush), per slot in grams. */
   flushGrams?: number;
-  /**
-   * The file prints the plate several times (Bulnex: print, eject, repeat). Every other number above and the preview
-   * describe ONE print; this is the whole job.
-   */
-  repeat?: {
-    cycles: number;
-    partsPerCycle: number;
-    /** One print, from the figures above (seconds). */
-    perCycleSeconds: number;
-    /** Cool-down wait, push strokes and re-heat added around each print (seconds, per cycle). */
-    coolSeconds: number; pushSeconds: number; reheatSeconds: number;
-    /** Whole job: every print plus every cool-down/push, and every re-heat between prints (the last cycle does not re-heat). */
-    totalSeconds: number;
-    totalGrams: number; totalMm: number; totalCost: number;
-  };
 }
 
 export interface SliceOutput {
@@ -210,10 +190,6 @@ export interface SliceOutput {
   layers: LayerResult[];
   stats: SliceStats;
   warnings: string[];
-  /** What each plugin reported (e.g. Motionex print check). */
-  pluginReports?: Record<string, unknown>;
-  /** What the Advanced engine did (Advanced mode only). */
-  advanced?: AdvancedReport;
 }
 
 export const FEATURE_ORDER: FeatureType[] = [

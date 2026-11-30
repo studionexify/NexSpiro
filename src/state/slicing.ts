@@ -5,9 +5,7 @@ import { transformVertices } from '../engine/mesh';
 import type { MeshInput, SliceOutput } from '../engine/types';
 import { filamentSlots, resolveConfig, slotOverrides } from '../profiles/resolve';
 import { effectiveFlush } from '../profiles/flush';
-import { faceSetsOf, pluginConfigs } from '../plugins/registry';
 import { objectMatrix, objectPlate, partWorldMatrix, plateOrigin, useStore, type SceneObject } from './store';
-import { advancedSliceConfig } from './advanced';
 import { printerById } from '../profiles/printers';
 import { startWorker, workerFailure } from '../workers';
 
@@ -54,7 +52,6 @@ export function plateMeshes(objs: SceneObject[], plate = useStore.getState().act
     filament: o.filament ?? 0,
     overrides: o.overrides,
     paint: o.paint,
-    faceSets: faceSetsOf(o.paint?.motion),
     layerHeights: o.layerHeights,
     rotationZ: o.rotation?.[2] ?? 0,
     heightRanges: o.heightRanges,
@@ -139,7 +136,7 @@ export function sliceNow(): Promise<SliceOutput | null> {
     try {
       mine.postMessage({
         id, meshes, cfg: cfgNow,
-        opts: { program, filaments: filamentSlots(s.filaments), layerActions: s.plates[plate].layerActions, filamentSequence: s.plates[plate].filamentSequence, mixes: s.mixes.length ? s.mixes : undefined, plugins: pluginConfigs(), advanced: advancedSliceConfig(), flushMatrix: s.filaments.length > 1 ? effectiveFlush(s.filaments.map((f) => f.color), s.flushMatrix, s.flushMultiplier) : undefined },
+        opts: { program, filaments: filamentSlots(s.filaments), layerActions: s.plates[plate].layerActions, filamentSequence: s.plates[plate].filamentSequence, mixes: s.mixes.length ? s.mixes : undefined, flushMatrix: s.filaments.length > 1 ? effectiveFlush(s.filaments.map((f) => f.color), s.flushMatrix, s.flushMultiplier) : undefined },
       }, meshes.map((m) => m.vertices.buffer));
     } catch (e: any) {
       // settings or plugin data that cannot be sent to the worker: report it instead of staying at "Preparing"

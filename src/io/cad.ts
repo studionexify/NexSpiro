@@ -1,7 +1,7 @@
-// STEP / IGES / BREP import for the slicer: tessellated by OpenCascade in a worker (see renex/cad), welded into an indexed
+// STEP / IGES / BREP import for the slicer: tessellated by OpenCascade in a worker (see cad/), welded into an indexed
 // mesh. Each triangle keeps the id of the CAD face it came from, so the Edges tool finds the model's true edges.
 import { weld } from '../engine/mesh';
-import { tessellateCad } from '../renex/cad/importModel';
+import { tessellateCad } from './cad/importModel';
 import { centreMesh, type LoadedModel } from './load';
 import { openEdgeCount } from '../engine/mesh';
 

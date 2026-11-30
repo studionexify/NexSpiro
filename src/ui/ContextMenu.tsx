@@ -16,10 +16,6 @@ import { choiceColors, useStore, type ContextMenuState } from '../state/store';
 import { mixLabel } from '../profiles/mixing';
 import { Icon, ShapeIcon } from './icons';
 import type { PartType } from '../engine/types';
-import { applyMotionToObjects } from '../plugins/motionex/ui/MotionexPanel';
-import { editObjectArtwork, openPatternLibrary } from '../plugins/patternex/ui/PatternexPanel';
-import { generatorOf, stepLabel, stepsOf } from '../state/steps';
-import { editStep } from '../plugins/stepEdit';
 
 export interface MenuItem {
   label?: string;
@@ -87,12 +83,8 @@ function objectItems(m: ContextMenuState): MenuItem[] {
       addWallPart(one.id, mode, k, w);
     } })),
   });
-  // plugin steps of the clicked object (or the one selected): reopen any of them in its Studio, first in the menu
   const target = one ?? s.objects.find((o) => o.id === m.id);
-  const steps = target ? stepsOf(target) : [];
-  const stepItems: MenuItem[] = target && steps.length ? [...steps.map((st, i) => ({ label: `${i === 0 && generatorOf(target) ? 'Edit design in' : 'Edit in'} ${stepLabel(st.plugin)} Studio`, icon: 'edit', onClick: () => editStep(target, st) })), { sep: true }] : [];
   const items: MenuItem[] = [
-    ...stepItems,
     { label: one ? `Rename “${one.name}”…` : `${ids.length} objects`, icon: 'editName', disabled: !one, onClick: () => one && renameObject(one.id) },
     { sep: true },
     { label: 'Copy', icon: 'copy', kbd: 'Ctrl+C', onClick: () => copyObjects(ids) },
@@ -128,15 +120,6 @@ function objectItems(m: ContextMenuState): MenuItem[] {
     { label: 'Paint colour', icon: 'colorPaint', kbd: 'N', disabled: s.filaments.length < 2, onClick: () => s.set({ selected: ids, tool: 'paint_color' }) },
     { label: 'Cut', icon: 'cutB', kbd: 'C', disabled: !one, onClick: () => s.set({ selected: ids, tool: 'cut' }) },
   ];
-  if (s.plugins.includes('motionex')) items.push({ label: 'Motion on whole object (Motionex)', icon: 'motion', onClick: () => applyMotionToObjects(ids) });
-  if (s.plugins.includes('patternex')) {
-    const placed = s.objects.filter((o) => ids.includes(o.id)).reduce((n, o) => n + (o.patternex?.placements.length ?? 0), 0);
-    items.push({ label: 'Artwork (Patternex)', icon: 'artwork', sub: [
-      { label: 'Add from pattern library…', onClick: () => { s.set({ selected: ids }); openPatternLibrary(); } },
-      { label: `Edit inks and placement${placed ? ` (${placed})` : ''}`, disabled: !placed, onClick: () => editObjectArtwork(ids[0]) },
-      { label: 'Remove artwork', disabled: !placed, onClick: () => s.updateObjects((o) => ({ ...o, patternex: undefined }), ids) },
-    ] });
-  }
   items.push({ sep: true }, { label: 'Export as STL…', icon: 'exportB', onClick: () => exportStl(ids) });
   return items;
 }

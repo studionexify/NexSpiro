@@ -82,21 +82,7 @@ export const filamentLinks = () => [...links.values()];
 const objectSlots = (o: SceneObject) => {
   const out = new Set<number>([o.filament ?? 0]);
   o.paint?.color?.forEach((c) => { if (c > 0) out.add(c - 1); });
-  for (const a of o.patternex?.actions ?? []) {
-    if (a.material.mode !== 'keep') out.add(a.material.slot_index);
-    if (a.dither) out.add(a.dither.slot_index);
-  }
   return out;
-};
-
-/** Patternex artwork on an object, its filament slots renumbered. */
-const remapPatternex = (px: SceneObject['patternex'], map: number[]): SceneObject['patternex'] => px && {
-  ...px,
-  actions: px.actions.map((a) => ({
-    ...a,
-    material: a.material.mode === 'keep' ? a.material : { ...a.material, slot_index: map[a.material.slot_index] ?? 0 },
-    dither: a.dither ? { ...a.dither, slot_index: map[a.dither.slot_index] ?? 0 } : a.dither,
-  })),
 };
 
 /** What uses each project slot: object names and plugin designs. */
@@ -119,7 +105,6 @@ function commit(next: FilamentSlotState[], map: number[], recolour: boolean) {
       ...o,
       filament: o.filament === undefined ? undefined : map[o.filament] ?? 0,
       paint: o.paint?.color ? { ...o.paint, color: o.paint.color.map((c) => (c > 0 ? (map[c - 1] ?? 0) + 1 : 0)) } : o.paint,
-      patternex: remapPatternex(o.patternex, map),
     }), s.objects.filter((o) => [...objectSlots(o)].some((k) => map[k] !== k)).map((o) => o.id));
   }
   applying = true;
