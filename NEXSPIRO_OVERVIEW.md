@@ -57,6 +57,14 @@ Import → weld to `IndexedMesh` (`engine/mesh.ts`) → `SceneObject` in store �
 - **Print:** slice → `.gcode.3mf` (thumbnail, MD5, AMS mapping) or G-code → upload → start
 - **Project:** save/open `.3mf` (scene, settings, paint, parts, plates, metadata, BOM)
 - **Calibration:** temp tower, pressure advance, flow, max volumetric speed, retraction — saved per filament slot
+- **Mesh tools:** one-click *Fix model* repair (`engine/repair.ts`), *Make smooth* faceted→smooth surface (`exactify.ts`), fill-bed nesting (`nest.ts`)
+- **Colour mixing:** virtual filaments by layer alternation for tool changers (Snapmaker U1; `profiles/mixing.ts`)
+- **Interlocking:** beam interlock where two materials touch (`engine/interlock.ts`)
+- **Filament sequence:** per-layer filament order, Auto/Custom (Bambu "Other layers filament sequence")
+- **Filament holders:** what's loaded per machine (AMS trays, heads, spools) mirrored into project slots; prompts when it changes
+- **Plugin steps:** plate objects remember the plugin that made them + plugins applied after; reopen in its Studio and send back in place (`state/steps.ts`, `plugins/stepEdit.ts`); prompts when printer/nozzle changes under designs (`state/machineSync.ts`)
+- **UI extras:** Ctrl+K command palette, touch modifier switches (Add/Erase), Live 3D switch (unmounts WebGL previews), phone/tablet layouts, light/dark, crash-safe error screen
+- **Updates:** offline Help → *Update from file…* (Windows zip/Setup.exe, version + signature check)
 
 ## Core tools (toolbar)
 | Tool | Does |
