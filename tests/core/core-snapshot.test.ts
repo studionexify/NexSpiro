@@ -1,0 +1,39 @@
+// Core v0.3 safety net: G-code for the 4 target machines must stay byte-identical while optional modules are removed.
+// Hashes in core-snapshot.json were captured on v0.2-final. Regenerate only on purpose: UPDATE_CORE_SNAPSHOT=1.
+import { describe, expect, it } from 'vitest';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { slice, slotFromConfig } from '../../src/engine/slicer';
+import { weld } from '../../src/engine/mesh';
+import { resolveConfig } from '../../src/profiles/resolve';
+import { box, cylinder, tee } from '../fixtures';
+
+const FILE = new URL('./core-snapshot.json', import.meta.url);
+const PRINTERS = ['bbl-a1', 'bbl-p1s', 'snapmaker-u1', 'elegoo-neptune4max'];
+const MODELS: Record<string, () => Float32Array> = {
+  cube: () => box(110, 110, 0, 20, 20, 20),
+  tee: () => tee(120, 120),
+  cyl: () => cylinder(120, 120, 12, 15, 48),
+};
+const strip = (g: string) => g.replace(/^; (?:generated|HEADER_BLOCK|total estimated|estimated printing time)[^\n]*\n/gim, '');
+
+function run(printerId: string, model: string): string {
+  const cfg = resolveConfig({ printerId, plate: 'textured_pei_plate' as never, filamentId: 'generic-pla', presetId: '0.20', overrides: {} as never });
+  const out = slice([{ id: 'm', name: model, ...weld(MODELS[model]()) } as any], cfg, () => {}, { filaments: [slotFromConfig(cfg)], layerActions: [] });
+  return createHash('sha256').update(strip(out.gcode)).digest('hex');
+}
+
+describe('core snapshot (byte-identical G-code on the 4 target machines)', () => {
+  const current: Record<string, string> = {};
+  for (const p of PRINTERS) for (const m of Object.keys(MODELS)) {
+    it(`${p} / ${m}`, () => {
+      const h = run(p, m);
+      current[`${p}/${m}`] = h;
+      if (process.env.UPDATE_CORE_SNAPSHOT || !existsSync(FILE)) return;
+      expect(h).toBe(JSON.parse(readFileSync(FILE, 'utf8'))[`${p}/${m}`]);
+    });
+  }
+  it('writes snapshot when asked', () => {
+    if (process.env.UPDATE_CORE_SNAPSHOT) writeFileSync(FILE, JSON.stringify(current, null, 1));
+  });
+});
