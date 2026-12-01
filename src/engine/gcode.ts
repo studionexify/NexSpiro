@@ -322,7 +322,18 @@ export function emit({ cfg, filaments, layers, objectLabels, headerLines = [], b
       const otherT = Math.max(0, t - movesT);
       const plain = printS + fixedS + otherT;
       const want = minLayerTime - fixedS - otherT;
-      if (plain < minLayerTime && printS > 0 && want > printS) {
+      if (plain < minLayerTime && printS > 0 && want > printS && cfg.orca_internal_bridges === true) {
+        // Orca-matched profiles (measured on the 2.3.2 references): the layer is slowed by capping every print speed at one common value,
+        // chosen so the plain layer time reaches the target, not by scaling every line by the same factor
+        const dl: { d: number; f: number }[] = [];
+        for (const op of L.ops) if (op.k === 'move' && !op.travel && !op.fixed && !op.noSlow) { const d = lenOf.get(op) ?? 0; if (d > 0 && op.f > 0) dl.push({ d, f: op.f }); }
+        const at = (v: number) => dl.reduce((a, x) => a + x.d / Math.min(x.f, v), 0);
+        let lo = minSpeed, hi = Math.max(...dl.map((x) => x.f));
+        if (at(lo) <= want) hi = lo; else for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (at(mid) > want) lo = mid; else hi = mid; }
+        const cap = Math.max(minSpeed, hi);
+        for (const op of L.ops) if (op.k === 'move' && !op.travel && !op.fixed && !op.noSlow) op.f = Math.min(op.f, cap);
+        t = timeOf();
+      } else if (plain < minLayerTime && printS > 0 && want > printS) {
         const scale = printS / want;
         for (const op of L.ops) if (op.k === 'move' && !op.travel && !op.fixed && !op.noSlow) op.f = Math.max(Math.min(op.f, minSpeed), op.f * scale);
         t = timeOf();
