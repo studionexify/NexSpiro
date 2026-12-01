@@ -2,34 +2,33 @@
 
 Reference: tests/golden/ref/orca-2.3.2 (the user's own Orca exports; 0.20 mm Standard, PLA). Tolerances from the Core spec: layers exact, feature volume ±3 %, filament ±2 %, time ±5 %. Regenerate: `npx vite-node tools/compare/parity.ts`.
 
-**194 of 298 metrics within tolerance (65 %).**
+**203 of 294 metrics within tolerance (69 %).**
 
 | case | layers (ours/Orca) | filament length | time (simulated) | metrics in tolerance |
 |---|---|---|---|---|
 | a1 / cube | 100/100 | -1.14% | 3.2% | 12/13 |
-| a1 / bridge | 90/90 | -0.98% | 0.46% | 12/14 |
-| a1 / bridge + support | 90/90 | -14.89% | -21.14% | 9/16 |
+| a1 / bridge | 90/90 | -0.98% | 1.67% | 13/14 |
+| a1 / bridge + support | 90/90 | -14.89% | -20.3% | 10/16 |
 | a1 / tower | 700/700 | -0.72% | 6.66% | 9/14 |
-| a1 / vase | 450/450 | -4.6% | -18.8% | 9/14 |
-| p1s / cube | 100/100 | -1.59% | 0.85% | 11/13 |
-| p1s / bridge | 90/90 | -1.1% | 0.09% | 12/14 |
-| p1s / bridge + support | 90/90 | -14.87% | -20.84% | 9/16 |
+| a1 / vase | 450/450 | -4.6% | -18.82% | 9/13 |
+| p1s / cube | 100/100 | -1.59% | 0.66% | 11/13 |
+| p1s / bridge | 90/90 | -1.1% | 1.56% | 13/14 |
+| p1s / bridge + support | 90/90 | -14.87% | -19.86% | 10/16 |
 | p1s / tower | 700/700 | -0.76% | -14.57% | 8/14 |
-| p1s / vase | 450/450 | -4.61% | -19.32% | 8/14 |
-| u1 / cube | 100/100 | -1.68% | -6.1% | 10/14 |
-| u1 / bridge | 90/90 | -1.42% | 2.37% | 12/15 |
-| u1 / bridge + support | 90/90 | -0.07% | -18.56% | 9/17 |
+| p1s / vase | 450/450 | -4.61% | -19.51% | 8/13 |
+| u1 / cube | 100/100 | -1.68% | -6.31% | 10/14 |
+| u1 / bridge | 90/90 | -1.42% | 3.56% | 13/15 |
+| u1 / bridge + support | 90/90 | -0.07% | -17.89% | 10/17 |
 | u1 / tower | 700/700 | -0.8% | -2.3% | 10/15 |
-| u1 / vase | 450/450 | -4.58% | -24.17% | 8/15 |
-| n4max / cube | 100/100 | -1.26% | -3.57% | 12/15 |
-| n4max / bridge | 90/90 | 0.3% | -0.13% | 11/16 |
-| n4max / bridge + support | 90/90 | -3.4% | -20.37% | 6/18 |
+| u1 / vase | 450/450 | -4.58% | -24.35% | 8/14 |
+| n4max / cube | 100/100 | -1.26% | -3.61% | 12/15 |
+| n4max / bridge | 90/90 | 0.3% | 1.25% | 12/16 |
+| n4max / bridge + support | 90/90 | -3.4% | -19.58% | 7/18 |
 | n4max / tower | 700/700 | -2.64% | -2.13% | 10/15 |
-| n4max / vase | 450/450 | -4.03% | -25.85% | 7/16 |
+| n4max / vase | 450/450 | -4.03% | -25.97% | 8/15 |
 
 ## Most frequent failures
 - vol top surface mm3: 17 cases
-- vol overhang wall mm3: 12 cases
 - time s (simulated): 11 cases
 - vol internal solid infill mm3: 10 cases
 - filament mm: 8 cases
@@ -42,7 +41,6 @@ Reference: tests/golden/ref/orca-2.3.2 (the user's own Orca exports; 0.20 mm Sta
 - retractions: 4 cases
 - vol bottom surface mm3: 4 cases
 - vol skirt mm3: 2 cases
-- vol outer wall mm3: 1 cases
 
 ## Detail
 ### a1 / cube
@@ -69,16 +67,16 @@ Reference: tests/golden/ref/orca-2.3.2 (the user's own Orca exports; 0.20 mm Sta
 | vol bottom surface mm3 | 22.16 | 22.672 | -2.26 | 3 |
 | vol bridge mm3 | 267.704 | 273.03 | -1.95 | 3 |
 | vol custom mm3 | 52.296 | 52.296 | 0 | 3 |
-| vol inner wall mm3 | 678.132 | 675.061 | 0.45 | 3 |
+| vol inner wall mm3 | 674.805 | 675.061 | -0.04 | 3 |
 | vol internal solid infill mm3 | 635.753 | 640.59 | -0.76 | 3 |
-| vol outer wall mm3 | 703.185 | 700.341 | 0.41 | 3 |
-| **vol overhang wall mm3** | 14.821 | 21.54 | -31.19 | 3 |
+| vol outer wall mm3 | 700.15 | 700.341 | -0.03 | 3 |
+| vol overhang wall mm3 | 21.182 | 21.54 | -1.66 | 3 |
 | vol sparse infill mm3 | 584.621 | 597.169 | -2.1 | 3 |
 | **vol top surface mm3** | 137.737 | 144.225 | -4.5 | 3 |
 | filament mm | 1287.337 | 1300.024 | -0.98 | 2 |
-| travel mm | 45379.781 | 46167.317 | -1.71 | 25 |
+| travel mm | 45380.34 | 46167.317 | -1.7 | 25 |
 | retractions | 1101 | 1281 | -14.05 | 25 |
-| time s (simulated) | 896.412 | 892.341 | 0.46 | 5 |
+| time s (simulated) | 907.208 | 892.341 | 1.67 | 5 |
 
 ### a1 / bridge + support
 | metric | NexSpiro | Orca | diff % | tol % |
@@ -87,18 +85,18 @@ Reference: tests/golden/ref/orca-2.3.2 (the user's own Orca exports; 0.20 mm Sta
 | vol bottom surface mm3 | 22.16 | 22.672 | -2.26 | 3 |
 | vol bridge mm3 | 267.704 | 273.03 | -1.95 | 3 |
 | vol custom mm3 | 52.296 | 52.296 | 0 | 3 |
-| vol inner wall mm3 | 678.132 | 675.061 | 0.45 | 3 |
+| vol inner wall mm3 | 674.805 | 675.061 | -0.04 | 3 |
 | vol internal solid infill mm3 | 635.753 | 640.59 | -0.76 | 3 |
-| vol outer wall mm3 | 703.185 | 700.341 | 0.41 | 3 |
-| **vol overhang wall mm3** | 14.821 | 21.54 | -31.19 | 3 |
+| vol outer wall mm3 | 700.15 | 700.341 | -0.03 | 3 |
+| vol overhang wall mm3 | 21.182 | 21.54 | -1.66 | 3 |
 | vol sparse infill mm3 | 584.621 | 597.169 | -2.1 | 3 |
 | **vol support mm3** | 773.874 | 1357.05 | -42.97 | 3 |
 | **vol support interface mm3** | 48.407 | 120.157 | -59.71 | 3 |
 | **vol top surface mm3** | 137.737 | 144.225 | -4.5 | 3 |
-| **filament mm** | 1629.202 | 1914.175 | -14.89 | 2 |
-| travel mm | 48655.384 | 54499.945 | -10.72 | 25 |
+| **filament mm** | 1629.201 | 1914.175 | -14.89 | 2 |
+| travel mm | 48655.944 | 54499.945 | -10.72 | 25 |
 | **retractions** | 1565 | 10413 | -84.97 | 25 |
-| **time s (simulated)** | 1017.573 | 1290.377 | -21.14 | 5 |
+| **time s (simulated)** | 1028.369 | 1290.377 | -20.3 | 5 |
 
 ### a1 / tower
 | metric | NexSpiro | Orca | diff % | tol % |
@@ -125,16 +123,15 @@ Reference: tests/golden/ref/orca-2.3.2 (the user's own Orca exports; 0.20 mm Sta
 | vol bottom surface mm3 | 273.042 | 275.818 | -1.01 | 3 |
 | vol bridge mm3 | 649.391 | 663.169 | -2.08 | 3 |
 | vol custom mm3 | 52.296 | 52.296 | 0 | 3 |
-| vol inner wall mm3 | 5884.836 | 5884.836 | 0 | 3 |
+| vol inner wall mm3 | 5884.837 | 5884.836 | 0 | 3 |
 | **vol internal solid infill mm3** | 4886.159 | 6030.278 | -18.97 | 3 |
-| vol outer wall mm3 | 5437.247 | 5555.78 | -2.13 | 3 |
-| **vol overhang wall mm3** | 118.547 | 0 | 100 | 3 |
+| vol outer wall mm3 | 5555.794 | 5555.78 | 0 | 3 |
 | **vol sparse infill mm3** | 28306.701 | 29362.287 | -3.6 | 3 |
 | vol top surface mm3 | 467.459 | 473.472 | -1.27 | 3 |
 | **filament mm** | 19156.041 | 20079.948 | -4.6 | 2 |
-| travel mm | 196215.802 | 193106.083 | 1.61 | 25 |
-| retractions | 2661 | 2609 | 1.99 | 25 |
-| **time s (simulated)** | 5490.761 | 6762.432 | -18.8 | 5 |
+| travel mm | 196225.244 | 193106.083 | 1.62 | 25 |
+| retractions | 2812 | 2609 | 7.78 | 25 |
+| **time s (simulated)** | 5490.033 | 6762.432 | -18.82 | 5 |
 
 ### p1s / cube
 | metric | NexSpiro | Orca | diff % | tol % |
@@ -151,7 +148,7 @@ Reference: tests/golden/ref/orca-2.3.2 (the user's own Orca exports; 0.20 mm Sta
 | filament mm | 1201.599 | 1221.049 | -1.59 | 2 |
 | travel mm | 7286.265 | 8327.067 | -12.5 | 25 |
 | retractions | 450 | 506 | -11.07 | 25 |
-| time s (simulated) | 561.592 | 556.859 | 0.85 | 5 |
+| time s (simulated) | 560.561 | 556.859 | 0.66 | 5 |
 
 ### p1s / bridge
 | metric | NexSpiro | Orca | diff % | tol % |
@@ -160,16 +157,16 @@ Reference: tests/golden/ref/orca-2.3.2 (the user's own Orca exports; 0.20 mm Sta
 | vol bottom surface mm3 | 21.115 | 21.601 | -2.25 | 3 |
 | vol bridge mm3 | 267.704 | 273.03 | -1.95 | 3 |
 | vol custom mm3 | 75.526 | 75.526 | 0 | 3 |
-| vol inner wall mm3 | 677.97 | 674.9 | 0.45 | 3 |
+| vol inner wall mm3 | 674.644 | 674.9 | -0.04 | 3 |
 | vol internal solid infill mm3 | 631.713 | 640.59 | -1.39 | 3 |
-| vol outer wall mm3 | 703.024 | 700.18 | 0.41 | 3 |
-| **vol overhang wall mm3** | 14.821 | 21.54 | -31.19 | 3 |
+| vol outer wall mm3 | 699.989 | 700.18 | -0.03 | 3 |
+| vol overhang wall mm3 | 21.182 | 21.54 | -1.66 | 3 |
 | vol sparse infill mm3 | 584.372 | 597.169 | -2.14 | 3 |
 | **vol top surface mm3** | 137.737 | 144.225 | -4.5 | 3 |
 | filament mm | 1294.643 | 1309.102 | -1.1 | 2 |
-| travel mm | 14071.705 | 15141.953 | -7.07 | 25 |
+| travel mm | 14072.265 | 15141.953 | -7.06 | 25 |
 | retractions | 1096 | 1279 | -14.31 | 25 |
-| time s (simulated) | 678.316 | 677.728 | 0.09 | 5 |
+| time s (simulated) | 688.288 | 677.728 | 1.56 | 5 |
 
 ### p1s / bridge + support
 | metric | NexSpiro | Orca | diff % | tol % |
@@ -178,18 +175,18 @@ Reference: tests/golden/ref/orca-2.3.2 (the user's own Orca exports; 0.20 mm Sta
 | vol bottom surface mm3 | 21.115 | 21.601 | -2.25 | 3 |
 | vol bridge mm3 | 267.704 | 273.03 | -1.95 | 3 |
 | vol custom mm3 | 75.526 | 75.526 | 0 | 3 |
-| vol inner wall mm3 | 677.97 | 674.9 | 0.45 | 3 |
+| vol inner wall mm3 | 674.644 | 674.9 | -0.04 | 3 |
 | vol internal solid infill mm3 | 631.713 | 640.59 | -1.39 | 3 |
-| vol outer wall mm3 | 703.024 | 700.18 | 0.41 | 3 |
-| **vol overhang wall mm3** | 14.821 | 21.54 | -31.19 | 3 |
+| vol outer wall mm3 | 699.989 | 700.18 | -0.03 | 3 |
+| vol overhang wall mm3 | 21.182 | 21.54 | -1.66 | 3 |
 | vol sparse infill mm3 | 584.372 | 597.169 | -2.14 | 3 |
 | **vol support mm3** | 775.827 | 1357.05 | -42.83 | 3 |
 | **vol support interface mm3** | 48.407 | 120.157 | -59.71 | 3 |
 | **vol top surface mm3** | 137.737 | 144.225 | -4.5 | 3 |
 | **filament mm** | 1637.32 | 1923.254 | -14.87 | 2 |
-| travel mm | 17832.596 | 23448.564 | -23.95 | 25 |
+| travel mm | 17833.155 | 23448.564 | -23.95 | 25 |
 | **retractions** | 1560 | 10411 | -85.02 | 25 |
-| **time s (simulated)** | 788.354 | 995.86 | -20.84 | 5 |
+| **time s (simulated)** | 798.079 | 995.86 | -19.86 | 5 |
 
 ### p1s / tower
 | metric | NexSpiro | Orca | diff % | tol % |
@@ -218,14 +215,13 @@ Reference: tests/golden/ref/orca-2.3.2 (the user's own Orca exports; 0.20 mm Sta
 | vol custom mm3 | 75.526 | 75.526 | 0 | 3 |
 | vol inner wall mm3 | 5884.794 | 5884.795 | 0 | 3 |
 | **vol internal solid infill mm3** | 4882.144 | 6030.278 | -19.04 | 3 |
-| vol outer wall mm3 | 5437.205 | 5555.736 | -2.13 | 3 |
-| **vol overhang wall mm3** | 118.547 | 0 | 100 | 3 |
+| vol outer wall mm3 | 5555.752 | 5555.736 | 0 | 3 |
 | **vol sparse infill mm3** | 28306.435 | 29362.287 | -3.6 | 3 |
 | vol top surface mm3 | 467.459 | 473.472 | -1.27 | 3 |
-| **filament mm** | 19163.133 | 20088.75 | -4.61 | 2 |
-| **travel mm** | 36422.172 | 52792.971 | -31.01 | 25 |
-| retractions | 2661 | 2554 | 4.19 | 25 |
-| **time s (simulated)** | 4223.463 | 5234.752 | -19.32 | 5 |
+| **filament mm** | 19163.134 | 20088.75 | -4.61 | 2 |
+| **travel mm** | 36431.615 | 52792.971 | -30.99 | 25 |
+| retractions | 2812 | 2554 | 10.1 | 25 |
+| **time s (simulated)** | 4213.477 | 5234.752 | -19.51 | 5 |
 
 ### u1 / cube
 | metric | NexSpiro | Orca | diff % | tol % |
@@ -242,8 +238,8 @@ Reference: tests/golden/ref/orca-2.3.2 (the user's own Orca exports; 0.20 mm Sta
 | filament mm | 1195.659 | 1216.094 | -1.68 | 2 |
 | travel mm | 3675.5 | 4645.89 | -20.89 | 25 |
 | retractions | 443 | 501 | -11.58 | 25 |
-| **time s (simulated)** | 495.964 | 528.185 | -6.1 | 5 |
-| **time s (reported)** | 494 | 549 | -10.02 | 5 |
+| **time s (simulated)** | 494.86 | 528.185 | -6.31 | 5 |
+| **time s (reported)** | 493 | 549 | -10.2 | 5 |
 
 ### u1 / bridge
 | metric | NexSpiro | Orca | diff % | tol % |
@@ -252,17 +248,17 @@ Reference: tests/golden/ref/orca-2.3.2 (the user's own Orca exports; 0.20 mm Sta
 | vol bottom surface mm3 | 26.863 | 27.533 | -2.44 | 3 |
 | **vol bridge mm3** | 269.093 | 278.81 | -3.49 | 3 |
 | vol custom mm3 | 36.079 | 36.079 | 0 | 3 |
-| vol inner wall mm3 | 679.524 | 679.647 | -0.02 | 3 |
+| vol inner wall mm3 | 676.197 | 679.647 | -0.51 | 3 |
 | vol internal solid infill mm3 | 636.231 | 645.416 | -1.42 | 3 |
-| vol outer wall mm3 | 704.808 | 701.964 | 0.41 | 3 |
-| **vol overhang wall mm3** | 14.821 | 20.749 | -28.57 | 3 |
+| vol outer wall mm3 | 701.774 | 701.964 | -0.03 | 3 |
+| vol overhang wall mm3 | 21.183 | 20.749 | 2.09 | 3 |
 | vol sparse infill mm3 | 588.262 | 603.504 | -2.53 | 3 |
 | **vol top surface mm3** | 137.737 | 144.225 | -4.5 | 3 |
 | filament mm | 1286.094 | 1304.599 | -1.42 | 2 |
-| travel mm | 10428.261 | 11051.249 | -5.64 | 25 |
+| travel mm | 10428.361 | 11051.249 | -5.64 | 25 |
 | retractions | 1094 | 1220 | -10.33 | 25 |
-| time s (simulated) | 616.999 | 602.742 | 2.37 | 5 |
-| time s (reported) | 614 | 643 | -4.51 | 5 |
+| time s (simulated) | 624.192 | 602.742 | 3.56 | 5 |
+| time s (reported) | 621 | 643 | -3.42 | 5 |
 
 ### u1 / bridge + support
 | metric | NexSpiro | Orca | diff % | tol % |
@@ -271,19 +267,19 @@ Reference: tests/golden/ref/orca-2.3.2 (the user's own Orca exports; 0.20 mm Sta
 | vol bottom surface mm3 | 26.863 | 27.533 | -2.44 | 3 |
 | **vol bridge mm3** | 269.093 | 278.81 | -3.49 | 3 |
 | vol custom mm3 | 36.079 | 36.079 | 0 | 3 |
-| vol inner wall mm3 | 679.524 | 679.647 | -0.02 | 3 |
+| vol inner wall mm3 | 676.197 | 679.647 | -0.51 | 3 |
 | vol internal solid infill mm3 | 636.231 | 645.416 | -1.42 | 3 |
-| vol outer wall mm3 | 704.808 | 701.964 | 0.41 | 3 |
-| **vol overhang wall mm3** | 14.821 | 20.749 | -28.57 | 3 |
+| vol outer wall mm3 | 701.774 | 701.964 | -0.03 | 3 |
+| vol overhang wall mm3 | 21.183 | 20.749 | 2.09 | 3 |
 | vol sparse infill mm3 | 588.262 | 603.504 | -2.53 | 3 |
 | **vol support mm3** | 1462.005 | 1394.977 | 4.8 | 3 |
 | **vol support interface mm3** | 94.601 | 120.157 | -21.27 | 3 |
 | **vol top surface mm3** | 137.737 | 144.225 | -4.5 | 3 |
 | filament mm | 1933.255 | 1934.518 | -0.07 | 2 |
-| travel mm | 16547.696 | 19338.104 | -14.43 | 25 |
+| travel mm | 16547.796 | 19338.104 | -14.43 | 25 |
 | **retractions** | 1862 | 10355 | -82.02 | 25 |
-| **time s (simulated)** | 829.823 | 1018.933 | -18.56 | 5 |
-| **time s (reported)** | 835 | 1221 | -31.61 | 5 |
+| **time s (simulated)** | 836.67 | 1018.933 | -17.89 | 5 |
+| **time s (reported)** | 842 | 1221 | -31.04 | 5 |
 
 ### u1 / tower
 | metric | NexSpiro | Orca | diff % | tol % |
@@ -313,15 +309,14 @@ Reference: tests/golden/ref/orca-2.3.2 (the user's own Orca exports; 0.20 mm Sta
 | vol custom mm3 | 36.079 | 36.079 | 0 | 3 |
 | vol inner wall mm3 | 5888.196 | 5893.009 | -0.08 | 3 |
 | **vol internal solid infill mm3** | 4884.362 | 6023.372 | -18.91 | 3 |
-| vol outer wall mm3 | 5440.31 | 5559.118 | -2.14 | 3 |
-| **vol overhang wall mm3** | 118.826 | 0 | 100 | 3 |
+| vol outer wall mm3 | 5559.137 | 5559.118 | 0 | 3 |
 | **vol sparse infill mm3** | 28356.702 | 29407.99 | -3.57 | 3 |
 | vol top surface mm3 | 466.381 | 471.457 | -1.08 | 3 |
 | **filament mm** | 19199.578 | 20121.541 | -4.58 | 2 |
-| **travel mm** | 32852.313 | 48686.328 | -32.52 | 25 |
-| retractions | 2667 | 2516 | 6 | 25 |
-| **time s (simulated)** | 4049.653 | 5340.436 | -24.17 | 5 |
-| **time s (reported)** | 4069 | 5338 | -23.77 | 5 |
+| **travel mm** | 32861.587 | 48686.328 | -32.5 | 25 |
+| retractions | 2816 | 2516 | 11.92 | 25 |
+| **time s (simulated)** | 4039.871 | 5340.436 | -24.35 | 5 |
+| **time s (reported)** | 4060 | 5338 | -23.94 | 5 |
 
 ### n4max / cube
 | metric | NexSpiro | Orca | diff % | tol % |
@@ -339,7 +334,7 @@ Reference: tests/golden/ref/orca-2.3.2 (the user's own Orca exports; 0.20 mm Sta
 | filament mm | 1370.749 | 1388.265 | -1.26 | 2 |
 | travel mm | 3856.037 | 4748.019 | -18.79 | 25 |
 | retractions | 418 | 413 | 1.21 | 25 |
-| time s (simulated) | 920.096 | 954.133 | -3.57 | 5 |
+| time s (simulated) | 919.713 | 954.133 | -3.61 | 5 |
 | **time s (reported)** | 934 | 992 | -5.85 | 5 |
 
 ### n4max / bridge
@@ -349,18 +344,18 @@ Reference: tests/golden/ref/orca-2.3.2 (the user's own Orca exports; 0.20 mm Sta
 | vol bottom surface mm3 | 19.079 | 19.208 | -0.67 | 3 |
 | **vol bridge mm3** | 236.957 | 246.204 | -3.76 | 3 |
 | vol custom mm3 | 72.158 | 72.158 | 0 | 3 |
-| vol inner wall mm3 | 1299.789 | 1329.805 | -2.26 | 3 |
+| vol inner wall mm3 | 1293.204 | 1329.805 | -2.75 | 3 |
 | **vol internal solid infill mm3** | 1069.275 | 1027.95 | 4.02 | 3 |
-| vol outer wall mm3 | 666.201 | 663.51 | 0.41 | 3 |
-| **vol overhang wall mm3** | 21.778 | 30.629 | -28.9 | 3 |
+| vol outer wall mm3 | 663.329 | 663.51 | -0.03 | 3 |
+| vol overhang wall mm3 | 31.237 | 30.629 | 1.99 | 3 |
 | **vol skirt mm3** | 17.797 | 21.326 | -16.55 | 3 |
 | vol sparse infill mm3 | 356.551 | 362.068 | -1.52 | 3 |
 | **vol top surface mm3** | 139.243 | 114.459 | 21.65 | 3 |
-| filament mm | 1620.944 | 1616.158 | 0.3 | 2 |
+| filament mm | 1620.945 | 1616.158 | 0.3 | 2 |
 | travel mm | 10388.659 | 11488.986 | -9.58 | 25 |
 | retractions | 1196 | 964 | 24.07 | 25 |
-| time s (simulated) | 1120.245 | 1121.675 | -0.13 | 5 |
-| time s (reported) | 1191 | 1210 | -1.57 | 5 |
+| time s (simulated) | 1135.675 | 1121.675 | 1.25 | 5 |
+| time s (reported) | 1207 | 1210 | -0.25 | 5 |
 
 ### n4max / bridge + support
 | metric | NexSpiro | Orca | diff % | tol % |
@@ -369,20 +364,20 @@ Reference: tests/golden/ref/orca-2.3.2 (the user's own Orca exports; 0.20 mm Sta
 | vol bottom surface mm3 | 19.079 | 19.208 | -0.67 | 3 |
 | **vol bridge mm3** | 236.957 | 246.204 | -3.76 | 3 |
 | vol custom mm3 | 72.158 | 72.158 | 0 | 3 |
-| vol inner wall mm3 | 1299.789 | 1329.805 | -2.26 | 3 |
+| vol inner wall mm3 | 1293.204 | 1329.805 | -2.75 | 3 |
 | **vol internal solid infill mm3** | 1069.275 | 1027.95 | 4.02 | 3 |
-| vol outer wall mm3 | 666.201 | 663.51 | 0.41 | 3 |
-| **vol overhang wall mm3** | 21.778 | 30.629 | -28.9 | 3 |
+| vol outer wall mm3 | 663.329 | 663.51 | -0.03 | 3 |
+| vol overhang wall mm3 | 31.237 | 30.629 | 1.99 | 3 |
 | **vol skirt mm3** | 36.654 | 25.477 | 43.87 | 3 |
 | vol sparse infill mm3 | 356.551 | 362.068 | -1.52 | 3 |
 | **vol support mm3** | 1501.4 | 1692.301 | -11.28 | 3 |
 | **vol support interface mm3** | 133.458 | 164.2 | -18.72 | 3 |
 | **vol top surface mm3** | 139.243 | 114.459 | 21.65 | 3 |
-| **filament mm** | 2308.479 | 2389.728 | -3.4 | 2 |
+| **filament mm** | 2308.48 | 2389.728 | -3.4 | 2 |
 | **travel mm** | 16131.527 | 21648.594 | -25.48 | 25 |
 | **retractions** | 2140 | 6364 | -66.37 | 25 |
-| **time s (simulated)** | 1546.42 | 1942.036 | -20.37 | 5 |
-| **time s (reported)** | 1649 | 2278 | -27.61 | 5 |
+| **time s (simulated)** | 1561.763 | 1942.036 | -19.58 | 5 |
+| **time s (reported)** | 1665 | 2278 | -26.91 | 5 |
 
 ### n4max / tower
 | metric | NexSpiro | Orca | diff % | tol % |
@@ -412,13 +407,12 @@ Reference: tests/golden/ref/orca-2.3.2 (the user's own Orca exports; 0.20 mm Sta
 | vol custom mm3 | 72.158 | 72.158 | 0 | 3 |
 | vol inner wall mm3 | 11682.943 | 11719.856 | -0.31 | 3 |
 | **vol internal solid infill mm3** | 3311.58 | 4216.572 | -21.46 | 3 |
-| **vol outer wall mm3** | 5083.232 | 5261.593 | -3.39 | 3 |
-| **vol overhang wall mm3** | 178.37 | 0 | 100 | 3 |
+| vol outer wall mm3 | 5261.602 | 5261.593 | 0 | 3 |
 | vol skirt mm3 | 21.559 | 21.832 | -1.25 | 3 |
 | **vol sparse infill mm3** | 27779.806 | 28942.863 | -4.02 | 3 |
 | **vol top surface mm3** | 468.911 | 446.32 | 5.06 | 3 |
 | **filament mm** | 20578.875 | 21442.164 | -4.03 | 2 |
-| **travel mm** | 31899.176 | 44828.676 | -28.84 | 25 |
+| **travel mm** | 31898.218 | 44828.676 | -28.84 | 25 |
 | retractions | 2216 | 2269 | -2.34 | 25 |
-| **time s (simulated)** | 6041.366 | 8147.898 | -25.85 | 5 |
-| **time s (reported)** | 6551 | 9126 | -28.22 | 5 |
+| **time s (simulated)** | 6031.987 | 8147.898 | -25.97 | 5 |
+| **time s (reported)** | 6542 | 9126 | -28.31 | 5 |

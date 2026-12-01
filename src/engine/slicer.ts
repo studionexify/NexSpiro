@@ -1695,8 +1695,10 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
     // --- items of this layer, grouped by filament (walls / fills of each island; support; flush candidates)
     interface IslandJob { isl: Island; fills: PathItem[]; wallFil: number; gapFil: number; inside?: (x: number, y: number) => boolean }
     const jobsByObj = new Map<number, IslandJob[]>();
-    const lowerSupport = i > objStart ? objSlices.map((sl) => sl[i - 1]) : null;
+    // Orca-matched profiles: the layer above the first is judged against the first layer's outline before elephant foot compensation
+    const lowerSupport = i > objStart ? objSlices.map((sl) => (cfg.orca_internal_bridges === true && i === objStart + 1 && rawFirstLayer.get(sl)) || sl[i - 1]) : null;
     const overhangRings = new Map<string, ((x: number, y: number) => boolean)[]>(); // per object & line width, this layer
+    const ovhTesters = new Map<string, (x: number, y: number) => boolean>();
     for (const o of objs) {
       const objIslands = layerIslands[i].filter((s) => s.obj === o);
       if (!objIslands.length) continue;
@@ -2294,7 +2296,22 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       let rings = overhangRings.get(rkey);
       if (!rings) { rings = []; overhangRings.set(rkey, rings); }
       const ringAt = (b: number) => (rings![b] ??= insideTester(offset(lower, (levels[b] - 0.5) * w)));
-      const pts = item.pts, n = pts.length / 2;
+      // Orca-matched profiles: a wall is only "overhang wall" where its centre lies clearly beyond the lower layer's edge (set by measurement)
+      const ovhT = cfg.orca_internal_bridges === true ? Number(process.env.OVH_T ?? 0.1) : 0;
+      let ovhExtra: ((x: number, y: number) => boolean) | null = null;
+      if (ovhT > 0) { const ek = `${rkey}:x`; let t = ovhTesters.get(ek); if (!t) { t = insideTester(offset(lower, ovhT)); ovhTesters.set(ek, t); } ovhExtra = t; }
+      // Orca-matched profiles: long segments are tested piece by piece (a straight wall that leaves its support half way is split there)
+      let pts = item.pts;
+      if (cfg.orca_internal_bridges === true && !item.feats) {
+        const rs: number[] = [pts[0], pts[1]];
+        for (let k = 1; k < pts.length / 2; k++) {
+          const ax = pts[k * 2 - 2], ay = pts[k * 2 - 1], bx = pts[k * 2], by = pts[k * 2 + 1], dl = Math.hypot(bx - ax, by - ay), m = Math.ceil(dl / 1.5);
+          for (let q = 1; q < m; q++) rs.push(ax + ((bx - ax) * q) / m, ay + ((by - ay) * q) / m);
+          rs.push(bx, by);
+        }
+        if (rs.length > pts.length) pts = rs;
+      }
+      const n = pts.length / 2;
       const feats: FeatureType[] = new Array(n).fill(item.feature);
       const speeds: number[] = new Array(n).fill(0);
       const fans: number[] = new Array(n).fill(0);
@@ -2315,14 +2332,14 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
         if (curl && bucket >= 3) curl.here.add(mx, my);
         if (!bucket) { if (fanOn && fanThr <= 0 && item.feature === 'outer_wall') fans[k] = fanSpeed; continue; }
         any = true;
-        if (bucket >= 3) feats[k] = 'overhang_wall'; // centre of the line is unsupported
+        if (bucket >= 3 && (!ovhExtra || !ovhExtra(mx, my))) feats[k] = 'overhang_wall'; // centre of the line is unsupported
         if (slow && qs[bucket] > 0) speeds[k] = speeds[k] > 0 ? Math.min(speeds[k], qs[bucket]) : qs[bucket];
         const degree = bucket >= 5 ? 1 : levels[bucket - 1];
         if (fanOn && degree >= fanThr) fans[k] = fanSpeed;
       }
       if (!any && !fans.some((f) => f > 0)) return item;
       smoothOverhangRuns(pts, item.closed, feats, speeds, fans, Math.max(4, 8 * w));
-      return { ...item, feats, speeds, fans };
+      return { ...item, pts, feats, speeds, fans };
     }
     /** Curled perimeter grids: overhang wall points of the layer below (read) and of this layer (written). */
     function curledAt(o: number, i2: number, w: number) {
