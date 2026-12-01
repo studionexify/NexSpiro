@@ -18,9 +18,9 @@ describe('Orca process base', () => {
       }
     });
   }
-  it('Bambu Standard uses 3 walls, cubic infill, Arachne', () => {
+  it('Bambu A1 Standard (Orca 2.3.2): 2 walls, crosshatch infill, classic walls', () => {
     const c = cfg('bbl-a1');
-    expect(c.wall_loops).toBe(3); expect(c.sparse_infill_pattern).toBe('cubic'); expect(c.wall_generator).toBe('arachne');
+    expect(c.wall_loops).toBe(2); expect(c.sparse_infill_pattern).toBe('crosshatch'); expect(c.wall_generator).toBe('classic');
   });
   it('layer-height presets still win over the base', () => {
     expect(cfg('bbl-a1', '0.12').layer_height).toBe(0.12);

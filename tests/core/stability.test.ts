@@ -1,6 +1,11 @@
 // Phase 5 / Gate F stability: repeat runs give byte-identical G-code, and repeated slicing does not grow the heap.
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
+import v8 from 'node:v8';
+import vm from 'node:vm';
+// a forced collection makes the heap number mean "live memory" instead of "garbage not yet collected"
+v8.setFlagsFromString('--expose-gc');
+const gc = vm.runInNewContext('gc') as () => void;
 import { slice, slotFromConfig } from '../../src/engine/slicer';
 import { weld } from '../../src/engine/mesh';
 import { profileFlags, resolveConfig } from '../../src/profiles/resolve';
@@ -24,10 +29,10 @@ describe('stability', () => {
     }, 120000);
   }
   it('50 slices do not grow the heap by more than 60 MB', () => {
-    once('bbl-a1', 'cube'); (globalThis as any).gc?.();
+    once('bbl-a1', 'cube'); gc();
     const h0 = process.memoryUsage().heapUsed;
     for (let i = 0; i < 50; i++) once('bbl-a1', 'cube');
-    (globalThis as any).gc?.();
+    gc();
     const grown = (process.memoryUsage().heapUsed - h0) / 2 ** 20;
     expect(grown).toBeLessThan(60);
   }, 300000);
