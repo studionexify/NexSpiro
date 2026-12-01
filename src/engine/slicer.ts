@@ -714,7 +714,14 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       }
       if (density >= 0.999 || (!vase && extraSolid(i - objStart + 1))) { solid = union([...solid, ...sparse]); sparse = []; }
       else if (onum(o, i, 'minimum_sparse_infill_area') > 0 && sparse.length) {
-        const small = toExPolygons(sparse).filter((e) => area(e.contour) + e.holes.reduce((s2, hh) => s2 + area(hh), 0) < onum(o, i, 'minimum_sparse_infill_area'));
+        // Orca-matched profiles: the area tested is the sparse region grown into the walls by the infill/wall overlap (measured: an 8 mm
+        // cylinder with 3 walls, 23.7 mm2 inside, stays sparse against a 25 mm2 limit)
+        const grow = cfg.orca_internal_bridges === true ? Math.max(0, onum(o, i, 'infill_wall_overlap')) / 100 * olw(o, i, 'inner_wall_line_width') : 0;
+        const areaOf = (e: ReturnType<typeof toExPolygons>[number]) => {
+          if (grow <= 0) return area(e.contour) + e.holes.reduce((s2, hh) => s2 + area(hh), 0);
+          return offset(exToPaths(e), grow, 'round').reduce((s2, p) => s2 + area(p), 0);
+        };
+        const small = toExPolygons(sparse).filter((e) => areaOf(e) < onum(o, i, 'minimum_sparse_infill_area'));
         if (small.length) {
           const sp = small.flatMap(exToPaths);
           solid = union([...solid, ...sp]);
@@ -1065,7 +1072,8 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
     const w = lw0('initial_layer_line_width');
     const s = spacingOf(w, h0);
     let brimType = raftN ? 'no_brim' : str('brim_type');
-    const bw = num('brim_width'), gap = num('brim_object_gap');
+    let bw = num('brim_width');
+    const gap = num('brim_object_gap');
     // the bed, less half a line: brim and skirt lines past it would be printed off the edge of the plate
     const bedIn = [rectPath(w / 2, w / 2, num('bed_x') - w / 2, num('bed_y') - w / 2)];
     const offBed = (loops: PathItem[]) => loops.some((l) => { for (let k = 0; k < l.pts.length; k += 2) if (l.pts[k] < w / 2 - 1e-3 || l.pts[k + 1] < w / 2 - 1e-3 || l.pts[k] > num('bed_x') - w / 2 + 1e-3 || l.pts[k + 1] > num('bed_y') - w / 2 + 1e-3) return true; return false; });
@@ -1080,6 +1088,9 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
         const minDim = Math.min(b.maxX - b.minX, b.maxY - b.minY) / SCALE;
         const height = objLast[o] >= 0 ? zs[objLast[o]] - shift : maxZ;
         type = isFinite(minDim) && (height / Math.max(minDim, 0.1) > 3 || minDim < 6) ? 'outer_only' : 'no_brim';
+        // Orca-matched profiles: the auto brim of a slender part is wider than the profile's brim_width (measured on the 8 mm x 140 mm tower
+        // of four printers: 16-20 loops out to about 7.56 mm (the one width that fits all three line-width and layer-height combinations), whatever brim_width says)
+        if (type === 'outer_only' && cfg.orca_internal_bridges === true) bw = Math.max(bw, 7.56);
       }
       const out: PathItem[] = [];
       if (type === 'no_brim' || bw <= 0 || !paths.length) return out;
@@ -1462,9 +1473,10 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
         const fw = cfg.use_firmware_retraction === true;
         const before = fw ? 0 : Math.max(0, Math.min(1, tnum('retract_before_wipe') / 100));
         const after = fw ? 1 : Math.max(0, Math.min(1 - before, tnum('retract_after_wipe') / 100));
-        if (before > 0) ops.push({ k: 'retract', len: retractLen * before, speed: retractSpeed });
-        const rest = retractLen * (1 - before - after);
-        // walk back along the trail
+        let rest = retractLen * (1 - before - after);
+        let beforeLen = retractLen * before;
+        const orcaWipe = cfg.orca_internal_bridges === true && !fw;
+        // walk back along the trail (Orca-matched profiles stop at the last whole segment when the next would be cut to less than half)
         const pts: number[] = [];
         let left = wipeLen, cx = px, cy = py;
         for (let k = wipeTrail.length - (wipeShifted ? 2 : 4); k >= 0 && left > 1e-6; k -= 2) {
@@ -1472,13 +1484,22 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
           const seg = Math.hypot(nx - cx, ny - cy);
           if (seg < 1e-6) continue;
           const t = Math.min(1, left / seg);
+          if (orcaWipe && t < 0.5 && pts.length) break;
           cx = cx + (nx - cx) * t; cy = cy + (ny - cy) * t;
           pts.push(cx, cy);
           left -= seg * t;
         }
-        const total = wipeLen - left;
+        let total = wipeLen - left;
+        if (orcaWipe) { total = 0; for (let k = 0; k < pts.length; k += 2) total += Math.hypot(pts[k] - (k ? pts[k - 2] : px), pts[k + 1] - (k ? pts[k - 1] : py)); }
         // role based wipe speed: wipe at the speed of the line just printed
         const ws = bool('role_based_wipe_speed') && lastPrinted ? speedFor(lastPrinted, i) : travelSpeed * Math.max(0.01, num('wipe_speed') / 100);
+        // Orca-matched profiles (measured): the nozzle pulls filament back only while it moves, at the retraction speed, so a wipe of L mm at
+        // speed v takes back at most L * retraction_speed / v; whatever does not fit is retracted standing still before the wipe starts
+        if (orcaWipe) {
+          const fit = ws > 0 ? Math.min(rest, total * retractSpeed / ws) : 0;
+          beforeLen += rest - fit; rest = fit;
+        }
+        if (beforeLen > 0) ops.push({ k: 'retract', len: beforeLen, speed: retractSpeed });
         let done = 0;
         for (let k = 0; k < pts.length; k += 2) {
           const seg = Math.hypot(pts[k] - (k ? pts[k - 2] : px), pts[k + 1] - (k ? pts[k - 1] : py));
@@ -2017,12 +2038,29 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       } else if (far) {
         retract();
         travel(far[0], far[1], 'travel', curZ);
-      }
-      ops.push({ k: 'raw', text: vendorTpl ? renderVendor(timelapse, cfg, filaments, {
+      } else if (cfg.orca_internal_bridges === true) retract(); // Orca-matched profiles: the retraction wipe runs before the park move, not from the parking spot
+      const lapseText = vendorTpl ? renderVendor(timelapse, cfg, filaments, {
         ...(far ? { timelapse_pos_x: Math.round(far[0]), timelapse_pos_y: Math.round(far[1]), has_timelapse_safe_pos: true } : {}), farthest_point_timelapse_enabled: !!far,
         layer_num: i, layer_z: zTop, max_layer_z: Math.max(maxPrinted, zTop - h), timelapse_type: smoothLapse ? 1 : 0, spiral_mode: vase,
         in_head_wrap_detect_zone: inHeadWrapZone(), total_layer_count: N, ...firstLayerVars(),
-      }, 'Time lapse G-code') : timelapse });
+      }, 'Time lapse G-code') : timelapse;
+      let lapseTime: number | undefined;
+      if (cfg.orca_internal_bridges === true && !isNaN(px)) {
+        // Orca-matched profiles: the park moves of the snapshot code (and the way back) count in the layer time like any other move
+        let lx = px, ly = py, lf = travelSpeed * 60, tt = 0;
+        for (const ln of lapseText.split('\n')) {
+          const m = /^\s*G[01]\s/.exec(ln); if (!m) continue;
+          const code = ln.split(';')[0];
+          const gx = /\bX(-?[\d.]+)/.exec(code), gy = /\bY(-?[\d.]+)/.exec(code), gf = /\bF([\d.]+)/.exec(code);
+          if (gf) lf = Number(gf[1]);
+          if (!gx && !gy) continue;
+          const nx = gx ? Number(gx[1]) : lx, ny = gy ? Number(gy[1]) : ly;
+          tt += Math.hypot(nx - lx, ny - ly) / Math.max(1, lf / 60); lx = nx; ly = ny;
+        }
+        tt += Math.hypot(px - lx, py - ly) / Math.max(1, travelSpeed);
+        lapseTime = tt;
+      }
+      ops.push({ k: 'raw', text: lapseText, ...(lapseTime !== undefined ? { time: lapseTime } : {}) });
     }
 
     // order filaments: current first

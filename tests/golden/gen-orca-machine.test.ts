@@ -22,7 +22,7 @@ describe.skipIf(!process.env.GEN_ORCA_BASE)('generate orca machine base', () => 
         if (s === 'nil' || s === 'undefined') continue;
         const v = parseValue(def, s);
         if (v === undefined) { console.log('unreadable', id, def.key, s); continue; }
-        if (String(v) !== String(MACHINE_DEFAULTS[def.key])) o[def.key] = v;
+        o[def.key] = v;
       }
       out[id] = o;
     }
