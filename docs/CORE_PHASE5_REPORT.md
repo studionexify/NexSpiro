@@ -7,6 +7,11 @@
 - **Determinism and leak tests** already in tests/core/stability.test.ts (3 runs, one SHA-256; 50 slices, heap growth under 60 MB).
 - Job checklist: docs/FIRST_PRINT_CHECKLIST.md.
 
+## Added in the follow-up
+- **Autosave and recovery:** `src/state/autosave.ts` writes the project to IndexedDB 4 s after the last edit, clears it on an explicit save, and offers a restore on the next start when the plate is empty. Debounce and failure handling are tested; the IndexedDB path and the restore prompt are untested in a real browser or Electron window.
+- **Engine package seam:** `packages/core-engine/index.ts` exposes `slice(meshes, config, { signal, onProgress })` with cancel through `AbortSignal` (checked on every progress tick). A test walks its import closure and fails on any React, Three.js, Electron or Zustand import.
+- **`NEXSPIRO_EDITION=core`:** `src/edition.ts` plus a Vite define. Only `core` exists.
+
 ## Hotspots (self time)
 | Share | Function | Note |
 |---|---|---|
@@ -23,7 +28,7 @@ Clipper (JS) is about 35 % of a slice. A WASM clipper or fewer boolean calls is 
 
 ## Not done, with reason
 - **2x faster, 40 % less RAM:** not reached and not claimed. 1M triangles slice in about 6.7 s at 556 MB RSS here, but there is no Phase 0 baseline from a reference machine to compare against. The one fix gives about 18 % on a vase.
-- **Per-layer worker pool, incremental re-slice, preview LOD / GPU instancing, autosave and crash recovery, streaming G-code emit:** not started. Each needs a design decision (worker pool vs WASM Clipper first) and real-GPU / real-tablet measurement I cannot take here.
+- **Per-layer worker pool, incremental re-slice, preview LOD / GPU instancing, streaming G-code emit:** not started. Each needs a design decision (worker pool vs WASM Clipper first) and real-GPU / real-tablet measurement I cannot take here.
 - **Main-thread blocks > 50 ms:** not measured (needs a browser trace on real hardware).
 
 ## Decisions

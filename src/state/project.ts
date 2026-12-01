@@ -130,7 +130,7 @@ export async function saveProject() {
   const bytes = await buildProject();
   const name = (s.project.title || s.objects[0].name || 'project').replace(/[^\w.-]+/g, '_');
   const saved = await saveFile(`${name}.3mf`, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, '3mf');
-  if (saved) s.set({ toast: { kind: 'info', text: `Project saved: ${saved}` } });
+  if (saved) { s.set({ toast: { kind: 'info', text: `Project saved: ${saved}` } }); window.dispatchEvent(new Event('nexspiro:saved')); }
 }
 
 /** True if the buffer is a NexSpiro project (has our metadata). */

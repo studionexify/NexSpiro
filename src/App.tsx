@@ -1,6 +1,7 @@
 import { ImportDialogHost } from './ui/ImportDialog';
 import { Modal } from './ui/Modals';
 import { useEffect, useState } from 'react';
+import { startAutosave } from './state/autosave';
 import { autoOrient, exportGcode, importBuffers, importDialog, newProject, sliceAndPreview } from './state/actions';
 import { useUi } from './state/ui';
 import { ActionDock, CameraBar, CommandPalette, MenuBar, ModeSwitch, ModeTabs, ObjectPill, RightColumn, UndoPill } from './ui/shell';
@@ -34,7 +35,7 @@ import { PhoneBlock, RotateCover, useDevice } from './ui/DeviceGate';
 function Toast() {
   const { toast, set } = useStore();
   // Reconnect saved printers as soon as NexSpiro opens.
-  useEffect(() => { startAutoFilamentSync(); void initDevices(); }, []);
+  useEffect(() => { startAutoFilamentSync(); void initDevices(); void startAutosave(); }, []);
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => set({ toast: null }), toast.action ? 15000 : toast.kind === 'error' ? 9000 : 5000);
