@@ -1,7 +1,5 @@
 // Prime tower and single-nozzle filament change sequence, after OrcaSlicer's WipeTower2 (the Prusa wipe tower) and
 // Bambu Studio's WipeTower:
-//  - the MMU unload: ramming on the tower, the fast pull back into the cooling tube, cooling moves (with stamping),
-//    the delay and the move to the parking position; then the load back to the nozzle after the change
 //  - ramming for tool changers (filament_multitool_ramming) before a head is parked
 //  - tower geometry: rotation, stabilization cone, wall type, purge flow / spacing, bridging of sparse layers
 //  - purge volumes from load / unload volumes, minimal purge, "Internal ribs", sparse layer handling
@@ -13,13 +11,6 @@ import type { Paths, Polyline2 } from './types';
 
 /** A filament's ramming: line width and row step (fractions), and the volumetric speed (mm³/s) of each time step. */
 export interface Ramming { lineWidth: number; step: number; speeds: number[]; timeStep: number }
-
-/** "120 100 6.6 6.8 …| …" (filament_ramming_parameters): width %, step %, then mm³/s every 0.25 s; the part after | is the dialog's. */
-export function parseRamming(s: string): Ramming | null {
-  const nums = String(s ?? '').split('|')[0].trim().split(/\s+/).map(Number).filter((v) => Number.isFinite(v));
-  if (nums.length < 3) return null;
-  return { lineWidth: nums[0] / 100, step: nums[1] / 100, speeds: nums.slice(2).filter((v) => v > 0), timeStep: 0.25 };
-}
 
 /** Value of a filament setting: the slot's own, else the config. */
 const fv = (fs: Config | undefined, cfg: Config, k: string) => fs?.[k] ?? cfg[k];
@@ -153,19 +144,6 @@ const mv = (W: Writer, c: TowerCtx, x: number, y: number, e: number, f: number, 
     : { k: 'move', x: bx, y: by, z: c.z, e, f, feature: 'travel', w: 0, h: c.h, travel: true, fixed: true });
   W.x = x; W.y = y;
 };
-/** E-only move (positive len retracts), mm/s */
-const eMove = (W: Writer, len: number, speed: number) => { if (len && speed > 0) W.ops.push({ k: 'retract', len, speed }); };
-/** WipeTowerWriter2::load_move_x_advanced: load `e` while moving toward x, the X speed capped at maxX. */
-const loadMoveX = (W: Writer, c: TowerCtx, x: number, e: number, speed: number, maxX = 50) => {
-  if (!e || !(speed > 0)) return;
-  const time = Math.abs(e / speed);
-  let dx = Math.abs(x - W.x);
-  let vx = dx / time;
-  if (vx > maxX) { dx = maxX * time; vx = maxX; }
-  if (dx < 1e-4) { eMove(W, -e, speed); return; }
-  mv(W, c, W.x + (x > W.x ? 1 : -1) * dx, W.y, e, vx, false);
-};
-
 /** Ramming rows on the band (WipeTower2::toolchange_Unload, the ramming part). Returns the depth used. */
 function ram(W: Writer, c: TowerCtx, r: Ramming): number {
   const xl = c.xl + c.w, xr = c.xr - c.w;
@@ -187,96 +165,6 @@ function ram(W: Writer, c: TowerCtx, r: Ramming): number {
     if (done > x - 1e-4) { i++; done = 0; }
   }
   return W.y - c.y0 + yStep / 2;
-}
-
-/**
- * Single-nozzle filament unit: what happens on the tower before the change G-code (WipeTower2::toolchange_Unload):
- * ramming, the pull into the cooling tube, cooling moves with stamping, the delay and the move to the parking position.
- */
-export function mmuUnload(c: TowerCtx, sx: number, sy: number): { ops: Op[]; depth: number; x: number; y: number } {
-  const W: Writer = { ops: [], x: sx, y: sy };
-  const P = (k: string) => Number(c.cfg[k] ?? 0) || 0;
-  const F = (k: string) => fnum(c.fs, c.cfg, k);
-  const rammingOn = c.cfg.enable_filament_ramming === true;
-  if (!rammingOn) return { ops: [], depth: 0, x: sx, y: sy };
-  const note = (t: string) => { if (c.verbose) W.ops.push({ k: 'raw', text: `; ${t}` }); };
-  if (c.cfg.high_current_on_filament_swap === true) W.ops.push({ k: 'raw', text: 'M907 E750 ; high extruder current for the filament swap' });
-  note('CP TOOLCHANGE UNLOAD');
-  const r = parseRamming(String(fv(c.fs, c.cfg, 'filament_ramming_parameters') ?? ''));
-  let depth = 0;
-  if (r) depth = ram(W, c, r);
-  else mv(W, c, c.xl + c.w, c.y0 + c.w / 2, 0, 120, false);
-  const xl = c.xl + c.w, xr = c.xr - c.w;
-  const tubeL = P('cooling_tube_length'), tubeR = P('cooling_tube_retraction');
-  // pull the filament out of the melt zone into the cooling tube
-  if (tubeR !== 0 || tubeL !== 0) {
-    const total = tubeR + tubeL / 2 - 15;
-    const us = F('filament_unloading_speed'), us0 = F('filament_unloading_speed_start');
-    eMove(W, 15, us0);
-    eMove(W, 0.7 * total, us);
-    eMove(W, 0.2 * total, 0.5 * us);
-    eMove(W, 0.1 * total, 0.3 * us);
-  }
-  // cooling moves in the cooling tube, stamping between them
-  const n = Math.round(F('filament_cooling_moves'));
-  if (n > 0 && tubeL !== 0) {
-    note('Cooling');
-    const v0 = F('filament_cooling_initial_speed'), v1 = F('filament_cooling_final_speed');
-    const inc = (v1 - v0) / (2 * n - 1);
-    const oldX = W.x;
-    const turn = xr - oldX > oldX - xl ? xr : xl;
-    const stampD = F('filament_stamping_distance');
-    const stampE = stampD + tubeL / 2;
-    for (let k = 0; k < n; k++) {
-      if (k > 0 && stampD !== 0) {
-        const tp = Math.min(xr, Math.max(xl, oldX + 20 * (turn - oldX > 0 ? 1 : -1)));
-        const sv = F('filament_stamping_loading_speed');
-        if (stampE > 5) {
-          const cent = W.x;
-          loadMoveX(W, c, tp, stampE - 5, sv, 200);
-          loadMoveX(W, c, cent, 5, sv, 120);
-          mv(W, c, cent, W.y, 0, 120, false);
-        } else {
-          const cent = W.x;
-          loadMoveX(W, c, tp, stampE / 2, sv, 120);
-          loadMoveX(W, c, cent, stampE / 2, sv, 120);
-        }
-        // retract with the head standing, so a blob is not dragged along
-        eMove(W, stampE, F('filament_unloading_speed'));
-      }
-      const s = v0 + inc * 2 * k;
-      loadMoveX(W, c, turn, tubeL, s);
-      loadMoveX(W, c, oldX, -tubeL, s + inc);
-    }
-  }
-  note('Cooling park');
-  const delay = F('filament_toolchange_delay');
-  if (delay > 0) W.ops.push({ k: 'raw', text: `G4 S${+delay.toFixed(3)}`, time: delay });
-  const park = -tubeL / 2 + P('parking_pos_retraction') - tubeR;
-  if (park !== 0) eMove(W, park, 2000 / 60);
-  return { ops: W.ops, depth, x: W.x, y: W.y };
-}
-
-/** Single-nozzle filament unit: loading the new filament back to the nozzle while moving over the band (WipeTower2::toolchange_Load). */
-export function mmuLoad(c: TowerCtx, sx: number, sy: number): Op[] {
-  const W: Writer = { ops: [], x: sx, y: sy };
-  if (c.cfg.enable_filament_ramming !== true) return [];
-  const P = (k: string) => Number(c.cfg[k] ?? 0) || 0;
-  const edist = P('parking_pos_retraction') + P('extra_loading_move');
-  if (P('parking_pos_retraction') === 0 && P('extra_loading_move') === 0) return [];
-  const xl = c.xl + c.w * 0.75, xr = c.xr - c.w * 0.75;
-  const oldX = Math.min(xr, Math.max(xl, sx));
-  W.x = oldX;
-  const turn = oldX - xl < xr - oldX ? xr : xl;
-  const ls = fnum(c.fs, c.cfg, 'filament_loading_speed'), ls0 = fnum(c.fs, c.cfg, 'filament_loading_speed_start');
-  if (c.verbose) W.ops.push({ k: 'raw', text: '; CP TOOLCHANGE LOAD' });
-  mv(W, c, oldX, sy, 0, 120, false);
-  eMove(W, -0.2 * edist, ls0);
-  loadMoveX(W, c, turn, 0.7 * edist, ls);
-  loadMoveX(W, c, oldX, 0.1 * edist, 0.1 * ls);
-  mv(W, c, oldX, W.y, 0, 120, false);
-  if (c.cfg.high_current_on_filament_swap === true) W.ops.push({ k: 'raw', text: 'M907 E550 ; normal extruder current' });
-  return W.ops;
 }
 
 /** Tool changers: ramming on the tower before the head is parked. */

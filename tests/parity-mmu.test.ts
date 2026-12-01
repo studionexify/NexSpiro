@@ -1,5 +1,4 @@
-// OrcaSlicer / Bambu Studio parity: prime tower, single-nozzle filament change sequence (MMU ramming, cooling, parking,
-// loading), tool changer ramming and the machine / filament options added with them change the G-code the way those
+// OrcaSlicer / Bambu Studio parity: prime tower, tool changer ramming and the machine / filament options added with them change the G-code the way those
 // slicers describe them.
 import { describe, expect, it } from 'vitest';
 import { weld } from '../src/engine/mesh';
@@ -8,7 +7,7 @@ import { bedTemps, resolveConfig } from '../src/profiles/resolve';
 import { printerById } from '../src/profiles/printers';
 import { filamentConfig } from '../src/profiles/filamentParams';
 import { filamentById } from '../src/profiles/filaments';
-import { combinedTowerHeights, loadUnloadFlush, parseRamming, towerBandsPerLayer } from '../src/engine/wipeTower';
+import { combinedTowerHeights, loadUnloadFlush, towerBandsPerLayer } from '../src/engine/wipeTower';
 import { paModel, pchip } from '../src/engine/adaptivePA';
 import type { Config } from '../src/profiles/settings';
 import type { FilamentSlot, MeshInput } from '../src/engine/types';
@@ -16,6 +15,7 @@ import { box, tee } from './fixtures';
 
 const cfgFor = (printerId: string, o: Config = {}, machine: Config = {}, fil: Config = {}, plate = 'textured_pei_plate') =>
   resolveConfig({ printerId, plate: plate as never, filamentId: 'generic-pla', presetId: '0.20', overrides: o, machineOverrides: machine, filamentOverrides: fil });
+const MMU = 'generic-klipper-mmu';
 const mesh = (soup: Float32Array, name: string, filament = 0): MeshInput => ({ id: name, name, ...weld(soup), filament });
 
 interface GMove { layer: number; type: string; tool: number; x0: number; y0: number; x: number; y: number; z: number; e: number; f: number; line: string; idx: number }
@@ -57,8 +57,6 @@ function run(printerId: string, o: { proc?: Config; machine?: Config; fils?: Con
   const meshes = o.meshes ?? fils.map((_, k) => mesh(box(60 + k * 22, 60, o.z0?.[k] ?? 0, 12, 12, heights[k] - (o.z0?.[k] ?? 0)), `b${k}`, k));
   return slice(meshes, c, () => {}, { filaments: slots(c, fils) });
 }
-const MMU = 'generic-klipper-mmu';
-const RAM = { enable_filament_ramming: true };
 
 describe('prime tower geometry', () => {
   it('rotation angle turns the tower about its centre', () => {

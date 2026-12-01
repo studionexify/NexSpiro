@@ -11,7 +11,7 @@ import type { PrimSpec } from './ops';
 import type { PlateType } from '../profiles/printers';
 import { printerById } from '../profiles/printers';
 import { CONFIG_VERSION, migrateConfig, type Config, type ProcessTab } from '../profiles/settings';
-import { filamentById } from '../profiles/filaments';
+import { defaultFilamentId, filamentById } from '../profiles/filaments';
 import { mixColor, type MixedFilament } from '../profiles/mixing';
 import { sanitizeUserPresets, type UserPreset } from '../profiles/userPresets';
 
@@ -258,7 +258,7 @@ const prefs = typeof localStorage !== 'undefined' ? loadPrefs() : {};
 const systemTheme: Theme = typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 const defaultFilaments = (): FilamentSlotState[] => {
   if (Array.isArray(prefs.filaments) && prefs.filaments.length) return prefs.filaments;
-  const id = prefs.filamentId ?? 'generic-pla';
+  const id = prefs.filamentId ?? defaultFilamentId(prefs.printerId ?? 'bbl-p1s');
   return [{ presetId: id, color: prefs.filamentColor ?? filamentById(id).color }];
 };
 

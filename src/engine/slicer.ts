@@ -33,7 +33,7 @@ import { smoothOverhangRuns } from './overhangRuns';
 import type { ExPolygon, FeatureType, FilamentSlot, MeshInput, PartInput, Paths, Polyline2, SliceOptions, SliceOutput } from './types';
 import { pushAll } from './util';
 import { checkInputs } from './validate';
-import { calibTopOrder, combinedTowerHeights, coneBody, farthestPoint, loadUnloadFlush, minimalPurge, mmuLoad, mmuUnload, multitoolRam, multitoolRamming, rotatePathsAbout, rotatorAbout, towerBandsPerLayer, towerTuning, type TowerCtx } from './wipeTower';
+import { calibTopOrder, combinedTowerHeights, coneBody, farthestPoint, loadUnloadFlush, minimalPurge, multitoolRam, multitoolRamming, rotatePathsAbout, rotatorAbout, towerBandsPerLayer, towerTuning, type TowerCtx } from './wipeTower';
 
 export type ProgressFn = (stage: string, pct: number) => void;
 
@@ -1914,15 +1914,11 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       if (absorbed > 0 && curTool >= 0) flushVol = Math.max(0, flushVol - absorbed);
       // no chute: the tower band printed right after the change takes the flush, the change G-code purges nothing
       const flushLen = towerFlush && towerActive ? 0 : (flushVol || 0) / (Math.PI * (fl.diameter / 2) ** 2);
-      // the tower takes the old filament first: the MMU unload (ramming, cooling tube, parking) or a tool changer's ramming
-      let ramDepth = 0, unloaded = false;
+      // the tower takes the old filament first: a tool changer's ramming
+      let ramDepth = 0;
       const towerSeq = towerActive && curTool >= 0 && !priming;
       if (towerSeq && tune.wallFilament >= 0 && curTool === tune.wallFilament) towerOutline();
-      if (towerSeq && hasAms && !toolChanger && towerFlush && bool('enable_filament_ramming')) {
-        const c = bandCtx(bandsDone, filaments[curTool]?.settings);
-        const u = mmuUnload(c, c.xl + c.w, c.y0);
-        if (u.ops.length) { runTowerOps(u.ops); ramDepth = u.depth; unloaded = true; retracted = true; pendingDeretract = 0; }
-      } else if (towerSeq && toolChanger) {
+      if (towerSeq && toolChanger) {
         const r = multitoolRamming(filaments[curTool]?.settings, cfg);
         if (r) { const c = bandCtx(bandsDone, filaments[curTool]?.settings); const m = multitoolRam(c, r, c.xl, c.y0); runTowerOps(m.ops); ramDepth = m.depth; }
       }
@@ -1977,12 +1973,6 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       wipeTrail = [];
       const wasFirst = curTool === -1;
       curTool = next;
-      // MMU: load the new filament back to the nozzle over the band
-      if (unloaded) {
-        const c = bandCtx(bandsDone, fl.settings);
-        const ld = mmuLoad(c, c.xl + c.w, c.y0 + ramDepth + c.w);
-        if (ld.length) { retracted = false; pendingDeretract = null; runTowerOps(ld); }
-      }
       // wait for temperature on wipe tower: a filament with another temperature heats up over the tower
       const newT = Math.round(i === 0 ? fl.nozzleTempInitial : fl.nozzleTemp);
       if (bool('wait_for_temp_on_wipe_tower') && towerActive && !wasFirst && !priming && newT > 0 && newT !== Math.round(i === 0 ? filaments[prev].nozzleTempInitial : filaments[prev].nozzleTemp)) {
