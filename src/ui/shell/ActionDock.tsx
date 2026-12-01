@@ -3,11 +3,9 @@
 import { exportGcode, sliceAndPreview } from '../../state/actions';
 import { cancelSlice } from '../../state/slicing';
 import { useStore } from '../../state/store';
-import { useState } from 'react';
 import { useSliceSummary } from '../../state/ui';
 import { Icon } from '../icons';
 import { openPrintDialog } from '../PrintModal';
-import { ModeTabs } from './Rail';
 
 export function ActionDock() {
   const sum = useSliceSummary();
@@ -23,18 +21,11 @@ export function ActionDock() {
   if (busy) label = `Slicing… ${Math.round(progress * 100)}%`;
   else if (ready) label = 'Export G-code';
   const run = () => { if (ready) void exportGcode(); else void sliceAndPreview(); };
-  const [min, setMin] = useState(false);
   return (
-    <div className={`float sh-actiondock${min ? ' sh-actiondock-min' : ''}`} role="region" aria-label="Workspace and slice">
-      <button className="sh-dock-handle" onClick={() => setMin(!min)} aria-expanded={!min} aria-label={min ? 'Show slice controls' : 'Hide slice controls'}>
-        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden><path d={min ? 'M3 10l5-5 5 5' : 'M3 6l5 5 5-5'} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        {min && <span>{busy ? label : 'Slice'}</span>}
-      </button>
-      <ModeTabs />
-      <div className="sh-slicebar">
+    <div className="float sh-actiondock" role="region" aria-label="Slice">
       <div className={`sh-progress ${busy ? 'show' : ''}`}><i style={{ width: `${progress * 100}%` }} /></div>
-      {/* the numbers only show for a slice that matches the plate */}
-      {sum.status === 'done' && (
+      {/* the numbers only show for a slice that matches the plate (progressive disclosure: nothing to read before slicing) */}
+      {sum.status === 'done' && !busy && (
         <div className="sh-metrics">{metric('Time', sum.time)}{metric('Filament', sum.weight)}{metric('Layers', sum.layers)}{sum.changes !== undefined && metric('Changes', sum.changes)}</div>
       )}
       <div className="sh-cta-row">
@@ -47,7 +38,6 @@ export function ActionDock() {
         ) : <button className="sh-cta-2" disabled={!ready} onClick={() => void openPrintDialog()} title={ready ? 'Print plate (Ctrl+P)' : 'Slice the plate first'}>
           <Icon name="print" size={16} />Print
         </button>}
-      </div>
       </div>
     </div>
   );

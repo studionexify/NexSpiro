@@ -2,16 +2,18 @@
 // Plugins menu). Its left edge has a grip: drag it to widen or narrow the column; double-click resets it.
 import { useEffect, useState } from 'react';
 import { Inspector } from '../inspector/Inspector';
+import { detectDevice } from '../DeviceGate';
 
 const LS = 'nexspiro.rightWidth';
-const MIN = 300, DEF = 340;
+const TABLET = detectDevice() === 'tablet';
+const MIN = TABLET ? 280 : 300, DEF = TABLET ? 300 : 340;
 const read = () => { try { const v = Number(localStorage.getItem(LS)); return v >= MIN ? v : DEF; } catch { return DEF; } };
 let width = read();
 const subs = new Set<(w: number) => void>();
 const setWidth = (w: number) => { width = w; subs.forEach((f) => f(w)); try { localStorage.setItem(LS, String(Math.round(w))); } catch { /* storage off */ } };
 
 /** Below this window width the dock stops taking grid space and slides over the canvas instead (tablet / phone). */
-export const DOCK_BP = 1024;
+export const DOCK_BP = 700; // tablets in landscape keep both panels docked (smaller); only a very narrow desktop window turns the dock into a sheet
 let open = true;
 const openSubs = new Set<(o: boolean) => void>();
 export const setDockOpen = (o: boolean) => { open = o; openSubs.forEach((f) => f(o)); };

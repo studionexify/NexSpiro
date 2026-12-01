@@ -3,7 +3,7 @@ import { Modal } from './ui/Modals';
 import { useEffect, useState } from 'react';
 import { autoOrient, exportGcode, importBuffers, importDialog, newProject, sliceAndPreview } from './state/actions';
 import { useUi } from './state/ui';
-import { ActionDock, CameraBar, CommandPalette, MenuBar, ModeTabs, RightColumn, ViewBar } from './ui/shell';
+import { ActionDock, CameraBar, CommandPalette, MenuBar, ModeSwitch, ModeTabs, ObjectPill, RightColumn, UndoPill } from './ui/shell';
 import './ui/shell/shell.css';
 import { PhoneArrows } from './ui/shell/PhoneArrows';
 import { TouchMods } from './ui/TouchMods';
@@ -30,6 +30,7 @@ import { arrangeAll, arrangeSelected } from './state/ops';
 import { copyObjects, pasteObjects } from './state/objectOps';
 import { cancelSlice } from './state/slicing';
 import { Viewport, viewApi } from './viewport/Viewport';
+import { PhoneBlock, RotateCover, useDevice } from './ui/DeviceGate';
 
 function Toast() {
   const { toast, set } = useStore();
@@ -125,7 +126,7 @@ function useShortcuts() {
   }, []);
 }
 
-export default function App() {
+function AppInner() {
   const { theme, workspace: ws } = useStore();
   // a saved 'motion' workspace (removed in Core) opens Prepare
   const workspace = (ws as string) === 'motion' ? 'prepare' : ws;
@@ -154,7 +155,8 @@ export default function App() {
           <ErrorBoundary area="The 3D view"><Viewport /></ErrorBoundary>
           {workspace === 'prepare' && <><Toolbar /><TransformPanel /><PaintPanel /><VlhPanel /><CutPanel /><BooleanPanel /><TextPanel /><MeasurePanel /><BrimEarsPanel /><PlateList /><ObjectInfo /><Outliner /></>}
           {workspace === 'preview' && <><PlateList /><Legend /><LayerSlider /><MoveSlider /><PreviewEmpty /></>}
-          <ViewBar />
+          {is3d && <><UndoPill /><ModeSwitch /></>}
+          {workspace === 'prepare' && <ObjectPill />}
           {is3d && <ActionDock />}
           {is3d && <PhoneArrows />}
           <ViewCube />
@@ -211,4 +213,11 @@ function ShortcutsHost() {
       </div>
     </Modal>
   );
+}
+
+/** Phones never mount the app; a tablet held upright is covered until it is turned to landscape. */
+export default function App() {
+  const { cls, landscape } = useDevice();
+  if (cls === 'phone') return <PhoneBlock />;
+  return <><AppInner />{cls === 'tablet' && !landscape && <RotateCover />}</>;
 }
