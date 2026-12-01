@@ -7,6 +7,10 @@ let tipWarm = false;
 let coolTimer: ReturnType<typeof setTimeout> | undefined;
 import type { Config, ParamDef } from '../profiles/settings';
 import { Icon } from './icons';
+import STATUS from '../profiles/settingStatus.json';
+
+/** Settings NexSpiro registers but does not (fully) act on yet (docs/SETTINGS_COVERAGE.md): shown with a badge, never silently. */
+const STATUS_OF = STATUS as Record<string, 'ignored' | 'partial'>;
 
 /**
  * One settings row: a lock when the value is the system (preset) value, an orange revert
@@ -75,6 +79,7 @@ export function ParamRow({ def, value, baseValue, cfg, modified, onCommit, onRes
             onChange={(e) => (e.target.checked ? onCommit(nullable.inherited ?? def.def) : onReset())} onClick={(e) => e.stopPropagation()} />
         )}
         {def.label}
+        {STATUS_OF[def.key] && <span className={`st-badge ${STATUS_OF[def.key]}`} title={STATUS_OF[def.key] === 'ignored' ? 'Not applied yet: changing this does not change the G-code' : 'Partly applied: see docs/SETTINGS_COVERAGE.md'}>{STATUS_OF[def.key] === 'ignored' ? 'not applied' : 'partial'}</span>}
       </span>
       {marker}
       {control}

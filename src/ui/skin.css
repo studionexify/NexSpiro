@@ -122,3 +122,6 @@
 @media (hover: none) and (min-width: 768px) {
   html body .touch-mods, html body:not(:has(.sh-pill)) .touch-mods { top: auto !important; bottom: 76px !important; height: auto; left: 50%; transform: translateX(-50%); }
 }
+
+/* settings that are registered but not (fully) applied: never silent */
+.st-badge { margin-left: 6px; padding: 0 6px; border-radius: 999px; font: 600 9px/16px var(--ns-font-ui, inherit); letter-spacing: .02em; background: color-mix(in srgb, var(--ns-warn) 18%, transparent); color: var(--ns-mod-ink); white-space: nowrap; }

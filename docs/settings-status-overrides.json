@@ -1,0 +1,18 @@
+{
+ "only_one_wall_top": {
+  "alias": "top_one_wall_type"
+ },
+ "infill_anchor": {
+  "alias": "sparse_infill_anchor"
+ },
+ "infill_anchor_max": {
+  "alias": "sparse_infill_anchor_max"
+ },
+ "wall_infill_order": {
+  "alias": "wall_sequence"
+ },
+ "reduce_infill_retraction": {
+  "alias": "reduce_infill_retraction_mode"
+ },
+ "process_notes": "implemented"
+}
