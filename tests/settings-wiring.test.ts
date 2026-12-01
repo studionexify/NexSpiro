@@ -50,7 +50,7 @@ describe('settings are wired, not dummies', () => {
     expect(missing).toEqual([]);
   });
   it('every filament and printer setting is read by the engine (or is a filament override of one)', () => {
-    const keys = [...FILAMENT_PARAMS, ...MACHINE_PARAMS].map((p) => p.key).filter((k) => !metadata.has(k));
+    const keys = [...FILAMENT_PARAMS, ...MACHINE_PARAMS].filter((p) => !p.hidden).map((p) => p.key).filter((k) => !metadata.has(k));
     const missing = keys.filter((k) => !referenced(k) && !(k.startsWith('filament_') && referenced(k.slice('filament_'.length))) && !/_plate_temp/.test(k));
     expect(missing).toEqual([]);
   });

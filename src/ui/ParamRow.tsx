@@ -141,13 +141,14 @@ function TextArea({ value, def, disabled, onCommit }: { value: string; def: Para
  * A settings dialog body: page tabs on top (with a count of changed values), collapsible groups, rows.
  * Used by the filament and printer settings dialogs.
  */
-export function ParamPages({ params, pages, value, base, modified, onCommit, onReset, nullable, search }: {
+export function ParamPages({ params: allParams, pages, value, base, modified, onCommit, onReset, nullable, search }: {
   params: ParamDef[]; pages: readonly string[];
   value: (k: string) => Config[string] | undefined; base: (k: string) => Config[string] | undefined;
   modified: (k: string) => boolean; onCommit: (k: string, v: Config[string]) => void; onReset: (k: string) => void;
   nullable?: (k: string) => { inherited: Config[string] | undefined } | undefined;
   search?: string;
 }) {
+  const params = allParams.filter((p) => !p.hidden);
   const [page, setPage] = useState(pages[0]);
   const q = (search ?? '').trim().toLowerCase();
   const cfg: Config = {};

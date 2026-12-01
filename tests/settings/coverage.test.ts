@@ -10,7 +10,7 @@
 import { describe, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { PROCESS_PARAMS } from '../../src/profiles/settings';
+import { OBJECT_KEYS, PROCESS_PARAMS, type ParamDef } from '../../src/profiles/settings';
 import { FILAMENT_OVERRIDE_KEYS, FILAMENT_PARAMS } from '../../src/profiles/filamentParams';
 import { MACHINE_PARAMS } from '../../src/profiles/machineParams';
 
@@ -20,8 +20,19 @@ const kinds = ['process', 'filament', 'machine'] as const;
 
 const walk = (d: string, out: string[] = []) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p, out); else if (/\.(ts|tsx)$/.test(f)) out.push(p); } return out; };
 const codeFiles = [...walk(path.join(root, 'src/engine')), ...['ops', 'slicing', 'actions', 'objectOps', 'store'].map((n) => path.join(root, `src/state/${n}.ts`)), ...['resolve', 'changer', 'flush', 'mixing'].map((n) => path.join(root, `src/profiles/${n}.ts`))].filter(fs.existsSync);
-const code = codeFiles.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
-const word = (k: string) => new RegExp(`(?<![A-Za-z0-9_])${k}(?![A-Za-z0-9_])`).test(code);
+// the engine's real readers; slicerOptionKinds.ts (a list of option kinds) and templateVars.ts (a template variable) only name a key
+const PASS = ['slicerOptionKinds.ts', 'templateVars.ts'];
+const src = new Map(codeFiles.map((f) => [path.relative(root, f), fs.readFileSync(f, 'utf8')]));
+const codeReal = [...src].filter(([f]) => !PASS.some((x) => f.endsWith(x))).map(([, t]) => t).join('\n');
+const codePass = [...src].filter(([f]) => PASS.some((x) => f.endsWith(x))).map(([, t]) => t).join('\n');
+const re = (k: string) => new RegExp(`(?<![A-Za-z0-9_])${k}(?![A-Za-z0-9_])`);
+const word = (k: string) => re(k).test(codeReal);
+const wordPass = (k: string) => re(k).test(codePass);
+const testFiles = walk(path.join(root, 'tests')).filter((f) => !f.includes('golden/ref') && !f.endsWith('coverage.test.ts'));
+const testText = new Map(testFiles.map((f) => [path.relative(root, f), fs.readFileSync(f, 'utf8')]));
+const implementedIn = (k: string) => [...src].filter(([f, t]) => !PASS.some((x) => f.endsWith(x)) && re(k).test(t)).map(([f]) => f);
+const testIdOf = (k: string) => [...testText].find(([, t]) => re(k).test(t))?.[0];
+const dependsOnOf = (fn: unknown) => [...new Set([...String(fn ?? '').matchAll(/\bc\.([A-Za-z0-9_]+)/g)].map((m) => m[1]))];
 // filament_<k> override slots are folded into <k> by profiles/resolve.ts (built with a template string, so the scan cannot see the name)
 const used = (k: string) => word(k) || (k.startsWith('filament_') && (FILAMENT_OVERRIDE_KEYS as readonly string[]).includes(k.slice(9)) && word(k.slice(9)));
 
@@ -36,10 +47,11 @@ const TOP60 = ['layer_height', 'initial_layer_print_height', 'wall_loops', 'top_
 describe('settings coverage', () => {
   it.skipIf(!process.env.COVERAGE)('writes docs/SETTINGS_COVERAGE.md', () => {
     const overrides: Record<string, string | { alias: string }> = fs.existsSync(path.join(root, 'docs/settings-status-overrides.json')) ? JSON.parse(fs.readFileSync(path.join(root, 'docs/settings-status-overrides.json'), 'utf8')) : {};
-    const reg = new Map<string, { kind: string; tab: string; group: string; label: string; advanced: boolean; def: unknown }>();
-    for (const p of PROCESS_PARAMS) reg.set(p.key, { kind: 'process', tab: p.tab, group: p.group, label: p.label, advanced: !!p.advanced, def: p.def });
-    for (const p of FILAMENT_PARAMS) reg.set(p.key, { kind: 'filament', tab: p.tab, group: p.group, label: p.label, advanced: !!p.advanced, def: p.def });
-    for (const p of MACHINE_PARAMS) reg.set(p.key, { kind: 'machine', tab: p.tab, group: p.group, label: p.label, advanced: !!p.advanced, def: p.def });
+    const reg = new Map<string, { kind: string; tab: string; group: string; label: string; advanced: boolean; def: unknown; hidden: boolean; p: ParamDef }>();
+    const objectKeys = new Set(OBJECT_KEYS);
+    for (const p of PROCESS_PARAMS) reg.set(p.key, { kind: 'process', tab: p.tab, group: p.group, label: p.label, advanced: !!p.advanced, def: p.def, hidden: !!p.hidden, p });
+    for (const p of FILAMENT_PARAMS) reg.set(p.key, { kind: 'filament', tab: p.tab, group: p.group, label: p.label, advanced: !!p.advanced, def: p.def, hidden: !!p.hidden, p });
+    for (const p of MACHINE_PARAMS) reg.set(p.key, { kind: 'machine', tab: p.tab, group: p.group, label: p.label, advanced: !!p.advanced, def: p.def, hidden: !!p.hidden, p });
 
     const orca = new Map<string, { kind: string; vals: Record<string, unknown> }>();
     for (const id of PRINTERS) for (const kind of kinds) {
@@ -48,25 +60,37 @@ describe('settings coverage', () => {
         const e = orca.get(k) ?? { kind, vals: {} }; e.vals[id] = v; orca.set(k, e); }
     }
     const all = new Set([...orca.keys(), ...reg.keys()]);
-    type Row = { key: string; status: 'implemented' | 'partial' | 'ignored' | 'missing'; kind: string; tab: string; group: string; orca: boolean; vals?: Record<string, unknown>; label?: string };
+    type Row = { key: string; status: 'implemented' | 'partial' | 'ignored' | 'missing' | 'hidden'; scope?: string; uiMode?: string; dependsOn?: string[]; implementedIn?: string[]; testId?: string; hidden?: boolean; exposed: boolean; kind: string; tab: string; group: string; orca: boolean; vals?: Record<string, unknown>; label?: string };
     const rows: Row[] = [];
     for (const key of [...all].sort()) {
       const r = reg.get(key), o = orca.get(key);
-      let status: Row['status'] = !r ? 'missing' : used(key) ? 'implemented' : 'ignored';
+      let status: Row['status'] = !r ? 'missing' : r.hidden ? 'hidden' : used(key) ? 'implemented' : wordPass(key) ? 'partial' : 'ignored';
       const ov = overrides[key];
       if (ov && typeof ov === 'object') { const t = rows.find((x) => x.key === ov.alias) ?? (reg.has(ov.alias) ? { status: used(ov.alias) ? 'implemented' : 'ignored' } : undefined); if (t) status = t.status as Row['status']; }
       else if (ov && r) status = ov as Row['status'];
-      rows.push({ key, status, kind: r?.kind ?? o!.kind, tab: r?.tab ?? '—', group: r?.group ?? '—', orca: !!o, vals: o?.vals, label: r?.label ?? (ov && typeof ov === 'object' ? `renamed → ${ov.alias}` : undefined) });
+      const p = r?.p;
+      rows.push({ key, status, exposed: !!r && !r.hidden, scope: p?.scope ?? (r && r.kind === 'process' && objectKeys.has(key) ? 'object' : r?.kind), uiMode: p?.uiMode ?? (r?.advanced ? 'advanced' : 'basic'), dependsOn: p?.dependsOn ?? dependsOnOf(p?.disabledWhen), implementedIn: p?.implementedIn ?? implementedIn(key), testId: p?.testId ?? testIdOf(key), kind: r?.kind ?? o!.kind, tab: r?.tab ?? '—', group: r?.group ?? '—', orca: !!o, vals: o?.vals, label: r?.label ?? (ov && typeof ov === 'object' ? `renamed → ${ov.alias}` : undefined) });
     }
     const count = (f: (r: Row) => boolean) => rows.filter(f).length;
     const pct = (n: number, d: number) => (d ? `${Math.round((100 * n) / d)}%` : '—');
-    const L: string[] = ['# Settings coverage', '', '_Generated by `COVERAGE=1 npx vitest run tests/settings/coverage.test.ts`. Do not edit by hand; use `docs/settings-status-overrides.json` to mark a setting `partial`._', '',
+    const L: string[] = ['# Settings coverage', '', '_Generated by `COVERAGE=1 npx vitest run tests/settings/coverage.test.ts`. Do not edit by hand; use `docs/settings-status-overrides.json` to force a status._', '',
       '**Universe:** every key in the flattened Orca vendor profiles of the 4 Core printers (A1, P1S, U1, Neptune 4 Max; pinned in `docs/PROVENANCE.md`) plus every key in NexSpiro\'s registries. This is **not** all of Orca\'s ~600 keys: keys no vendor profile sets are not in this repo. The statuses come from a static scan (name appears in engine/slicing code) and are therefore an **upper bound** for `implemented`.', '',
-      '## Summary', '', '| | keys | implemented | partial | ignored | missing |', '|---|---|---|---|---|---|'];
+      '## Summary', '', '| | keys | implemented | partial | ignored | hidden | missing |', '|---|---|---|---|---|---|---|'];
     for (const kind of [...kinds, 'all'] as const) {
       const sub = (r: Row) => kind === 'all' || r.kind === kind;
-      L.push(`| ${kind} | ${count(sub)} | ${count((r) => sub(r) && r.status === 'implemented')} (${pct(count((r) => sub(r) && r.status === 'implemented'), count(sub))}) | ${count((r) => sub(r) && r.status === 'partial')} | ${count((r) => sub(r) && r.status === 'ignored')} | ${count((r) => sub(r) && r.status === 'missing')} |`);
+      L.push(`| ${kind} | ${count(sub)} | ${count((r) => sub(r) && r.status === 'implemented')} (${pct(count((r) => sub(r) && r.status === 'implemented'), count(sub))}) | ${count((r) => sub(r) && r.status === 'partial')} | ${count((r) => sub(r) && r.status === 'ignored')} | ${count((r) => sub(r) && r.status === 'hidden')} | ${count((r) => sub(r) && r.status === 'missing')} |`);
     }
+    const ex = rows.filter((r) => r.exposed), exImpl = ex.filter((r) => r.status === 'implemented').length;
+    const hid = rows.filter((r) => r.status === 'hidden');
+    const orcaMissingMachine = rows.filter((r) => r.status === 'missing' && r.kind === 'machine').length;
+    L.push('', '## Exposed in the UI', '',
+      `- Settings with a row in the UI (registered, not hidden): **${ex.length}**`,
+      `- Of those, **implemented** (an engine file reads the key): **${exImpl} (${pct(exImpl, ex.length)})**`,
+      `- **partial** (only a template variable or a pass-through, no engine behaviour; badged in the UI): ${ex.filter((r) => r.status === 'partial').length}`,
+      `- **ignored** (nothing reads it; badged in the UI): ${ex.filter((r) => r.status === 'ignored').length}`,
+      `- Hidden (engine no longer reads it, kept only so saved presets and the G-code config block stay identical): ${hid.length}`,
+      `- Orca machine keys with no UI row: ${orcaMissingMachine}. They describe the printer itself (bed shape, extruder identity, firmware, nozzle type) and come from the printer profile; they are informational, not user settings, and not counted above.`,
+      '- `implemented` is an upper bound: it means a name match in engine code, not that a test proves the behaviour. Per-key scope / uiMode / dependsOn / implementedIn / testId are in `docs/settings-registry.json`.', '');
     L.push('', `Orca sets ${orca.size} keys on our 4 machines; NexSpiro registers ${reg.size}. Of Orca's ${orca.size}: ${count((r) => r.orca && r.status === 'implemented')} implemented, ${count((r) => r.orca && r.status === 'partial')} partial, ${count((r) => r.orca && r.status === 'ignored')} registered but ignored, ${count((r) => r.orca && r.status === 'missing')} missing.`, '');
     L.push('## Top 60 settings for our 4 machines', '', 'Ordered by how likely an operator is to touch them. `ignored` / `missing` here are the gaps to close first (Phase 4 fixes behaviour; Phase 2 adds the registry entry + badge).', '', '| # | key | status | page | label |', '|---|---|---|---|---|');
     TOP60.forEach((k, i) => { const r = rows.find((x) => x.key === k); L.push(`| ${i + 1} | \`${k}\` | ${r ? r.status : 'missing'} | ${r ? `${r.kind} / ${r.tab}` : '—'} | ${r?.label ?? ''} |`); });
@@ -75,10 +99,11 @@ describe('settings coverage', () => {
     L.push('', '## By page', '');
     for (const [t, rs] of [...byTab.entries()].sort()) {
       L.push(`### ${t} — ${rs.length} keys: ${rs.filter((r) => r.status === 'implemented').length} implemented, ${rs.filter((r) => r.status === 'partial').length} partial, ${rs.filter((r) => r.status === 'ignored').length} ignored, ${rs.filter((r) => r.status === 'missing').length} missing`, '');
-      for (const s of ['ignored', 'missing', 'partial'] as const) { const x = rs.filter((r) => r.status === s); if (x.length) L.push(`- **${s}:** ${x.map((r) => `\`${r.key}\``).join(', ')}`); }
+      for (const s of ['ignored', 'missing', 'partial', 'hidden'] as const) { const x = rs.filter((r) => r.status === s); if (x.length) L.push(`- **${s}:** ${x.map((r) => `\`${r.key}\``).join(', ')}`); }
       L.push('');
     }
     fs.writeFileSync(path.join(root, 'docs/SETTINGS_COVERAGE.md'), L.join('\n'));
+    fs.writeFileSync(path.join(root, 'docs/settings-registry.json'), JSON.stringify(Object.fromEntries(rows.filter((r) => r.exposed || r.status === 'hidden').map((r) => [r.key, { scope: r.scope, uiMode: r.uiMode, status: r.status, dependsOn: r.dependsOn?.length ? r.dependsOn : undefined, implementedIn: r.implementedIn?.length ? r.implementedIn : undefined, testId: r.testId }])), null, 1));
     fs.writeFileSync(path.join(root, 'src/profiles/settingStatus.json'), JSON.stringify(Object.fromEntries(rows.filter((r) => r.status === 'ignored' || r.status === 'partial').map((r) => [r.key, r.status])), null, 0));
     console.log(L.slice(0, 14).join('\n'));
   });

@@ -14,5 +14,21 @@
  "reduce_infill_retraction": {
   "alias": "reduce_infill_retraction_mode"
  },
- "process_notes": "implemented"
+ "process_notes": "implemented",
+ "cool_plate_temp": "implemented",
+ "cool_plate_temp_initial_layer": "implemented",
+ "eng_plate_temp": "implemented",
+ "eng_plate_temp_initial_layer": "implemented",
+ "hot_plate_temp": "implemented",
+ "hot_plate_temp_initial_layer": "implemented",
+ "supertack_plate_temp": "implemented",
+ "supertack_plate_temp_initial_layer": "implemented",
+ "textured_cool_plate_temp": "implemented",
+ "textured_cool_plate_temp_initial_layer": "implemented",
+ "textured_plate_temp": "implemented",
+ "textured_plate_temp_initial_layer": "implemented",
+ "filament_ironing_flow": "implemented",
+ "filament_ironing_inset": "implemented",
+ "filament_ironing_spacing": "implemented",
+ "filament_ironing_speed": "implemented"
 }

@@ -64,3 +64,9 @@ export const FILAMENTS: FilamentProfile[] = [
 ];
 
 export const filamentById = (id: string) => FILAMENTS.find((f) => f.id === id) ?? FILAMENTS[0];
+
+/** The vendor PLA each printer starts with (before the user picks another filament). */
+export const DEFAULT_FILAMENT_BY_PRINTER: Record<string, string> = {
+  'bbl-a1': 'bbl-pla-basic-a1', 'bbl-p1s': 'bbl-pla-basic-p1s', 'snapmaker-u1': 'snapmaker-pla-u1', 'elegoo-neptune4max': 'elegoo-pla-n4',
+};
+export const defaultFilamentId = (printerId: string): string => DEFAULT_FILAMENT_BY_PRINTER[printerId] ?? 'generic-pla';
