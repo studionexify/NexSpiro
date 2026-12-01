@@ -242,6 +242,9 @@ export function slotFromConfig(cfg: Config): FilamentSlot {
   };
 }
 
+/** One layer of stage 4 (perimeters): what the later stages read. Plain data, so it crosses a thread boundary. */
+export interface PerimeterLayer { islands: Island[]; inners: Paths[]; finners: Map<number, Paths>[]; depths: number[] }
+export class PerimeterShardDone extends Error {}
 interface Island { obj: number; fil: number; ex: ExPolygon; walls: IslandWalls; /** Subdivided mix: slot of each pass, bottom → top (the last is `fil`). */ sub?: number[] }
 interface Regions {
   top: Paths; bottom: Paths; bridge: Paths; solid: Paths; sparse: Paths;
@@ -548,7 +551,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
   const filInner: Map<number, Paths>[][] = []; // [layer][obj] fil -> inner
   /** Total wall thickness of an object at a layer (for vertical shells). */
   const wallDepth: number[][] = [];
-  for (let i = 0; i < N; i++) {
+  const perimeterLayer = (i: number): PerimeterLayer => {
     const h = hs[i];
     const islands: Island[] = [];
     const inners: Paths[] = [];
@@ -606,12 +609,20 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       inners.push(union(objInner));
       finners.push(objMap);
     }
-    layerIslands.push(islands);
-    layerInner.push(inners);
-    filInner.push(finners);
-    wallDepth.push(depths);
+    return { islands, inners, finners, depths };
+  };
+  const pOpt = opts.perimeters;
+  const pFrom = pOpt?.shard ? Math.floor((N * pOpt.shard[0]) / pOpt.shard[1]) : 0, pTo = pOpt?.shard ? Math.floor((N * (pOpt.shard[0] + 1)) / pOpt.shard[1]) : N;
+  for (let i = 0; i < N; i++) {
+    // parallel slicing: layers computed by other threads come in ready-made, a shard only does its own range
+    const r = pOpt?.results ? pOpt.results[i] : i >= pFrom && i < pTo ? perimeterLayer(i) : { islands: [], inners: [], finners: [], depths: [] };
+    layerIslands.push(r.islands);
+    layerInner.push(r.inners);
+    filInner.push(r.finners);
+    wallDepth.push(r.depths);
     if (i % 10 === 0) progress('Generating perimeters', 0.2 + 0.15 * (i / N));
   }
+  if (pOpt?.capture) { pOpt.capture({ layers: layerIslands.slice(pFrom, pTo).map((islands, k) => ({ islands, inners: layerInner[pFrom + k], finners: filInner[pFrom + k], depths: wallDepth[pFrom + k] })), warnings: [...warnings] }); throw new PerimeterShardDone(); }
 
   // ---------- stage 5: region classification (per object)
   progress('Classifying surfaces', 0.36);

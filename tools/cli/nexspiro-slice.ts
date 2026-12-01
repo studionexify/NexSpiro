@@ -9,10 +9,15 @@ import { resolveConfig } from '../../src/profiles/resolve';
 import { PRINTERS, printerById } from '../../src/profiles/printers';
 import { PROCESS_PRESETS } from '../../src/profiles/settings';
 import { FILAMENTS } from '../../src/profiles/filaments';
+import { buildSync } from 'esbuild';
+import { cpus, tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { sliceParallel } from '../../packages/core-engine/parallel';
+import { nodeShardRunner } from '../../packages/core-engine/nodeShardRunner';
 import type { MeshInput } from '../../src/engine/types';
 
 const ALIAS: Record<string, string> = { a1: 'bbl-a1', p1s: 'bbl-p1s', u1: 'snapmaker-u1', n4max: 'elegoo-neptune4max', neptune4max: 'elegoo-neptune4max' };
-const USAGE = `nexspiro-slice <model.stl|3mf|obj> --printer <a1|p1s|u1|n4max> [--process 0.20] [--filament <id>] [--plate <type>] [--set key=value ...] --out <file.gcode|file.gcode.3mf>`;
+const USAGE = `nexspiro-slice <model.stl|3mf|obj> --printer <a1|p1s|u1|n4max> [--process 0.20] [--filament <id>] [--plate <type>] [--set key=value ...] [--threads n] --out <file.gcode|file.gcode.3mf>`;
 
 function args(argv: string[]) {
   const o: { file?: string; sets: string[]; [k: string]: unknown } = { sets: [] };
@@ -55,7 +60,16 @@ const meshes: MeshInput[] = models.map((m, i) => {
 });
 const t0 = performance.now();
 let last = '';
-const out = slice(meshes, cfg, (stage, pct) => { if (process.stderr.isTTY && stage !== last) { last = stage; process.stderr.write(`\r${stage} ${Math.round(pct)}%   `); } }, { filaments: [slotFromConfig(cfg)] });
+const threads = Math.max(1, Math.floor(Number(a.threads ?? Math.min(2, cpus().length))) || 1);
+const prog = (stage: string, pct: number) => { if (process.stderr.isTTY && stage !== last) { last = stage; process.stderr.write(`\r${stage} ${Math.round(pct)}%   `); } };
+const filaments = [slotFromConfig(cfg)];
+let out;
+if (threads > 1) {
+  const worker = join(tmpdir(), `nexspiro-shard-${process.pid}.cjs`);
+  buildSync({ entryPoints: [new URL('../../packages/core-engine/nodeShardWorker.ts', import.meta.url).pathname], bundle: true, platform: 'node', format: 'cjs', outfile: worker, logLevel: 'silent' });
+  const runner = nodeShardRunner(worker);
+  try { out = await sliceParallel(meshes, cfg, runner, { threads, opts: { filaments }, onProgress: prog }); } finally { runner.close(); }
+} else out = slice(meshes, cfg, prog, { filaments });
 const dt = ((performance.now() - t0) / 1000).toFixed(2);
 for (const w of out.warnings) console.error(`warning: ${w}`);
 const outPath = String(a.out);

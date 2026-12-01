@@ -12,6 +12,19 @@
 - **Engine package seam:** `packages/core-engine/index.ts` exposes `slice(meshes, config, { signal, onProgress })` with cancel through `AbortSignal` (checked on every progress tick). A test walks its import closure and fails on any React, Three.js, Electron or Zustand import.
 - **`NEXSPIRO_EDITION=core`:** `src/edition.ts` plus a Vite define. Only `core` exists.
 
+## Worker pool (perimeter stage)
+- **What:** stage 4 (perimeters) is independent per layer. `packages/core-engine/parallel.ts` runs it in n shards on worker threads, then the normal slice runs with those results plugged in. CLI: `--threads n` (default 2).
+- **Gate:** `tests/core/parallel.test.ts` compares the SHA-256 of the G-code, the layer count and the warnings against the single-threaded slice: 7 printer/model pairs × 2, 3 and 4 threads (21 cases), all identical. The existing snapshot tests (legacy and Orca defaults) are unchanged.
+- **Measured here (4 cores, A1, 0.20):**
+
+| Model | 1 thread | 2 | 4 | 8 |
+|---|---|---|---|---|
+| Vase, 11.7k tris | 3.4 s | 2.3 s | 2.3 s | 3.7 s |
+| Sphere, 1M tris | 6.4 s | 4.0 s | 4.2 s | 6.0 s |
+
+- **Result:** about 1.5× with 2 threads. More threads do not help: every shard repeats the mesh slicing and receives a copy of the meshes, and the main thread still runs stages 5 to 7 alone. The 2× target is not reached.
+- **Not done:** the browser app is not wired to the pool (the app still slices on one worker). That needs a second worker entry and the blob preload in `src/workers.ts`, which I cannot test without a browser. Stage 5 (classification, about 17 %) is the next candidate; it needs a window of neighbouring layers per shard.
+
 ## Hotspots (self time)
 | Share | Function | Note |
 |---|---|---|

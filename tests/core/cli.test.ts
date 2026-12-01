@@ -22,6 +22,12 @@ describe('nexspiro-slice CLI', () => {
     const z = await JSZip.loadAsync(readFileSync(join(dir, 'b.gcode.3mf')));
     expect(Object.keys(z.files).some((f) => f.endsWith('.gcode'))).toBe(true);
   }, 60000);
+  it('--threads 2 writes the same G-code as --threads 1', () => {
+    run([stl, '--printer', 'a1', '--threads', '1', '--out', join(dir, 't1.gcode')]);
+    run([stl, '--printer', 'a1', '--threads', '2', '--out', join(dir, 't2.gcode')]);
+    const g = (f: string) => readFileSync(join(dir, f), 'utf8').replace(/^; (?:generated|HEADER_BLOCK|total estimated|estimated printing time)[^\n]*\n/gim, '');
+    expect(g('t2.gcode')).toBe(g('t1.gcode'));
+  }, 90000);
   it('rejects an unknown printer with exit code 2', () => {
     expect(() => run([stl, '--printer', 'nope', '--out', join(dir, 'c.gcode')])).toThrow();
   }, 60000);

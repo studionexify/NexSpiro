@@ -159,6 +159,8 @@ export interface SliceOptions {
   mixes?: import('../profiles/mixing').MixedFilament[];
   /** A drawn calibration program (PA line / pattern) instead of sliced models. */
   program?: import('./calibGcode').CalibProgram;
+  /** Parallel slicing (see packages/core-engine/parallel.ts): stage 4 results computed elsewhere, or a shard's range and capture hook. */
+  perimeters?: { results?: import('./slicer').PerimeterLayer[]; /** [k, n]: this thread computes layers [N·k/n, N·(k+1)/n) and reports them through `capture`. */ shard?: [number, number]; capture?: (r: { layers: import('./slicer').PerimeterLayer[]; warnings: string[] }) => void };
 }
 
 export interface SliceStats {
