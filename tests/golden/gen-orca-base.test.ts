@@ -30,6 +30,8 @@ describe.skipIf(!process.env.GEN_ORCA_BASE)('generate orca process base', () => 
         if (v === undefined) { console.log('unreadable', id, def.key, s); continue; }
         if (String(v) !== String(PROCESS_DEFAULTS[def.key])) o[def.key] = v;
       }
+      // Orca's "only_one_wall_top" is NexSpiro's top_one_wall_type (1 = all top surfaces, 0 = not applied)
+      if (orca.only_one_wall_top !== undefined) { const v = String(orca.only_one_wall_top) === '1' ? 'all_top' : 'not_apply'; if (v !== String(PROCESS_DEFAULTS.top_one_wall_type)) o.top_one_wall_type = v; }
       out[id] = o;
     }
     writeFileSync(new URL('../../src/profiles/orcaProcessBase.json', import.meta.url).pathname, JSON.stringify(out, null, 1) + '\n');
