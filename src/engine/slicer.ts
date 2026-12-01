@@ -1707,21 +1707,33 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       for (const fil of new Set(objIslands.map((s) => s.fil))) {
         const fInner = filInner[i][o].get(fil) ?? [];
         const clipLimit = new Map<number, Paths>(); // the same fill limit is asked for by many regions of one layer
-        const clipTo = (r: Paths, w: number, ovMm?: number) => {
+        const clipTo = (r: Paths, w: number, ovMm?: number, grow?: number) => {
           if (!r.length || !fInner.length) return [];
-          const d = -(w / 2) + (ovMm ?? overlap * w);
+          const d = grow !== undefined ? grow : -(w / 2) + (ovMm ?? overlap * w);
           let lim = clipLimit.get(d);
           if (!lim) { lim = offset(fInner, d); clipLimit.set(d, lim); }
           return intersection(r, lim);
         };
+        const orcaFill = cfg.orca_internal_bridges === true;
+        // growth (mm) of the fill limit for top surfaces: innermost wall spacing / 2 minus the overlap
+        const orcaTopGrow = (ov: number) => {
+          const walls = Math.round(onum(o, i, 'wall_loops'));
+          const oneWall = walls <= 1 || ((ostr(o, i, 'top_one_wall_type') === 'all_top' || ostr(o, i, 'top_one_wall_type') === 'topmost') && walls > 1);
+          return spacingOf(olw(o, i, oneWall ? 'outer_wall_line_width' : 'inner_wall_line_width'), h) / 2 - ov;
+        };
         const fills: PathItem[] = [];
         const add = (polys: Polyline2[], feature: FeatureType, width: number, flow = 1, extra: Partial<PathItem> = {}) => {
-          for (const p of polys) fills.push({ ...p, pts: simplify(p.pts, resolution, p.closed), feature, width, flow, ...extra });
+          for (const p of polys) fills.push({ ...p, pts: simplify(p.pts, resolution, p.closed), feature, width, flow: p.flowMul ? flow * p.flowMul : flow, ...extra });
         };
         const solidFil = featFil(o, i, 'solid', fil), sparseFil = featFil(o, i, 'sparse', fil);
         const surface = (r: Paths, pattern: string, w: number, feature: FeatureType, density = 1, extra: Partial<PathItem> = {}, dirs?: [number, number]) => {
           const topBot = feature === 'top_surface' || feature === 'bottom_surface';
-          const reg = clipTo(r, w, topBot ? tbOv : undefined);
+          // Orca 2.3.2 top surfaces: line centres stop at the innermost wall's centreline plus the top/bottom overlap (measured on 4 printers)
+          const topGrow = orcaFill && feature === 'top_surface' && tbOv !== undefined ? orcaTopGrow(tbOv) : undefined;
+          // the top area ends at the inner wall's edge: let it reach into the wall ring by the same amount
+          const rIn = topGrow !== undefined && topGrow > 0 && fInner.length && r.length
+            ? union(r, intersection(offset(r, topGrow + 0.01), difference(offset(fInner, topGrow), fInner))) : r;
+          const reg = clipTo(rIn, w, topBot ? tbOv : undefined, topGrow);
           if (!reg.length) return;
           const s = spacingOf(w, h) / Math.max(0.01, Math.min(1, density));
           // centre-based top / bottom patterns: centre (surface / model / assembly) and fill order (outward / inward)
@@ -1743,7 +1755,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
           // monotonic line travel extend: each line is approached from inside the wall
           const ext = (pattern === 'monotonic' || pattern === 'monotonicline') ? (onum(o, i, 'monotonic_travel_into_wall') / 100) * w : 0;
           const [a1, a2] = dirs ?? [solidA, solidD];
-          add(surfaceFill(reg, pattern, s, a1, a2, cfg.orca_internal_bridges === true), feature, w, 1, { fil: solidFil, ...(ext > 0 ? { leadIn: ext } : {}), ...extra });
+          add(surfaceFill(reg, pattern, s, a1, a2, orcaFill, orcaFill && feature === 'top_surface' ? 0.5 : 0), feature, w, 1, { fil: solidFil, ...(ext > 0 ? { leadIn: ext } : {}), ...extra });
         };
         /** Internal solid: narrow areas get concentric loops instead of short zig-zags. */
         const solidFill = (r: Paths, pattern: string, w: number, extra: Partial<PathItem> = {}, density = 1) => {
@@ -1757,7 +1769,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
             wide = keep;
             if (narrow.length) add(concentricFill(narrow, s, w / 2), 'internal_solid_infill', w, 1, { fil: solidFil, ...extra });
           }
-          if (wide.length) add(surfaceFill(wide, pattern, s, solidA, solidD, cfg.orca_internal_bridges === true), 'internal_solid_infill', w, 1, { fil: solidFil, ...extra });
+          if (wide.length) add(surfaceFill(wide, pattern, s, solidA, solidD, orcaFill), 'internal_solid_infill', w, 1, { fil: solidFil, ...extra });
         };
         surface(rg.bottom, ostr(o, i, 'bottom_surface_pattern'), i === 0 ? wb : sw, 'bottom_surface', onum(o, i, 'bottom_surface_density') / 100 || 1, {}, botDirs);
         const autoBridge = (ex: ExPolygon) => { const b = bounds([ex.contour]); return (b.maxX - b.minX) > (b.maxY - b.minY) ? 90 : 0; };
@@ -1832,7 +1844,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
             lines = inFrame(reg, c ? c[0] : 0, c && separated ? c[1] : 0, mirror, (r) => {
               if (EXTRA_SPARSE.has(p)) return extraSparseFill(r, p, sp, i, zTop, a, ocf, sparseTpl !== null);
               if (p === 'gyroid' && ocf.gyroid_optimized === true) return gyroidFill(r, sp, zTop, gyroidZFactor(d, spw, h));
-              const out = sparseFill(r, p, spw, d, L, zTop, a, cfg.orca_internal_bridges === true);
+              const out = sparseFill(r, p, spw, d, L, zTop, a, cfg.orca_internal_bridges === true, h);
               if (p === '3dhoneycomb' && ocf.infill_complete_top === true && i > objStart) pushAll(out, honeycombTops(r, sp, zTop, zs[i - 1], a));
               return out;
             });

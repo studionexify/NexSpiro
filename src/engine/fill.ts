@@ -1,5 +1,5 @@
 // Stage 7: surface & sparse infill pattern generators. Output: open/closed polylines in mm.
-import { bounds, clipLines, offset, SCALE, toInt } from './clipper';
+import { bounds, clipLines, exToPaths, offset, SCALE, toExPolygons, toInt } from './clipper';
 import type { Path, Paths, Polyline2 } from './types';
 import { archimedeanFill, crossHatchFill, cubicFill, hilbertFill, honeycomb3dFill, honeycombFill, octagramFill, triHexagonFill } from './patterns';
 
@@ -18,16 +18,29 @@ const toPoly = (p: Path, closed: boolean): Polyline2 => {
  * Parallel lines at `angleDeg` with centre spacing `spacing` (mm), clipped to region.
  * monotonic=true keeps every line in the same direction (no zig-zag), as for top skins.
  */
-export function linesFill(region: Paths, spacing: number, angleDeg: number, monotonic = false, phase = 0, link = false): Polyline2[] {
+export function linesFill(region: Paths, spacing: number, angleDeg: number, monotonic = false, phase = 0, link = false, fit = false): Polyline2[] {
   if (!region.length || spacing <= 0) return [];
   const ang = (angleDeg * Math.PI) / 180;
   const rot = rotatePaths(region, -ang);
   const b = bounds(rot);
   if (!isFinite(b.minX)) return [];
-  const sp = toInt(spacing);
+  let sp = toInt(spacing);
   const lines: Paths = [];
   // linked (OrcaSlicer-style) fills put a line through the middle of the region instead of aligning to the global grid
-  const start = link ? (b.minY + b.maxY) / 2 - Math.ceil((b.maxY - b.minY) / 2 / sp) * sp + Math.round(phase * sp) : Math.floor(b.minY / sp) * sp + Math.round(phase * sp) + sp / 2;
+  let start = link ? (b.minY + b.maxY) / 2 - Math.ceil((b.maxY - b.minY) / 2 / sp) * sp + Math.round(phase * sp) : Math.floor(b.minY / sp) * sp + Math.round(phase * sp) + sp / 2;
+  let flowMul = 1;
+  if (fit) {
+    // OrcaSlicer 2.3.2 solid surfaces: the line count is floor(extent / spacing) over the (slightly grown) extent perpendicular to the lines,
+    // the spacing is stretched to fill it, lines sit in the middle of each interval, and the flow follows the stretched spacing
+    const W = b.maxY - b.minY + 2 * toInt(FIT_GROW);
+    const n = Math.floor(W / sp + 1e-9);
+    if (n >= 1) {
+      const s2 = W / n;
+      flowMul = s2 / sp;
+      sp = s2;
+      start = (b.minY + b.maxY) / 2 - W / 2 + s2 / 2;
+    }
+  }
   for (let y = start; y < b.maxY; y += sp) {
     lines.push([{ X: b.minX - 10, Y: Math.round(y) }, { X: b.maxX + 10, Y: Math.round(y) }]);
   }
@@ -42,25 +55,76 @@ export function linesFill(region: Paths, spacing: number, angleDeg: number, mono
       if (row % 2 === 0) p.reverse();
     }
   }
-  if (link && !monotonic) { // neighbouring zig-zag lines joined by a short extruded link along the boundary
-    const grown = offset(rot, 0.03);
-    const maxLink = sp * 2.1;
-    const out: Paths = [];
-    for (const p of clipped) {
-      const last = out[out.length - 1];
-      if (last) {
-        const a = last[last.length - 1], b0 = p[0], d = Math.hypot(b0.X - a.X, b0.Y - a.Y);
-        if (d > 0 && d <= maxLink) {
-          const inside = clipLines([[a, b0]], grown).reduce((n, q) => n + Math.hypot(q[q.length - 1].X - q[0].X, q[q.length - 1].Y - q[0].Y), 0);
-          if (inside >= d * 0.98) { last.push(...p); continue; }
-        }
-      }
-      out.push([...p]);
-    }
-    return rotatePaths(out, ang).map((q) => toPoly(q, false));
-  }
-  return rotatePaths(clipped, ang).map((p) => toPoly(p, false));
+  if (link && !monotonic) return rotatePaths(linkRows(clipped, sp, rot), ang).map((q) => withFlow(toPoly(q, false), flowMul));
+  return rotatePaths(clipped, ang).map((p) => withFlow(toPoly(p, false), flowMul));
 }
+
+/** Neighbouring zig-zag lines joined by a short extruded link along the boundary (OrcaSlicer-style). */
+function linkRows(clipped: Paths, sp: number, rot: Paths): Paths {
+  const grown = offset(rot, 0.03);
+  const maxLink = sp * 2.1;
+  const out: Paths = [];
+  for (const p of clipped) {
+    const last = out[out.length - 1];
+    if (last) {
+      const a = last[last.length - 1], b0 = p[0], d = Math.hypot(b0.X - a.X, b0.Y - a.Y);
+      if (d > 0 && d <= maxLink) {
+        const inside = clipLines([[a, b0]], grown).reduce((n, q) => n + Math.hypot(q[q.length - 1].X - q[0].X, q[q.length - 1].Y - q[0].Y), 0);
+        if (inside >= d * 0.98) { last.push(...p); continue; }
+      }
+    }
+    out.push([...p]);
+  }
+  return out;
+}
+
+/**
+ * Cross-hatch transition layer (OrcaSlicer 2.3.2, measured): lines at `angleDeg` spaced `spacing`, each bent into a trapezoid wave of
+ * amplitude flat/2 that has flats of length `flat` and 45-degree-ish ramps of length spacing - flat; line k is the wave shifted by k * spacing
+ * along the line. `acrossFrame` makes the lines run perpendicular to `angleDeg` (the other cross-hatch direction). Lines are linked along the boundary.
+ */
+export function waveLinesFill(region: Paths, spacing: number, angleDeg: number, flat: number, acrossFrame: boolean): Polyline2[] {
+  if (!region.length || spacing <= 0) return [];
+  const ang = (angleDeg * Math.PI) / 180;
+  const rot = rotatePaths(region, -ang);
+  const b = bounds(rot);
+  if (!isFinite(b.minX)) return [];
+  const sp = spacing, A = flat / 2;
+  const cx = (b.minX + b.maxX) / 2 / SCALE, cy = (b.minY + b.maxY) / 2 / SCALE;
+  // coordinates along the lines (p) and across them (q), relative to the centre of the region
+  const [pLo, pHi, qLo, qHi] = acrossFrame ? [b.minY / SCALE - cy, b.maxY / SCALE - cy, b.minX / SCALE - cx, b.maxX / SCALE - cx] : [b.minX / SCALE - cx, b.maxX / SCALE - cx, b.minY / SCALE - cy, b.maxY / SCALE - cy];
+  const ramp = (sp - flat) / 2;
+  const rows: Paths = [];
+  const kMax = Math.ceil((Math.max(Math.abs(qLo), Math.abs(qHi)) + sp + A) / sp);
+  for (let k = -kMax; k <= kMax; k++) {
+    // corners of the wave in w = p - k * sp: ramps centred on j * sp (even j rise from -1 to +1, odd j fall)
+    const pts: [number, number][] = [];
+    const j0 = Math.floor((pLo - k * sp) / sp) - 1, j1 = Math.ceil((pHi - k * sp) / sp) + 1;
+    for (let j = j0; j <= j1; j++) {
+      const up = ((j % 2) + 2) % 2 === 0;
+      pts.push([j * sp - ramp, up ? -A : A], [j * sp + ramp, up ? A : -A]);
+    }
+    const line: Path = pts.map(([w, t]) => {
+      const p = w + k * sp, q = k * sp + t;
+      const X = acrossFrame ? q : p, Y = acrossFrame ? p : q;
+      return { X: Math.round((cx + X) * SCALE), Y: Math.round((cy + Y) * SCALE) };
+    });
+    const pieces = clipLines([line], rot);
+    if (!pieces.length) continue;
+    // order pieces along the line, alternate direction row by row
+    const key = (pc: Path) => (acrossFrame ? pc[0].Y : pc[0].X);
+    pieces.sort((a2, b2) => key(a2) - key(b2));
+    const fwd = (pc: Path) => (acrossFrame ? pc[0].Y <= pc[pc.length - 1].Y : pc[0].X <= pc[pc.length - 1].X);
+    for (const pc of pieces) if (!fwd(pc)) pc.reverse();
+    if (((k % 2) + 2) % 2 === 1) { pieces.reverse(); for (const pc of pieces) pc.reverse(); } // even lines run forward, odd ones back
+    for (const pc of pieces) rows.push(pc);
+  }
+  return rotatePaths(linkRows(rows, toInt(sp), rot), ang).map((q) => toPoly(q, false));
+}
+
+/** Each side of the fill area is taken this much (mm) larger when Orca-style solid fills work out their line count (fitted to the reference G-code, 0.019 mm). */
+const FIT_GROW = 0.019;
+const withFlow = (p: Polyline2, m: number): Polyline2 => { if (Math.abs(m - 1) > 1e-9) p.flowMul = m; return p; };
 
 /** Concentric loops shrinking inward by `spacing`. */
 export function concentricFill(region: Paths, spacing: number, firstInset: number): Polyline2[] {
@@ -164,7 +228,7 @@ export const ANCHORED_PATTERNS = new Set<SparsePattern>(['rectilinear', 'aligned
  * Sparse infill lines for one region. Adaptive / support cubic and lightning need neighbouring layers and are
  * produced by the slicer (it passes the cubic spacing it wants here as `pattern: 'cubic'`).
  */
-export function sparseFill(region: Paths, pattern: SparsePattern, width: number, density: number, layer: number, z: number, baseAngle: number, orca = false): Polyline2[] {
+export function sparseFill(region: Paths, pattern: SparsePattern, width: number, density: number, layer: number, z: number, baseAngle: number, orca = false, layerH = 0): Polyline2[] {
   if (density <= 0) return [];
   const s = width / Math.min(1, density);
   switch (pattern) {
@@ -182,7 +246,7 @@ export function sparseFill(region: Paths, pattern: SparsePattern, width: number,
     case 'archimedeanchords': return archimedeanFill(region, s);
     case 'octagramspiral': return octagramFill(region, s);
     // OrcaSlicer 2.3.2: measured line spacing 2.931 mm at 15 % / 0.45 mm (2.3 % tighter than width / density), lines linked along the boundary
-    case 'crosshatch': return crossHatchFill(region, orca ? s * 0.977 : s, z, baseAngle, orca);
+    case 'crosshatch': return crossHatchFill(region, orca ? s * 0.977 : s, z, baseAngle, orca, orca ? layerH : 0);
     default: return linesFill(region, s, baseAngle + (layer % 2 ? 90 : 0));
   }
 }
@@ -191,12 +255,23 @@ export function sparseFill(region: Paths, pattern: SparsePattern, width: number,
  * Solid surface fill (top, bottom, internal solid, sub-top) with spacing `spacing`.
  * `angle` alternates per layer for zig-zag patterns; `alignedAngle` is used by aligned patterns.
  */
-export function surfaceFill(region: Paths, pattern: string, spacing: number, angle: number, alignedAngle: number, linkMonotonic = false): Polyline2[] {
+export function surfaceFill(region: Paths, pattern: string, spacing: number, angle: number, alignedAngle: number, orca = false, minLen = 0): Polyline2[] {
+  if (orca && (pattern === 'monotonic' || pattern === 'monotonicline' || pattern === 'aligned_rectilinear' || !['concentric', 'hilbertcurve', 'archimedeanchords', 'octagramspiral'].includes(pattern))) {
+    // OrcaSlicer 2.3.2: each surface is filled on its own with a fitted line spacing; "Monotonic" lines are linked into one zig-zag path
+    const out: Polyline2[] = [];
+    for (const ex of toExPolygons(region)) {
+      const r = exToPaths(ex);
+      const lines = pattern === 'monotonic' ? linesFill(r, spacing, angle, false, 0, true, true)
+        : pattern === 'aligned_rectilinear' ? linesFill(r, spacing, alignedAngle, false, 0, false, true)
+        : linesFill(r, spacing, angle, pattern === 'monotonicline', 0, false, true);
+      for (const l of lines) if (minLen <= 0 || l.closed || l.pts.length > 4 || Math.hypot(l.pts[2] - l.pts[0], l.pts[3] - l.pts[1]) >= minLen) out.push(l);
+    }
+    return out;
+  }
   switch (pattern) {
     case 'concentric': return concentricFill(region, spacing, spacing / 2);
     case 'aligned_rectilinear': return linesFill(region, spacing, alignedAngle);
-    // OrcaSlicer 2.3.2 joins the lines of "Monotonic" into one zig-zag path with short extruded links (docs/PARITY_TABLE.md)
-    case 'monotonic': return linkMonotonic ? linesFill(region, spacing, angle, false, 0, true) : linesFill(region, spacing, angle, true);
+    case 'monotonic': return linesFill(region, spacing, angle, true);
     case 'monotonicline': return linesFill(region, spacing, angle, true);
     case 'hilbertcurve': return hilbertFill(region, spacing);
     case 'archimedeanchords': return archimedeanFill(region, spacing);

@@ -50,7 +50,7 @@ export const FEATURE_LABELS: Record<FeatureType, string> = {
 };
 
 /** Polyline in mm, either closed loop or open path. */
-export interface Polyline2 { pts: number[]; closed: boolean } // flat [x0,y0,x1,y1,...]
+export interface Polyline2 { pts: number[]; closed: boolean; flowMul?: number } // flat [x0,y0,x1,y1,...]
 
 /** One extrusion path, before emission. */
 export interface ExtrusionPath {
