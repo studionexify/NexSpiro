@@ -229,6 +229,7 @@
   "fuzzy_skin": "disabled_fuzzy",
   "fuzzy_skin_point_distance": 0.3,
   "fuzzy_skin_thickness": 0.2,
-  "post_process": "undefined"
+  "post_process": "undefined",
+  "top_one_wall_type": "not_apply"
  }
 }
