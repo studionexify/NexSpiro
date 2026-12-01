@@ -6,5 +6,5 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   worker: { format: 'es' },
-  test: { environment: 'node', exclude: ['**/node_modules/**'] },
+  test: { environment: 'node', setupFiles: ['./tests/setup-legacy-defaults.ts'], exclude: ['**/node_modules/**'] },
 } as any);

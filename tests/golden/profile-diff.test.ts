@@ -2,7 +2,8 @@
 // (tests/golden/ref/profiles, from tools/orca-ref/resolve.mjs). Categorised as PROFILE bugs in docs/BASELINE.md.
 import { describe, it } from 'vitest';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { resolveConfig } from '../../src/profiles/resolve';
+import { profileFlags, resolveConfig } from '../../src/profiles/resolve';
+profileFlags.orcaBase = true;
 
 const DIR = new URL('./ref/profiles/', import.meta.url).pathname;
 const OUT = new URL('./out/', import.meta.url).pathname;

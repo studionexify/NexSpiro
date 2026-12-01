@@ -9,6 +9,8 @@ import { FILAMENTS } from '../../src/profiles/filaments';
 import { PROCESS_PRESETS } from '../../src/profiles/settings';
 import { MODELS } from '../golden/models';
 import { lint } from '../golden/lint';
+import { profileFlags } from '../../src/profiles/resolve';
+profileFlags.orcaBase = true; // test what the app ships
 
 const IDS = ['bbl-a1', 'bbl-p1s', 'snapmaker-u1', 'elegoo-neptune4max'];
 const MODEL_IDS = process.env.MATRIX_FULL ? ['cube', 'overhang-bridge', 'vase', 'tree-support'] : ['cube'];

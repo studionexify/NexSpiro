@@ -4,6 +4,8 @@ import { filamentById } from './filaments';
 import { FILAMENT_OVERRIDE_KEYS, filamentConfig, PLATE_TEMP_KEYS } from './filamentParams';
 import { MACHINE_DEFAULTS } from './machineParams';
 import { printerById, type PlateType } from './printers';
+import orcaBase from './orcaProcessBase.json';
+import orcaMachine from './orcaMachineBase.json';
 import { PROCESS_DEFAULTS, PROCESS_PRESETS, type Config } from './settings';
 
 export interface ProfileSelection {
@@ -27,6 +29,12 @@ export function effectiveNozzle(printerId: string, machineOverrides?: Config): n
   return v > 0 ? v : printerById(printerId).nozzle;
 }
 
+/** Orca's own "0.20mm Standard" process values per Core printer (generated, see tests/golden/gen-orca-base.test.ts and docs/PROVENANCE.md). */
+const ORCA_BASE = orcaBase as Record<string, Config>;
+/** The app always runs with Orca's base on. Engine unit tests switch it off (tests/setup-legacy-defaults.ts) so they keep testing one engine feature against fixed, explicit settings. */
+const ORCA_MACHINE = orcaMachine as Record<string, Config>;
+export const profileFlags = { orcaBase: true };
+
 export function baseProcess(sel: Pick<ProfileSelection, 'printerId' | 'presetId' | 'machineOverrides'>): Config {
   const printer = printerById(sel.printerId);
   const preset = PROCESS_PRESETS.find((p) => p.id === sel.presetId) ?? PROCESS_PRESETS[3];
@@ -36,7 +44,7 @@ export function baseProcess(sel: Pick<ProfileSelection, 'printerId' | 'presetId'
     top_surface_line_width: +(nz * 1.05).toFixed(2), sparse_infill_line_width: +(nz * 1.125).toFixed(2),
     internal_solid_infill_line_width: +(nz * 1.05).toFixed(2), support_line_width: +(nz * 1.05).toFixed(2), initial_layer_line_width: +(nz * 1.25).toFixed(2),
   };
-  const merged: Config = { ...PROCESS_DEFAULTS, ...scaled, ...printer.processOverrides, ...preset.values };
+  const merged: Config = { ...PROCESS_DEFAULTS, ...(profileFlags.orcaBase ? ORCA_BASE[sel.printerId] ?? {} : {}), ...scaled, ...printer.processOverrides, ...preset.values };
   // layers stay between 10% and 75% of the nozzle diameter (and never below 0.04 mm)
   const lo = Math.max(0.04, +(nz * 0.1).toFixed(2)), hi = Math.floor(nz * 75 + 1e-9) / 100;
   const fit = (v: unknown) => Math.min(hi, Math.max(lo, Number(v)));
@@ -53,7 +61,7 @@ function nozzleLimits(nz: number, machine: Config): Config {
 
 /** Printer settings: defaults ← printer profile ← user edits. */
 export function machineConfig(printerId: string, overrides: Config = {}): Config {
-  return { ...MACHINE_DEFAULTS, ...printerById(printerId).machine, ...overrides };
+  return { ...MACHINE_DEFAULTS, ...(profileFlags.orcaBase ? ORCA_MACHINE[printerId] ?? {} : {}), ...printerById(printerId).machine, ...overrides };
 }
 
 /** Printer retraction settings with a filament's "Setting overrides" applied. */

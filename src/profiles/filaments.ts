@@ -48,6 +48,19 @@ export const FILAMENTS: FilamentProfile[] = [
   { id: 'generic-lw-pla', name: 'Generic LW-PLA (foaming)', type: 'LW-PLA', color: '#D9D2C5', diameter: 1.75, density: 1.24, cost: 45,
     nozzleTemp: 230, nozzleTempInitial: 230, bedTemp: { cool_plate: 35, engineering_plate: 55, high_temp_plate: 55, textured_pei_plate: 55 },
     fanMin: 30, fanMax: 60, fanOffFirstLayers: 1, slowDownLayerTime: 6, slowDownMinSpeed: 20, maxVolumetricSpeed: 12, flowRatio: 1, retractionLength: 0.4 },
+  // Vendor PLA presets for the four Core printers: values from Orca's own flattened profiles (tests/golden/ref/profiles, see docs/PROVENANCE.md).
+  { id: 'bbl-pla-basic-a1', name: 'Bambu PLA Basic (A1)', type: 'PLA', color: '#5DBE7A', diameter: 1.75, density: 1.26, cost: 15.99,
+    nozzleTemp: 210, nozzleTempInitial: 220, bedTemp: { cool_plate: 0, engineering_plate: 0, high_temp_plate: 65, textured_pei_plate: 65 },
+    fanMin: 60, fanMax: 80, fanOffFirstLayers: 1, slowDownLayerTime: 6, slowDownMinSpeed: 15, maxVolumetricSpeed: 14, flowRatio: 0.98, retractionLength: 1.2 },
+  { id: 'bbl-pla-basic-p1s', name: 'Bambu PLA Basic (P1S)', type: 'PLA', color: '#5DBE7A', diameter: 1.75, density: 1.26, cost: 15.99,
+    nozzleTemp: 220, nozzleTempInitial: 220, bedTemp: { cool_plate: 0, engineering_plate: 0, high_temp_plate: 65, textured_pei_plate: 65 },
+    fanMin: 50, fanMax: 100, fanOffFirstLayers: 1, slowDownLayerTime: 8, slowDownMinSpeed: 20, maxVolumetricSpeed: 21, flowRatio: 0.98 },
+  { id: 'snapmaker-pla-u1', name: 'Snapmaker Generic PLA (U1)', type: 'PLA', color: '#5DBE7A', diameter: 1.75, density: 1.24, cost: 60,
+    nozzleTemp: 210, nozzleTempInitial: 220, bedTemp: { cool_plate: 0, engineering_plate: 0, high_temp_plate: 60, textured_pei_plate: 0 },
+    fanMin: 100, fanMax: 100, fanOffFirstLayers: 1, slowDownLayerTime: 8, slowDownMinSpeed: 15, maxVolumetricSpeed: 12, flowRatio: 0.98, retractionLength: 1.2 },
+  { id: 'elegoo-pla-n4', name: 'Elegoo PLA (Neptune 4)', type: 'PLA', color: '#5DBE7A', diameter: 1.75, density: 1.25, cost: 60,
+    nozzleTemp: 210, nozzleTempInitial: 220, bedTemp: { cool_plate: 0, engineering_plate: 0, high_temp_plate: 60, textured_pei_plate: 60 },
+    fanMin: 100, fanMax: 100, fanOffFirstLayers: 1, slowDownLayerTime: 8, slowDownMinSpeed: 20, maxVolumetricSpeed: 16, flowRatio: 0.98, retractionLength: 1.2 },
 ];
 
 export const filamentById = (id: string) => FILAMENTS.find((f) => f.id === id) ?? FILAMENTS[0];
