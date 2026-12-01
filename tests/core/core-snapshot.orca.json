@@ -1,14 +1,14 @@
 {
- "bbl-a1/cube": "54e18c8b6a14302f45a0ceca4f7b8bb40acd6a16ab511217cbcb132fcb49d0e9",
- "bbl-a1/tee": "8e0278fb4a697a7c2c47a86901a179fe621618ea48e6329a1fb47effa8a7bf38",
- "bbl-a1/cyl": "43c8cde654dd7fd53229e88d7ffdd078964e356ca377278bd15ec83aec1ad059",
- "bbl-p1s/cube": "ae630e56584d97642790a141c4d5675928cbd954e97e7f34a835bc358b3b69a1",
- "bbl-p1s/tee": "97247684da28e27a9feb3dfe57d10be9ac563b8ff1bc5d771fb84be45623225f",
- "bbl-p1s/cyl": "ef30da51fbd786878d6d8eb270de2b97e4b3bbd70a79163687f4a5b03d7edb85",
- "snapmaker-u1/cube": "9b970fe3c6fb0b4149f1be4f6730bc5b6afee183cb5b69c2fb5e178146473c20",
- "snapmaker-u1/tee": "a9af4b3d1e204619a16a205d5ebf222cd2a08e05c3ee6321fb2505b078cfa6c3",
- "snapmaker-u1/cyl": "4b4301c10aac2a4c0f57a5693410fe6c54a24da56a1f49286884c5d5a394ddfe",
- "elegoo-neptune4max/cube": "0d9c091bf8e83b29c00a2e355559d9d0376009be3dfee5d47796cea67ad9e32f",
- "elegoo-neptune4max/tee": "cd6d9dfd0ce577673ac3db1fcfa00ae1727acea2e01fe89074ed1f8eaf524788",
- "elegoo-neptune4max/cyl": "4a33333525f3076f9cf69c7b763c4e1ca8f674a9b35575455f562ee1d5b770a2"
+ "bbl-a1/cube": "a22b3ae87e81fa2d7b3a731114bbdee24662628b77d8f5c833475ed4eeb922c3",
+ "bbl-a1/tee": "ceab49e4903c00526a77cc16552c64f6bc126e6c8bdea19c43dd83350ed6eae4",
+ "bbl-a1/cyl": "cf29d65adf370f91ff525ca6105b9d4a9072f1cefae98b84ca57b3d68d6f15dd",
+ "bbl-p1s/cube": "b00906d6ba17bdd91afeb22fb55a36b8e177706736265f3debbdb326129f57f2",
+ "bbl-p1s/tee": "c2d37e607510be471e3c5869d201a54ae0851bb33f5ceba549ba9059840cb1a8",
+ "bbl-p1s/cyl": "768e66ec9737400767c879e52f93179c4abcb756181908450ad4dd500eb05a96",
+ "snapmaker-u1/cube": "3b65433754a8d2effc1050fcddfd10f37bffdaa33cf61bd20288851bfa7d14fe",
+ "snapmaker-u1/tee": "26f5383a82fd5c8f0a09e17b3bfc179a90429f42f91873fad79b35af9873fa8f",
+ "snapmaker-u1/cyl": "60546e3c56a94f9028c62ef149a3dffd54c988de5de0becc3b191b99af50284a",
+ "elegoo-neptune4max/cube": "f3caef09fbcecf07bf8cd8f9fbd7cbeb95643a66e06ad24bb422b3cbab64694a",
+ "elegoo-neptune4max/tee": "055dae6dd6cbbb6f0a82139af9dc8606e4bd6606f8f7b1c6701c3e52260193ff",
+ "elegoo-neptune4max/cyl": "ea48bc6a9b355ee0e303067800b677f644780b8c6d1f4e46cdeb5d2fee92a2e4"
 }

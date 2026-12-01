@@ -43,9 +43,6 @@
   "fuzzy_skin": "disabled_fuzzy",
   "fuzzy_skin_point_distance": 0.3,
   "fuzzy_skin_thickness": 0.2,
-  "sparse_infill_filament": 1,
-  "solid_infill_filament": 1,
-  "wall_filament": 1,
   "exclude_object": false,
   "post_process": "undefined"
  },
@@ -91,9 +88,6 @@
   "fuzzy_skin": "disabled_fuzzy",
   "fuzzy_skin_point_distance": 0.3,
   "fuzzy_skin_thickness": 0.2,
-  "sparse_infill_filament": 1,
-  "solid_infill_filament": 1,
-  "wall_filament": 1,
   "exclude_object": false,
   "post_process": "undefined"
  },
@@ -142,9 +136,6 @@
   "fuzzy_skin": "disabled_fuzzy",
   "fuzzy_skin_point_distance": 0.3,
   "fuzzy_skin_thickness": 0.2,
-  "sparse_infill_filament": 1,
-  "solid_infill_filament": 1,
-  "wall_filament": 1,
   "post_process": "undefined"
  },
  "elegoo-neptune4max": {
@@ -235,9 +226,6 @@
   "fuzzy_skin": "disabled_fuzzy",
   "fuzzy_skin_point_distance": 0.3,
   "fuzzy_skin_thickness": 0.2,
-  "sparse_infill_filament": 1,
-  "solid_infill_filament": 1,
-  "wall_filament": 1,
   "post_process": "undefined"
  }
 }

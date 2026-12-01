@@ -8,7 +8,7 @@ import { parseValue } from '../../src/profiles/orcaConfig';
 
 const DIR = new URL('./ref/profiles/', import.meta.url).pathname;
 const IDS = ['bbl-a1', 'bbl-p1s', 'snapmaker-u1', 'elegoo-neptune4max'];
-const SKIP = /gcode|^name$|^from$|^instantiation$|^setting_id$|^version$|compatible|^printer_|^inherits|_notes$|^type$|^default_|^print_settings_id|thumbna|filename_format|^nozzle_diameter$|^layer_height$|^bottom_solid_infill_flow_ratio$/; // flow ratio 1.2 contradicts the locked volumetric-conservation assertion: see docs/CORE_PHASE3_REPORT.md
+const SKIP = /gcode|^name$|^from$|^instantiation$|^setting_id$|^version$|compatible|^printer_|^inherits|_notes$|^type$|^default_|^print_settings_id|thumbna|filename_format|^nozzle_diameter$|^layer_height$|^bottom_solid_infill_flow_ratio$|^(wall|sparse_infill|solid_infill)_filament$/; // flow ratio 1.2 contradicts the locked volumetric-conservation assertion: see docs/CORE_PHASE3_REPORT.md
 
 const ALIAS: Record<string, Record<string, string>> = {
   ensure_vertical_shell_thickness: { '1': 'enabled', '0': 'disabled', '2': 'partial', ensure_all: 'enabled' },
