@@ -253,40 +253,77 @@ export function emit({ cfg, filaments, layers, objectLabels, headerLines = [], b
   // 1) timing + cooling slowdown per layer
   const layerTimes: number[] = [];
   const preSlowTimes: number[] = [];
+  const lenOf = new WeakMap<object, number>();
   for (const L of layers) {
     const { c } = toolCfg(L.tool);
     const minSpeed = c('slow_down_min_speed');
     const slowOn = (filaments[L.tool ?? 0]?.settings?.slow_down_for_layer_cooling ?? cfg.slow_down_for_layer_cooling) !== false;
     const minLayerTime = slowOn ? c('slow_down_layer_time') : 0;
+    const jerkMm = num('default_jerk') > 0 ? num('default_jerk') : num('machine_max_jerk_x') > 0 ? num('machine_max_jerk_x') : 9;
     const timeOf = () => {
       let t = 0; let a = clampA(num('default_acceleration'));
       let px = NaN, py = NaN, pz = NaN;
+      // Consecutive moves form a chain; inside it the speed is carried through corners up to a jerk limit (the
+      // look-ahead of the printer firmware). Anything that stops the toolhead (retract, lift, raw G-code) ends the chain.
+      let chain: { op: Extract<Op, { k: 'move' }>; len: number; v: number; a: number; ux: number; uy: number }[] = [];
+      const flush = () => {
+        const m = chain.length;
+        if (!m) return;
+        const vj = new Array<number>(m + 1).fill(0);
+        for (let i = 1; i < m; i++) {
+          const A = chain[i - 1], B = chain[i];
+          if (A.len <= 0 || B.len <= 0) continue;
+          const dv = Math.hypot(A.ux * A.v - B.ux * B.v, A.uy * A.v - B.uy * B.v);
+          vj[i] = dv <= jerkMm ? Math.min(A.v, B.v) : Math.min(A.v, B.v) * (jerkMm / dv);
+        }
+        for (let i = m - 1; i >= 0; i--) if (chain[i].len > 0) vj[i] = Math.min(vj[i], Math.sqrt(vj[i + 1] ** 2 + 2 * chain[i].a * chain[i].len));
+        for (let i = 0; i < m; i++) {
+          const c = chain[i];
+          if (c.len <= 0) { c.op.t = 0; continue; }
+          let v0 = Math.min(vj[i], c.v), v1 = Math.min(vj[i + 1], c.v);
+          v1 = Math.min(v1, Math.sqrt(v0 * v0 + 2 * c.a * c.len)); v0 = Math.min(v0, Math.sqrt(v1 * v1 + 2 * c.a * c.len));
+          const vp = Math.min(c.v, Math.sqrt((2 * c.a * c.len + v0 * v0 + v1 * v1) / 2));
+          const cruise = Math.max(0, c.len - (vp * vp - v0 * v0) / (2 * c.a) - (vp * vp - v1 * v1) / (2 * c.a));
+          c.op.t = (vp - v0) / c.a + (vp - v1) / c.a + (vp > 0 ? cruise / vp : 0);
+          t += c.op.t;
+        }
+        chain = [];
+      };
       for (const op of L.ops) {
         if (op.k === 'accel') a = clampA(op.a);
-        else if (op.k === 'raw' && op.time) t += op.time;
-        else if (op.k === 'raw' && op.resetPos) { px = NaN; py = NaN; pz = NaN; }
-        else if (op.k === 'retract') t += Math.abs(op.len) / op.speed;
-        else if (op.k === 'lift') { t += (2 * Math.PI * op.r) / Math.max(1, op.f) + 0.05; pz = op.z; }
+        else if (op.k === 'raw' && op.time) { flush(); t += op.time; }
+        else if (op.k === 'raw' && op.resetPos) { flush(); px = NaN; py = NaN; pz = NaN; }
+        else if (op.k === 'retract') { flush(); t += Math.abs(op.len) / op.speed; }
+        else if (op.k === 'lift') { flush(); t += (2 * Math.PI * op.r) / Math.max(1, op.f) + 0.05; pz = op.z; }
         else if (op.k === 'move') {
           const len = isNaN(px) ? 0 : Math.hypot(op.x - px, op.y - py, op.z - pz);
           const f = maxXY > 0 ? Math.min(op.f, maxXY) : op.f;
-          op.t = moveTime(len, f, a);
-          t += op.t;
+          lenOf.set(op, len);
+          chain.push({ op, len, v: f, a, ux: len > 0 ? (op.x - px) / len : 0, uy: len > 0 ? (op.y - py) / len : 0 });
           px = op.x; py = op.y; pz = op.z;
         }
       }
+      flush();
       return t;
     };
     let t = timeOf();
     preSlowTimes.push(t);
-    if (minLayerTime > 0 && t > 0 && t < minLayerTime) {
-      // slow printing moves proportionally (travel and protected moves unaffected)
-      let fixedT = 0;
-      for (const op of L.ops) if (op.k === 'move' && (op.travel || op.fixed || op.noSlow)) fixedT += op.t ?? 0;
-      const printT = t - fixedT;
-      const want = minLayerTime - fixedT;
-      if (printT > 0 && want > printT) {
-        const scale = printT / want;
+    // The slowdown is decided on the plain time of the layer (distance / speed, no acceleration), the way the cooling
+    // buffer of OrcaSlicer does it; the layer then really takes longer than the target because of the acceleration
+    // (measured on the 2.3.2 references: docs/PARITY_TABLE.md). The reported time uses the full model.
+    if (minLayerTime > 0 && t > 0) {
+      let fixedS = 0, printS = 0, movesT = 0;
+      for (const op of L.ops) {
+        if (op.k !== 'move') continue;
+        const d = lenOf.get(op) ?? 0, ts = d > 0 && op.f > 0 ? d / op.f : 0;
+        movesT += op.t ?? 0;
+        if (op.travel || op.fixed || op.noSlow) fixedS += ts; else printS += ts;
+      }
+      const otherT = Math.max(0, t - movesT);
+      const plain = printS + fixedS + otherT;
+      const want = minLayerTime - fixedS - otherT;
+      if (plain < minLayerTime && printS > 0 && want > printS) {
+        const scale = printS / want;
         for (const op of L.ops) if (op.k === 'move' && !op.travel && !op.fixed && !op.noSlow) op.f = Math.max(Math.min(op.f, minSpeed), op.f * scale);
         t = timeOf();
       }

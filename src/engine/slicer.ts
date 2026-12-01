@@ -747,11 +747,12 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
           if (floating.length) solid = difference(solid, floating);
         }
       }
-      // internal bridges (OrcaSlicer): solid infill over sparse infill. With "Filter" they are left to the floating
-      // vertical shell detection while that is on (Bambu Studio behaviour); otherwise they get their own line type.
+      // internal bridges: solid infill over sparse infill gets its own line type. Measured against OrcaSlicer 2.3.2
+      // output (docs/PARITY_TABLE.md): with the default "Filter" setting it still prints one internal bridge layer
+      // under the top shell, so the filter only drops the small ones (internalBridges).
       let ibridge: Paths = [];
       const ibFilter = ostr(o, i, 'dont_filter_internal_bridges') || 'disabled';
-      if (!vase && i > objStart && (ibFilter !== 'disabled' || !obool(o, i, 'detect_floating_vertical_shell'))) {
+      if (!vase && i > objStart) {
         const prev = regions[i - 1]?.[o];
         if (prev?.sparse.length) {
           ibridge = clean(internalBridges(union([...solid, ...floating]), prev.sparse, ibFilter, sw));
