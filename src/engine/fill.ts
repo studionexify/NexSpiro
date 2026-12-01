@@ -18,7 +18,7 @@ const toPoly = (p: Path, closed: boolean): Polyline2 => {
  * Parallel lines at `angleDeg` with centre spacing `spacing` (mm), clipped to region.
  * monotonic=true keeps every line in the same direction (no zig-zag), as for top skins.
  */
-export function linesFill(region: Paths, spacing: number, angleDeg: number, monotonic = false, phase = 0): Polyline2[] {
+export function linesFill(region: Paths, spacing: number, angleDeg: number, monotonic = false, phase = 0, link = false): Polyline2[] {
   if (!region.length || spacing <= 0) return [];
   const ang = (angleDeg * Math.PI) / 180;
   const rot = rotatePaths(region, -ang);
@@ -26,7 +26,8 @@ export function linesFill(region: Paths, spacing: number, angleDeg: number, mono
   if (!isFinite(b.minX)) return [];
   const sp = toInt(spacing);
   const lines: Paths = [];
-  const start = Math.floor(b.minY / sp) * sp + Math.round(phase * sp) + sp / 2;
+  // linked (OrcaSlicer-style) fills put a line through the middle of the region instead of aligning to the global grid
+  const start = link ? (b.minY + b.maxY) / 2 - Math.ceil((b.maxY - b.minY) / 2 / sp) * sp + Math.round(phase * sp) : Math.floor(b.minY / sp) * sp + Math.round(phase * sp) + sp / 2;
   for (let y = start; y < b.maxY; y += sp) {
     lines.push([{ X: b.minX - 10, Y: Math.round(y) }, { X: b.maxX + 10, Y: Math.round(y) }]);
   }
@@ -40,6 +41,23 @@ export function linesFill(region: Paths, spacing: number, angleDeg: number, mono
       if (p[0].Y !== lastY) { row++; lastY = p[0].Y; }
       if (row % 2 === 0) p.reverse();
     }
+  }
+  if (link && !monotonic) { // neighbouring zig-zag lines joined by a short extruded link along the boundary
+    const grown = offset(rot, 0.03);
+    const maxLink = sp * 2.1;
+    const out: Paths = [];
+    for (const p of clipped) {
+      const last = out[out.length - 1];
+      if (last) {
+        const a = last[last.length - 1], b0 = p[0], d = Math.hypot(b0.X - a.X, b0.Y - a.Y);
+        if (d > 0 && d <= maxLink) {
+          const inside = clipLines([[a, b0]], grown).reduce((n, q) => n + Math.hypot(q[q.length - 1].X - q[0].X, q[q.length - 1].Y - q[0].Y), 0);
+          if (inside >= d * 0.98) { last.push(...p); continue; }
+        }
+      }
+      out.push([...p]);
+    }
+    return rotatePaths(out, ang).map((q) => toPoly(q, false));
   }
   return rotatePaths(clipped, ang).map((p) => toPoly(p, false));
 }
@@ -146,7 +164,7 @@ export const ANCHORED_PATTERNS = new Set<SparsePattern>(['rectilinear', 'aligned
  * Sparse infill lines for one region. Adaptive / support cubic and lightning need neighbouring layers and are
  * produced by the slicer (it passes the cubic spacing it wants here as `pattern: 'cubic'`).
  */
-export function sparseFill(region: Paths, pattern: SparsePattern, width: number, density: number, layer: number, z: number, baseAngle: number): Polyline2[] {
+export function sparseFill(region: Paths, pattern: SparsePattern, width: number, density: number, layer: number, z: number, baseAngle: number, orca = false): Polyline2[] {
   if (density <= 0) return [];
   const s = width / Math.min(1, density);
   switch (pattern) {
@@ -163,7 +181,8 @@ export function sparseFill(region: Paths, pattern: SparsePattern, width: number,
     case 'hilbertcurve': return hilbertFill(region, s);
     case 'archimedeanchords': return archimedeanFill(region, s);
     case 'octagramspiral': return octagramFill(region, s);
-    case 'crosshatch': return crossHatchFill(region, s, z, baseAngle);
+    // OrcaSlicer 2.3.2: measured line spacing 2.931 mm at 15 % / 0.45 mm (2.3 % tighter than width / density), lines linked along the boundary
+    case 'crosshatch': return crossHatchFill(region, orca ? s * 0.977 : s, z, baseAngle, orca);
     default: return linesFill(region, s, baseAngle + (layer % 2 ? 90 : 0));
   }
 }
@@ -172,11 +191,12 @@ export function sparseFill(region: Paths, pattern: SparsePattern, width: number,
  * Solid surface fill (top, bottom, internal solid, sub-top) with spacing `spacing`.
  * `angle` alternates per layer for zig-zag patterns; `alignedAngle` is used by aligned patterns.
  */
-export function surfaceFill(region: Paths, pattern: string, spacing: number, angle: number, alignedAngle: number): Polyline2[] {
+export function surfaceFill(region: Paths, pattern: string, spacing: number, angle: number, alignedAngle: number, linkMonotonic = false): Polyline2[] {
   switch (pattern) {
     case 'concentric': return concentricFill(region, spacing, spacing / 2);
     case 'aligned_rectilinear': return linesFill(region, spacing, alignedAngle);
-    case 'monotonic': return linesFill(region, spacing, angle, true);
+    // OrcaSlicer 2.3.2 joins the lines of "Monotonic" into one zig-zag path with short extruded links (docs/PARITY_TABLE.md)
+    case 'monotonic': return linkMonotonic ? linesFill(region, spacing, angle, false, 0, true) : linesFill(region, spacing, angle, true);
     case 'monotonicline': return linesFill(region, spacing, angle, true);
     case 'hilbertcurve': return hilbertFill(region, spacing);
     case 'archimedeanchords': return archimedeanFill(region, spacing);

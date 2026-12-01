@@ -156,10 +156,10 @@ export function octagramFill(region: Paths, spacing: number, centre?: [number, n
 }
 
 /** Cross hatch: blocks of layers at alternating directions, so the infill locks crosswise without line crossings in a layer. */
-export function crossHatchFill(region: Paths, spacing: number, z: number, baseAngle: number): Polyline2[] {
+export function crossHatchFill(region: Paths, spacing: number, z: number, baseAngle: number, link = false): Polyline2[] {
   const block = Math.max(spacing * 2, 1);
   const flip = Math.floor(z / block) % 2 === 1;
-  return linesFill(region, spacing, baseAngle + (flip ? 90 : 0));
+  return linesFill(region, spacing, baseAngle + (flip ? 90 : 0), false, 0, link);
 }
 
 // ---------------------------------------------------------------------------------------------------------------

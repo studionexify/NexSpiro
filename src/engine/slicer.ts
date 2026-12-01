@@ -1743,7 +1743,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
           // monotonic line travel extend: each line is approached from inside the wall
           const ext = (pattern === 'monotonic' || pattern === 'monotonicline') ? (onum(o, i, 'monotonic_travel_into_wall') / 100) * w : 0;
           const [a1, a2] = dirs ?? [solidA, solidD];
-          add(surfaceFill(reg, pattern, s, a1, a2), feature, w, 1, { fil: solidFil, ...(ext > 0 ? { leadIn: ext } : {}), ...extra });
+          add(surfaceFill(reg, pattern, s, a1, a2, cfg.orca_internal_bridges === true), feature, w, 1, { fil: solidFil, ...(ext > 0 ? { leadIn: ext } : {}), ...extra });
         };
         /** Internal solid: narrow areas get concentric loops instead of short zig-zags. */
         const solidFill = (r: Paths, pattern: string, w: number, extra: Partial<PathItem> = {}, density = 1) => {
@@ -1757,7 +1757,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
             wide = keep;
             if (narrow.length) add(concentricFill(narrow, s, w / 2), 'internal_solid_infill', w, 1, { fil: solidFil, ...extra });
           }
-          if (wide.length) add(surfaceFill(wide, pattern, s, solidA, solidD), 'internal_solid_infill', w, 1, { fil: solidFil, ...extra });
+          if (wide.length) add(surfaceFill(wide, pattern, s, solidA, solidD, cfg.orca_internal_bridges === true), 'internal_solid_infill', w, 1, { fil: solidFil, ...extra });
         };
         surface(rg.bottom, ostr(o, i, 'bottom_surface_pattern'), i === 0 ? wb : sw, 'bottom_surface', onum(o, i, 'bottom_surface_density') / 100 || 1, {}, botDirs);
         const autoBridge = (ex: ExPolygon) => { const b = bounds([ex.contour]); return (b.maxX - b.minX) > (b.maxY - b.minY) ? 90 : 0; };
@@ -1782,7 +1782,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
           for (const ex of toExPolygons(clipTo(paths, sw))) {
             const ang = bridgeAngle(onum(o, i, 'internal_bridge_angle'), autoBridge(ex), relBridge, modelRot) + (cross ? 90 : 0);
             const ibw = ibThick ? nozzle : sw;
-            add(linesFill(exToPaths(ex), (ibThick ? nozzle : spacingOf(sw, h)) / ibd, ang), 'internal_bridge', ibw, Number(ocf.internal_bridge_flow ?? 1) || 1,
+            add(linesFill(exToPaths(ex), (ibThick ? nozzle + (cfg.orca_internal_bridges === true ? 0.05 : 0) : spacingOf(sw, h)) / ibd, ang, false, 0, cfg.orca_internal_bridges === true), 'internal_bridge', ibw, Number(ocf.internal_bridge_flow ?? 1) || 1,
               { fil: solidFil, ...(ibFan >= 0 ? { fanSet: ibFan } : { fanMin: bridgeFan }) });
           }
         };
@@ -1832,7 +1832,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
             lines = inFrame(reg, c ? c[0] : 0, c && separated ? c[1] : 0, mirror, (r) => {
               if (EXTRA_SPARSE.has(p)) return extraSparseFill(r, p, sp, i, zTop, a, ocf, sparseTpl !== null);
               if (p === 'gyroid' && ocf.gyroid_optimized === true) return gyroidFill(r, sp, zTop, gyroidZFactor(d, spw, h));
-              const out = sparseFill(r, p, spw, d, L, zTop, a);
+              const out = sparseFill(r, p, spw, d, L, zTop, a, cfg.orca_internal_bridges === true);
               if (p === '3dhoneycomb' && ocf.infill_complete_top === true && i > objStart) pushAll(out, honeycombTops(r, sp, zTop, zs[i - 1], a));
               return out;
             });
