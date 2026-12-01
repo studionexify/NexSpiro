@@ -5,8 +5,8 @@ import { resolveConfig } from '../src/profiles/resolve';
 import { FEATURE_ORDER, type MeshInput } from '../src/engine/types';
 import { box, cylinder } from './fixtures';
 
-const cfgFor = (printerId: string, overrides = {}) =>
-  resolveConfig({ printerId, plate: 'textured_pei_plate', filamentId: 'generic-pla', presetId: '0.20', overrides });
+const cfgFor = (printerId: string, overrides = {}, machine = {}, fil = {}) =>
+  resolveConfig({ printerId, plate: 'textured_pei_plate', filamentId: 'generic-pla', presetId: '0.20', overrides, machineOverrides: machine, filamentOverrides: fil });
 const mesh = (soup: Float32Array, name = 'part', extra: Partial<MeshInput> = {}): MeshInput => {
   const m = weld(soup);
   return { id: name, name, vertices: m.vertices, indices: m.indices, ...extra };
@@ -127,7 +127,7 @@ describe('calibration routines', () => {
   const sliceCal = (id: Parameters<typeof buildCalibration>[0], printerId = 'bbl-p1s') => {
     const c = CALIBRATIONS.find((x) => x.id === id)!;
     const r = buildCalibration(id, c.params({ nozzleTemp: 220, maxVolumetricSpeed: 21 } as any, printerId.startsWith('bbl') ? 'bbl' : 'klipper'), printerId, 'generic-pla');
-    const cfg = cfgFor(printerId, r.overrides);
+    const cfg = cfgFor(printerId, r.overrides, {}, { slow_down_for_layer_cooling: false });
     const meshes = r.objects.map((o) => {
       const v = o.mesh.vertices.slice();
       for (let i = 0; i < v.length; i += 3) { v[i] += o.position[0]; v[i + 1] += o.position[1]; }

@@ -219,7 +219,7 @@ describe('speed', () => {
 
   it('small perimeters print slower', () => {
     const c = mesh(cylinder(100, 100, 3, 3, 48));
-    const outerF = (o = {}) => Math.max(...parse(slice([c], cfgFor('bbl-p1s', { slow_down_layer_time: 0, ...o }), () => {}, {}).gcode).moves.filter((m) => m.layer === 8 && m.type === 'outer wall' && m.e > 0).map((m) => m.f));
+    const outerF = (o = {}) => Math.max(...parse(slice([c], cfgFor('bbl-p1s', o, {}, { slow_down_for_layer_cooling: false }), () => {}, {}).gcode).moves.filter((m) => m.layer === 8 && m.type === 'outer wall' && m.e > 0).map((m) => m.f));
     expect(outerF({ small_perimeter_threshold: 30, small_perimeter_speed: '20%' })).toBeLessThan(outerF() * 0.5);
   });
 

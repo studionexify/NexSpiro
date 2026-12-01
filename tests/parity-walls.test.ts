@@ -145,7 +145,7 @@ describe('slow down for curled perimeters', () => {
 describe('scarf joint flow, speed and overhang threshold', () => {
   const scarf = { seam_slope_type: 'external', override_filament_scarf_seam_setting: true, seam_slope_conditional: false, enable_arc_fitting: false };
   it('flow ratio and speed apply to the scarf ramp', () => {
-    const run = (o = {}) => parse(slice([mesh(box(100, 100, 0, 20, 20, 2))], cfgFor('bbl-p1s', { ...scarf, ...o })).gcode);
+    const run = (o = {}) => parse(slice([mesh(box(100, 100, 0, 20, 20, 2))], cfgFor('bbl-p1s', { ...scarf, ...o }, {}, { slow_down_for_layer_cooling: false })).gcode);
     expect(eSum(ext(run({ scarf_joint_flow_ratio: 0.5 }), 'outer wall'))).toBeLessThan(eSum(ext(run(), 'outer wall')) - 0.05);
     const slow = ext(run({ scarf_joint_speed: 17 }), 'outer wall', 4);
     expect(slow.some((m) => Math.abs(m.f - 17) < 0.01)).toBe(true);
