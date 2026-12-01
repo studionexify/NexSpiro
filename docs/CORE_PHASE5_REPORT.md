@@ -23,7 +23,10 @@
 | Sphere, 1M tris | 6.4 s | 4.0 s | 4.2 s | 6.0 s |
 
 - **Result:** about 1.5× with 2 threads. More threads do not help: every shard repeats the mesh slicing and receives a copy of the meshes, and the main thread still runs stages 5 to 7 alone. The 2× target is not reached.
-- **Not done:** the browser app is not wired to the pool (the app still slices on one worker). That needs a second worker entry and the blob preload in `src/workers.ts`, which I cannot test without a browser. Stage 5 (classification, about 17 %) is the next candidate; it needs a window of neighbouring layers per shard.
+- **Browser app (done, `Phase 5 pool`):** `src/engine/shardWorker.ts` is the sub-worker entry (`runShard`), `src/engine/browserShardRunner.ts` starts one Web Worker per shard, and `src/engine/worker.ts` runs `sliceParallel` when `src/state/slicing.ts` sends `pool: { url, threads }`. The pool is used for `min(2, hardwareConcurrency - 1)` threads when the model is at least 150 layers tall (height / layer height, no calibration program). Any error (a shard that cannot start, a failed clone, a thrown slice) is caught in the worker and the plate is sliced on one thread. The shard script goes through `src/workers.ts` (`WORKERS.shard`, `workerUrl()`), so the deploy-safe blob preload covers it. Cancel terminates the slicer worker, which terminates its sub-workers; progress never goes backwards (the final pass replays stages 1-3).
+- **Browser check (headless Chromium 4 cores, software GL, production build via `vite preview`):** the pool starts two nested workers, the slice completes (599 layers, G-code and preview shown), Esc cancels mid-slice with the "Slicing cancelled" toast. Worker time for a 120 mm twisted prism (4000 facets/ring): 26.9 s and 33.4 s with the pool, 29.2 s and 31.7 s single-threaded. That is no measurable gain: the 4 cores are shared with the page's software renderer, and perimeters are only about 7 % of a warm slice (below). The fallback path was exercised by reading and by the single-thread runs (`hardwareConcurrency` forced to 1), not by forcing a shard failure. Byte-identity is gated by `tests/core/parallel.test.ts` (Node worker_threads), not in the browser.
+- **Stage 5 (classification): not parallelised, on purpose.** Warm slices of the vase and tall tower spend about 3 % in "Classifying surfaces" and 3-5 % in perimeters; 50 % is infill and toolpaths and 30 % G-code writing (cold JIT inflates the early stages to 15-20 %, which is why the 1.5x in Node does not carry over to a warm worker). The surface loop reads layers i-1 and i+1, and the second loop reads `regions[i-1].sparse` (floating shells, internal bridges), so it is sequential. A parallel version would need a second round trip that clones every layer's polygons to the shards for under 3 % of the time. Not worth the risk to byte-identity.
+- **The next real lever** is stage 6 (infill and toolpaths, per layer but order-dependent for travel and seam state) and G-code writing.
 
 ## Hotspots (self time)
 | Share | Function | Note |
@@ -38,6 +41,9 @@
 | ~9 % before fix | renderVendor + baseTemplateVars | fixed above |
 
 Clipper (JS) is about 35 % of a slice. A WASM clipper or fewer boolean calls is the only large lever.
+
+## Cheap win added with the pool
+- `renderVendor` (src/engine/templateVars.ts) copied the cached base variable table (a few hundred entries) for every layer-change template; it was 13.7 % self time on a warm vase slice. It now layers the extras on the table with `Object.create`, so lookups fall through. Warm vase slice about 1.0 s to 0.85-0.95 s; `renderVendor` left the top of the profile (GC becomes the top entry). Output bytes unchanged.
 
 ## Not done, with reason
 - **2x faster, 40 % less RAM:** not reached and not claimed. 1M triangles slice in about 6.7 s at 556 MB RSS here, but there is no Phase 0 baseline from a reference machine to compare against. The one fix gives about 18 % on a vase.

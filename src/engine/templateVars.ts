@@ -174,7 +174,8 @@ const per0 = (filaments: FilamentSlot[], x: number): number[] => (filaments.leng
 /** Expands a vendor template (unescaped as the slicers do when they load a profile). */
 export function renderVendor(tpl: string, cfg: Config, filaments: FilamentSlot[], extra: TemplateExtra = {}, what = 'G-code template'): string {
   if (!tpl) return '';
-  const vars: Record<string, PPValue | undefined> = { ...baseTemplateVars(cfg, filaments) };
+  // layered on the cached base table instead of copying its few hundred entries for every template (a lookup falls through)
+  const vars: Record<string, PPValue | undefined> = Object.create(baseTemplateVars(cfg, filaments));
   for (const [k, x] of Object.entries(extra)) if (x !== undefined) vars[k] = x;
   // filament change: the filaments' ids and their extrusion feedrates (OrcaSlicer: 60 × max volumetric speed / area)
   if (typeof extra.next_extruder === 'number' || typeof extra.next_extruder === 'string') {

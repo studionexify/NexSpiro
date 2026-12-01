@@ -8,7 +8,7 @@ import { filamentSlots, resolveConfig, slotOverrides } from '../profiles/resolve
 import { effectiveFlush } from '../profiles/flush';
 import { objectMatrix, objectPlate, partWorldMatrix, plateOrigin, useStore, type SceneObject } from './store';
 import { printerById } from '../profiles/printers';
-import { startWorker, workerFailure } from '../workers';
+import { startWorker, workerFailure, workerUrl } from '../workers';
 
 let worker: Worker | null = null;
 let seq = 0;
@@ -27,6 +27,16 @@ export const plateObjects = (plate = useStore.getState().activePlate) => {
   const s = useStore.getState();
   return s.objects.filter((o) => objectPlate(o, s.printerId, s.plates.length) === plate);
 };
+
+/** Sub-workers for the perimeter stage: 0 (off) for short models, else min(2, cores - 1). Measured: more than 2 gains nothing. */
+export function poolThreads(meshes: MeshInput[], layerHeight: number): number {
+  const cores = (globalThis as { navigator?: { hardwareConcurrency?: number } }).navigator?.hardwareConcurrency ?? 1;
+  const n = Math.min(2, cores - 1);
+  if (n < 2 || typeof Worker === 'undefined' || !(layerHeight > 0)) return 0;
+  let zMax = 0;
+  for (const m of meshes) for (let i = 2; i < m.vertices.length; i += 3) if (m.vertices[i] > zMax) zMax = m.vertices[i];
+  return zMax / layerHeight >= 150 ? n : 0;
+}
 
 /** Stops the running slice: the worker is terminated, the waiting caller gets null and nothing is reported as an error. */
 export function cancelSlice() {
@@ -140,8 +150,9 @@ export function sliceNow(): Promise<SliceOutput | null> {
       } else fail(m.message);
     };
     try {
+      const threads = program ? 0 : poolThreads(meshes, Number(cfgNow.layer_height));
       mine.postMessage({
-        id, meshes, cfg: cfgNow,
+        id, meshes, cfg: cfgNow, pool: threads ? { url: workerUrl('shard'), threads } : undefined,
         opts: { program, filaments: filamentSlots(s.filaments), layerActions: s.plates[plate].layerActions, filamentSequence: s.plates[plate].filamentSequence, mixes: s.mixes.length ? s.mixes : undefined, flushMatrix: s.filaments.length > 1 ? effectiveFlush(s.filaments.map((f) => f.color), s.flushMatrix, s.flushMultiplier) : undefined },
       }, meshes.map((m) => m.vertices.buffer));
     } catch (e: any) {
