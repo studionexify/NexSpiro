@@ -24,7 +24,7 @@ export function Modal({ title, onClose, children, footer }: { title: string; onC
     return () => window.removeEventListener('keydown', onKey, true);
   }, []);
   return (
-    <div ref={bg} className="modal-bg" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div ref={bg} className="modal-bg" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal" role="dialog" aria-label={title}>
         <header>{title}<span className="spacer" /><button className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="close" /></button></header>
         <div className="body">{children}</div>

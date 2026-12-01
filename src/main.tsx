@@ -53,3 +53,6 @@ preloadWorkers();
 // expose the store for end-to-end tests and debugging from the devtools console
 import { useStore } from './state/store';
 (window as any).__nxStore = useStore;
+
+// iOS Safari ignores user-scalable=no: block its pinch-zoom gesture so the viewport pinch only zooms the 3D view.
+for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, (e) => e.preventDefault());

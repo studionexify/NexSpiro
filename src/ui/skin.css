@@ -46,13 +46,16 @@
 .sh-stage .float.sh-float.sh-pill { top: 58px; background: var(--ns-panel); }
 
 /* ---------- tool rail: one column of round buttons ---------- */
-.sh-stage .toolbar.rail { left: 14px; top: 64px; width: auto; max-height: none; overflow: visible !important; flex-direction: column; align-items: flex-start; gap: 6px; padding: 0; background: none; border: 0; box-shadow: none; transform: none; height: auto; }
+.sh-stage .toolbar.rail { left: 14px; top: 64px; width: auto; max-height: calc(100% - 150px); overflow: visible !important; flex-flow: column wrap; align-content: flex-start; align-items: flex-start; gap: 6px; padding: 0; background: none; border: 0; box-shadow: none; transform: none; height: auto; }
 .sh-stage .toolbar.rail .rail-btn { width: 34px; height: 34px; min-width: 34px; padding: 0; border-radius: 50%; background: var(--ns-panel); color: var(--ns-text-2); box-shadow: var(--ns-shadow); border: 0; position: relative; flex-direction: row; }
 .sh-stage .toolbar.rail .rail-btn:hover:not(:disabled) { background: var(--ns-primary-soft); color: var(--ns-primary); }
 .sh-stage .toolbar.rail .rail-btn.active, .sh-stage .toolbar.rail .rail-btn.active:hover:not(:disabled) { background: var(--ns-active); color: var(--ns-on-active); box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--ns-active) 55%, transparent); }
 .sh-stage .toolbar.rail .rail-btn.tb-main svg { color: var(--ns-primary); }
 .sh-stage .toolbar.rail .rail-btn:disabled { opacity: .5; }
 .rail-gap { height: 4px; flex: none; }
+:root[data-device="tablet"] .sh-stage .toolbar.rail { gap: 4px; max-height: calc(100% - 130px); }
+:root[data-device="tablet"] .sh-stage .toolbar.rail .rail-btn { width: 32px; height: 32px; min-width: 32px; }
+.sh-stage .toolbar.rail .rail-chip { position: absolute; left: 0; top: 100%; margin-top: 6px; }
 .rail-caret { position: absolute; right: 4px; bottom: 5px; width: 0; height: 0; border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 4px solid currentColor; opacity: .55; }
 .rail-fly-wrap { position: relative; display: inline-flex; }
 .rail-fly { position: absolute; left: calc(100% + 10px); top: -4px; z-index: 12; display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: var(--ns-panel); box-shadow: var(--ns-shadow), 0 0 0 1px var(--ns-line); animation: rail-in .14s ease; }
@@ -125,3 +128,16 @@
 
 /* settings that are registered but not (fully) applied: never silent */
 .st-badge { margin-left: 6px; padding: 0 6px; border-radius: 999px; font: 600 9px/16px var(--ns-font-ui, inherit); letter-spacing: .02em; background: color-mix(in srgb, var(--ns-warn) 18%, transparent); color: var(--ns-mod-ink); white-space: nowrap; }
+
+/* ---------- touch / tablet: no sticky hover, 44px hit areas without growing the visuals, no callouts, no page zoom ---------- */
+@media (pointer: coarse) {
+  html, body { touch-action: manipulation; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  .sh-stage, .sh-stage canvas, .toolbar.rail, .sh-actiondock, .sh-undo, .sh-modeswitch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .icon-btn, .rail-btn, .sh-seg-b, .menu-btn, .tab, .reset, .pinb, .lock { position: relative; }
+  .icon-btn::after, .sh-seg-b::after, .reset::after, .pinb::after { content: ''; position: absolute; inset: -6px; }
+  .menu-pop .menu-item, .ctx-menu .menu-item, .ctx-menu button { min-height: 40px; }
+  .pinput input, .pinput select, .select { min-height: 32px; }
+  input[type="range"] { touch-action: none; min-height: 28px; }
+  .sh-grip { width: 22px; left: -11px; }
+  .toolbar.rail .rail-btn:hover:not(:disabled):not(.active) { background: var(--ns-panel); color: var(--ns-text-2); }
+}

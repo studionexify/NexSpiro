@@ -1,4 +1,5 @@
 // The 3D workspace (Prepare + Preview share one renderer).
+import { touchAdd, touchErase } from '../ui/TouchMods';
 import { useEffect, useRef } from 'react';
 import { growFaces, triAdjacency, triNormals } from '../engine/facesets';
 import * as THREE from 'three';
@@ -1002,12 +1003,13 @@ export function Viewport() {
       }
     };
 
+    const addMod = (ev: PointerEvent | MouseEvent) => ev.shiftKey || ev.ctrlKey || ev.metaKey || touchAdd();
     const capture = (ev: PointerEvent) => { try { renderer.domElement.setPointerCapture(ev.pointerId); } catch { /* pointer already up */ } };
     const onDown = (ev: PointerEvent) => {
       downAt = [ev.clientX, ev.clientY];
       // middle and right buttons always pan; only the left button paints
       if (ev.button !== 0) return;
-      startPaint(ev, ev.shiftKey, ev.altKey);
+      startPaint(ev, ev.shiftKey || touchErase(), ev.altKey);
     };
     /** Paint, pick or draw at the pointer. erase: take paint off · alt: the tool's second action (block / object filament). */
     const startPaint = (ev: PointerEvent, eraseIn: boolean, alt: boolean) => {
@@ -1187,7 +1189,7 @@ export function Viewport() {
       }
       if (partId) { s.set({ selected: [id], selectedPart: partId }); return; }
       // Boolean mode: plain clicks build the operand list (first click = base), like Shift+click elsewhere
-      if (s.tool === 'boolean' || ev.shiftKey || ev.ctrlKey || ev.metaKey) s.set({ selected: s.selected.includes(id) ? s.selected.filter((x) => x !== id) : [...s.selected, id], selectedPart: null });
+      if (s.tool === 'boolean' || addMod(ev)) s.set({ selected: s.selected.includes(id) ? s.selected.filter((x) => x !== id) : [...s.selected, id], selectedPart: null });
       else s.set({ selected: [id], selectedPart: null });
       const pi = plateAt(hit.point.x, hit.point.y, s.printerId, s.plates.length);
       if (pi !== s.activePlate) s.set({ activePlate: pi });
@@ -1226,7 +1228,7 @@ export function Viewport() {
     const FREE_MOVE_TOOLS: Tool[] = ['select', 'move', 'rotate', 'scale'];
     const startObjectDrag = (ev: PointerEvent): boolean => {
       const s = useStore.getState();
-      if (ev.button !== 0 || s.workspace !== 'prepare' || !FREE_MOVE_TOOLS.includes(s.tool) || ev.shiftKey || ev.ctrlKey || ev.metaKey) return false;
+      if (ev.button !== 0 || s.workspace !== 'prepare' || !FREE_MOVE_TOOLS.includes(s.tool) || addMod(ev)) return false;
       if (gizmo.object && gizmo.axis) return false; // the gizmo handle under the cursor wins
       ray.setFromCamera(ndc(ev), camera);
       const parts = [...partMeshes.values()].filter((p) => p.mesh.visible).map((p) => p.mesh);
@@ -1295,7 +1297,7 @@ export function Viewport() {
     let boxSel: { x0: number; y0: number; x1: number; y1: number } | null = null;
     const startBoxSelect = (ev: PointerEvent): boolean => {
       const s = useStore.getState();
-      if (ev.button !== 0 || !ev.shiftKey || s.workspace !== 'prepare' || !FREE_MOVE_TOOLS.includes(s.tool)) return false;
+      if (ev.button !== 0 || !(ev.shiftKey || touchAdd()) || s.workspace !== 'prepare' || !FREE_MOVE_TOOLS.includes(s.tool)) return false;
       if (gizmo.object && gizmo.axis) return false;
       boxSel = { x0: ev.clientX, y0: ev.clientY, x1: ev.clientX, y1: ev.clientY };
       capture(ev);
@@ -1343,7 +1345,7 @@ export function Viewport() {
         }
         if (hit) picked.push(o.id);
       }
-      const add = ev.ctrlKey || ev.metaKey;
+      const add = ev.ctrlKey || ev.metaKey || touchAdd();
       s.set({ selected: add ? [...new Set([...s.selected, ...picked])] : picked, selectedPart: null });
       return true;
     };
@@ -1436,9 +1438,51 @@ export function Viewport() {
       return (ray.intersectObjects(cutPrev.children, false)[0]?.object.userData.cutFrag as string | undefined) ?? null;
     };
 
+    // ---------------- touch: one finger acts (rotate / paint / drag), two fingers always pinch-zoom + pan, long-press = right click,
+    // double-tap = double click. A second finger landing mid-gesture cancels the one-finger action so the pinch is clean.
+    const fingers = new Map<number, [number, number]>();
+    let pressTimer = 0, lastTap: { t: number; x: number; y: number } | null = null, pressStart: PointerEvent | null = null;
+    const clearPress = () => { clearTimeout(pressTimer); pressTimer = 0; pressStart = null; };
+    const abortOneFinger = () => {
+      if (painting) endPaint();
+      cutDrag = null; boxSel = null; showBox(); pressedIcon = null;
+      if (objDrag) { objDrag = null; dragging = false; syncObjects(); }
+      downAt = null;
+    };
+    const touchDown = (ev: PointerEvent): boolean => {
+      fingers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+      if (fingers.size > 1) { clearPress(); abortOneFinger(); controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }; return true; }
+      pressStart = ev;
+      pressTimer = window.setTimeout(() => {
+        const st = pressStart; clearPress();
+        if (!st || !downAt || useStore.getState().workspace !== 'prepare' || isPaintTool(useStore.getState().tool)) return;
+        const keep = downAt;
+        abortOneFinger();
+        downAt = keep;
+        openMenu(st); // long-press = right click
+        if (navigator.vibrate) try { navigator.vibrate(8); } catch { /* not supported */ }
+      }, 520);
+      return false;
+    };
+    const touchMoveCheck = (ev: PointerEvent) => {
+      const f = fingers.get(ev.pointerId);
+      if (f) { f[0] = ev.clientX; f[1] = ev.clientY; }
+      if (pressStart && pressStart.pointerId === ev.pointerId && Math.hypot(ev.clientX - pressStart.clientX, ev.clientY - pressStart.clientY) > 8) clearPress();
+    };
+    const touchUp = (ev: PointerEvent) => {
+      const wasPressing = pressStart?.pointerId === ev.pointerId;
+      fingers.delete(ev.pointerId);
+      clearPress();
+      if (fingers.size === 0 && wasPressing && ev.type === 'pointerup') {
+        const now = performance.now();
+        if (lastTap && now - lastTap.t < 320 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 28) { lastTap = null; onDouble(ev); }
+        else lastTap = { t: now, x: ev.clientX, y: ev.clientY };
+      }
+    };
     const onPressCapture = (ev: PointerEvent) => {
       const s = useStore.getState();
       let paints = false;
+      if (ev.pointerType === 'touch' && ev.target === renderer.domElement && touchDown(ev)) return;
       pressedIcon = null;
       if (ev.button === 0 && ev.target === renderer.domElement && s.workspace === 'prepare' && (pressedIcon = iconAt(ev))) {
         paints = true;
@@ -1447,6 +1491,7 @@ export function Viewport() {
         ray.setFromCamera(ndc(ev), camera); paints = ray.intersectObjects(objectMeshes(), false).length > 0;
       } else if (ev.target === renderer.domElement && (startCutDrag(ev) || startBoxSelect(ev) || startObjectDrag(ev))) paints = true;
       controls.mouseButtons = paints ? { ...paintButtons } : { ...normalButtons };
+      controls.touches = { ONE: paints ? (-1 as unknown as THREE.TOUCH) : THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
     };
     el.addEventListener('pointerdown', onPressCapture, true);
     const onLeave = () => { brush.visible = false; setIconHover(null); if (hoverId) { hoverId = null; applyHover(); } invalidate(); };
@@ -1460,14 +1505,15 @@ export function Viewport() {
       s.set({ selected: [], selectedPart: null, tool: 'select', cutConnectorMode: false, cutSwap: [], surfacePick: null });
     };
     renderer.domElement.addEventListener('dblclick', onDouble);
-    const onCancel = () => {
+    const onCancel = (ev?: PointerEvent) => {
+      if (ev && ev.pointerType === 'touch') touchUp(ev);
       cutDrag = null;
       boxSel = null; pressedIcon = null;
       if (objDrag) { objDrag = null; dragging = false; renderer.domElement.style.cursor = ''; syncObjects(); }
     };
-    renderer.domElement.addEventListener('pointerdown', onDown);
-    renderer.domElement.addEventListener('pointermove', onMove);
-    renderer.domElement.addEventListener('pointerup', onUp);
+    renderer.domElement.addEventListener('pointerdown', (ev) => { if (ev.pointerType === 'touch' && fingers.size > 1) return; onDown(ev); });
+    renderer.domElement.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'touch') { touchMoveCheck(ev); if (fingers.size > 1) return; } onMove(ev); });
+    renderer.domElement.addEventListener('pointerup', (ev) => { if (ev.pointerType === 'touch') { const multi = fingers.size > 1; touchUp(ev); if (multi) return; } onUp(ev); });
     renderer.domElement.addEventListener('pointerleave', onLeave);
     renderer.domElement.addEventListener('contextmenu', onContext);
     renderer.domElement.addEventListener('pointercancel', onCancel);
