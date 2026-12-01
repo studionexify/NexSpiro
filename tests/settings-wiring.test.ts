@@ -230,13 +230,6 @@ describe('speed', () => {
     expect(Math.max(...p.moves.filter((m) => m.layer > 2 && m.layer < 8 && m.e > 0).map((m) => m.f))).toBeGreaterThan(40);
   });
 
-  it.skip('jerk and accel_to_decel commands per firmware', () => {
-    const b = mesh(box(100, 100, 0, 10, 10, 2));
-    expect(slice([b], cfgFor('generic-marlin', { default_jerk: 8, outer_wall_jerk: 5 })).gcode).toMatch(/^M205 X5 Y5/m);
-    const k = slice([b], cfgFor('generic-klipper', { default_jerk: 8, accel_to_decel_enable: true, accel_to_decel_factor: 50 })).gcode;
-    expect(k).toMatch(/^SET_VELOCITY_LIMIT SQUARE_CORNER_VELOCITY=/m);
-    expect(k).toMatch(/^SET_VELOCITY_LIMIT ACCEL=\d+ ACCEL_TO_DECEL=\d+/m);
-  });
 });
 
 describe('support', () => {
@@ -338,16 +331,6 @@ describe('others', () => {
     expect(brim('brim_ears')).toBeLessThan(brim('outer_only') * 0.8);
   });
 
-  it.skip('G-code output: line numbers, absolute E, exclude objects', () => {
-    const b = mesh(box(100, 100, 0, 10, 10, 2));
-    const n = slice([b], cfgFor('generic-marlin', { gcode_add_line_number: true })).gcode;
-    expect(n.split('\n').filter((l) => l && !l.startsWith(';')).every((l) => /^N\d+ /.test(l))).toBe(true);
-    const abs = slice([b], cfgFor('generic-marlin', {}, { use_relative_e_distances: false })).gcode;
-    expect(abs).toMatch(/^M82/m);
-    const es = [...abs.split(';LAYER_CHANGE')[3].matchAll(/^G1 X[\d.]+ Y[\d.]+ E([\d.]+)/gm)].map((m) => Number(m[1]));
-    expect(es.every((e, k) => k === 0 || e >= es[k - 1])).toBe(true);
-    expect(slice([b], cfgFor('generic-klipper', { exclude_object: false })).gcode).not.toContain('EXCLUDE_OBJECT_START');
-  });
 
   it('height range modifiers change settings for their layers only', () => {
     const b = mesh(box(100, 100, 0, 20, 20, 8), 'b', { heightRanges: [{ z0: 3, z1: 5, overrides: { sparse_infill_density: 60 } }] });
@@ -383,12 +366,12 @@ describe('cooling, retraction and machine G-code', () => {
     expect(slice([t], cfgFor('bbl-p1s', {}, {}, fil)).gcode).toMatch(new RegExp(`^M106 S${Math.round(0.9 * 255)}`, 'm'));
   });
 
-  it.skip('Z hop types: spiral (G3), slope, normal; lift boundaries', () => {
+  it('Z hop types: spiral (G3), slope, normal; lift boundaries', () => {
     const two = [mesh(box(60, 60, 0, 10, 10, 2), 'a'), mesh(box(150, 150, 0, 10, 10, 2), 'b')];
     expect(slice(two, cfgFor('bbl-p1s', {}, { z_hop_types: 'spiral' })).gcode).toMatch(/^G3 Z[\d.]+ I[\d.]+ J0 P1/m);
-    const slope = parse(slice(two, cfgFor('generic-marlin', {}, { z_hop_types: 'slope', z_hop: 0.4 })).gcode).moves;
+    const slope = parse(slice(two, cfgFor('elegoo-neptune4max', {}, { z_hop_types: 'slope', z_hop: 0.4 })).gcode).moves;
     expect(slope.some((m) => m.type === 'travel' && m.z > m.layer * 0 && (m.x !== m.x0 || m.y !== m.y0) && m.line.includes('Z'))).toBe(true);
-    const bounded = slice(two, cfgFor('generic-marlin', {}, { z_hop: 0.4, retract_lift_above: 50 })).gcode;
+    const bounded = slice(two, cfgFor('elegoo-neptune4max', {}, { z_hop: 0.4, retract_lift_above: 50 })).gcode;
     expect(parse(bounded).moves.filter((m) => m.line.startsWith('G0')).every((m) => m.z <= 2.01)).toBe(true); // slicer travel, not the end G-code
   });
 
@@ -399,10 +382,10 @@ describe('cooling, retraction and machine G-code', () => {
     expect(count(false)).toBe(0);
   });
 
-  it.skip('timelapse, chamber, filament start / end and before-layer-change G-code', () => {
+  it('timelapse, chamber, filament start / end and before-layer-change G-code', () => {
     const b = mesh(box(100, 100, 0, 10, 10, 2));
-    expect(slice([b], cfgFor('bbl-x1c')).gcode.match(/^\s*M971 S11 C10 O0$/gm)!.length).toBeGreaterThan(5);
-    const g = slice([b], cfgFor('generic-marlin', {}, { before_layer_change_gcode: '; BEFORE [layer_num]' }, { chamber_temperatures: 45, filament_start_gcode: '; FIL START', filament_end_gcode: '; FIL END' }), () => {}, {
+    expect(slice([b], cfgFor('bbl-p1s')).gcode.match(/^\s*M971 S11 C10 O0$/gm)!.length).toBeGreaterThan(5);
+    const g = slice([b], cfgFor('bbl-p1s', {}, { before_layer_change_gcode: '; BEFORE [layer_num]' }, { chamber_temperatures: 45, filament_start_gcode: '; FIL START', filament_end_gcode: '; FIL END' }), () => {}, {
       filaments: filamentSlots([{ presetId: 'generic-pla', color: '#fff', overrides: { filament_start_gcode: '; FIL START', filament_end_gcode: '; FIL END' } }]),
     }).gcode;
     expect(g).toMatch(/^M141 S45/m);

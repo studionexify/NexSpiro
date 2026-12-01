@@ -5,9 +5,8 @@ import { autoOrient, exportGcode, importBuffers, importDialog, newProject, slice
 import { useUi } from './state/ui';
 import { ActionDock, CameraBar, CommandPalette, MenuBar, ModeSwitch, ModeTabs, ObjectPill, RightColumn, UndoPill } from './ui/shell';
 import './ui/shell/shell.css';
-import { PhoneArrows } from './ui/shell/PhoneArrows';
 import { TouchMods } from './ui/TouchMods';
-import { useRightWidth, useDockOpen, useNarrow } from './ui/shell/RightColumn';
+import { useRightWidth, useDockOpen } from './ui/shell/RightColumn';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { Outliner } from './ui/shell/Outliner';
 import { useStore, type Workspace } from './state/store';
@@ -61,7 +60,6 @@ function useShortcuts() {
         ui.set({ paletteOpen: !ui.paletteOpen }); e.preventDefault(); return;
       }
       if (useUi.getState().paletteOpen) return;
-      // a Studio handled the key (its own undo / redo)
       if (e.defaultPrevented) return;
       const tag = (e.target as HTMLElement).tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -134,11 +132,9 @@ function AppInner() {
   useShortcuts();
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   const is3d = workspace === 'prepare' || workspace === 'preview';
-  const Studio = undefined as undefined | (() => JSX.Element);
   const rightW = useRightWidth();
   const dockOpen = useDockOpen();
-  const narrow = useNarrow();
-  const bodyCols = is3d && dockOpen && !narrow ? `minmax(0, 1fr) ${rightW}px` : Studio ? 'minmax(0, 1fr) auto' : 'minmax(0, 1fr)';
+  const bodyCols = is3d && dockOpen ? `minmax(0, 1fr) ${rightW}px` : 'minmax(0, 1fr)';
 
   return (
     <div className="app sh-app"
@@ -151,20 +147,18 @@ function AppInner() {
       }}>
       <MenuBar />
       <div className="sh-body" style={{ gridTemplateColumns: bodyCols }}>
-        <main className={`stage sh-stage ws-${workspace}`} style={is3d || Studio ? undefined : { display: 'none' }}>
+        <main className={`stage sh-stage ws-${workspace}`} style={is3d ? undefined : { display: 'none' }}>
           <ErrorBoundary area="The 3D view"><Viewport /></ErrorBoundary>
           {workspace === 'prepare' && <><Toolbar /><TransformPanel /><PaintPanel /><VlhPanel /><CutPanel /><BooleanPanel /><TextPanel /><MeasurePanel /><BrimEarsPanel /><PlateList /><ObjectInfo /><Outliner /></>}
           {workspace === 'preview' && <><PlateList /><Legend /><LayerSlider /><MoveSlider /><PreviewEmpty /></>}
           {is3d && <><UndoPill /><ModeSwitch /></>}
           {workspace === 'prepare' && <ObjectPill />}
           {is3d && <ActionDock />}
-          {is3d && <PhoneArrows />}
           <ViewCube />
           <CameraBar />
           {dragOver && <div className="dropzone">Drop to add to plate</div>}
         </main>
         {is3d && <RightColumn />}
-        {Studio && <Studio />}
         {workspace === 'home' && <HomePage />}
         {workspace === 'device' && <DevicePage />}
         {workspace === 'project' && <ProjectPage />}

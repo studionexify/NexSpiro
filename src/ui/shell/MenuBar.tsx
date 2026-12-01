@@ -1,4 +1,3 @@
-import { Live3DToggle } from '../Live3D';
 import { printerSwitchChoice, resetPrinterSwitchChoice } from '../ImportDialog';
 // Top menu bar (File / Edit / View / Add / Tools / Help) like a desktop app, plus the Preferences
 // dialog and the interface scale that keeps the layout fitting smaller windows.
@@ -168,7 +167,6 @@ function Preferences({ onClose }: { onClose: () => void }) {
           </select>
         </label>
         <label className="row"><input type="checkbox" checked={showOverhangs} onChange={() => set({ showOverhangs: !showOverhangs })} />Highlight overhangs</label>
-        <div className="row" style={{ gap: 8 }}><span style={{ flex: 1 }}>Studio previews (Plantex, Lumonex, Flenex, Clickex)</span><Live3DToggle /></div>
         <PrinterSwitchReset />
       </div>
     </Modal>
@@ -280,7 +278,7 @@ function PrinterSwitchReset() {
   );
 }
 
-/** Tablets and phones (≤1024px or no hover-capable pointer) get one Menu button with a full-height sheet. */
+/** Tablets (≤1024px or no hover-capable pointer) get one Menu button with a full-height sheet. */
 function useCompactMenu() {
   const q = '(max-width: 1024px), (hover: none)';
   const [c, set] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(q).matches);

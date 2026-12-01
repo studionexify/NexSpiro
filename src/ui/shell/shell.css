@@ -34,7 +34,6 @@ p.mx-muted:not(.px-warn), .mx-head .mx-sub, .empty-hint, .dock-body p.muted, .sh
 /* the dock header already names the plugin: drop each panel's own name card (a head that holds a
    control, like Hanex's on/off switch, keeps the control and its name) */
 .dock-body .mx-head:not(:has(button, input)) { display: none; }
-.dock-body .mx-head .mx-badge { display: none; }
 
 .preset-row { display: flex; align-items: center; gap: 6px; }
 .preset-row .h-inline { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
@@ -57,11 +56,6 @@ p.mx-muted:not(.px-warn), .mx-head .mx-sub, .empty-hint, .dock-body p.muted, .sh
 .sh-stage .sh-tr { top: 14px; right: 14px; gap: 4px; }
 .sh-cmdk { width: 150px; justify-content: flex-start; border: 1px solid var(--ns-line, var(--border)); background: var(--ns-panel-2, transparent); }
 .sh-cmdk span { flex: 1; text-align: left; }
-.sh-stage .sh-engine { top: 14px; left: 50%; transform: translateX(-50%); padding: 3px; border-radius: 999px; }
-.sh-engine .mode-toggle { background: none; border: 0; box-shadow: none; padding: 0; gap: 0; height: auto; }
-.sh-engine .mode-thumb { display: none; }
-.sh-engine .mode-toggle button { border-radius: 999px; padding: 6px 14px; color: var(--text-muted); background: none; }
-.sh-engine .mode-toggle button.on, .sh-engine .mode-toggle.is-adv button.on { background: var(--ns-active, var(--accent)); color: var(--ns-on-active, #fff); }
 
 .sh-stage .sh-pill { top: 14px; left: 50%; transform: translateX(-50%); border-radius: 999px; animation: sh-pill-in .18s ease; }
 .sh-pill .sh-ib { border-radius: 999px; }
@@ -159,15 +153,10 @@ p.mx-muted:not(.px-warn), .mx-head .mx-sub, .empty-hint, .dock-body p.muted, .sh
 .compact-row .grow-select { flex: 1; min-width: 0; height: 30px; }
 .compact-row .nozzle-select { flex: 0 0 86px; height: 30px; }
 /* Motionex "Where it goes": one row of icon buttons, names in the tooltip */
-.mx-card .mx-tools { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.mx-tool { padding: 6px 0; }
-.mx-tool .lbl { display: none; }
-.mx-select { width: 100%; height: 30px; margin-bottom: 6px; }
+
 .legend-details { margin-top: 8px; }
 .legend-details > summary { cursor: pointer; font-size: 12px; color: var(--text-muted); padding: 4px 0; }
 .insp-settings > .h { white-space: nowrap; }
-.select.mx-select { height: 30px; min-height: 30px; padding: 0 8px; font-size: 13px; }
-
 
 /* narrow windows: the layer slider and view toggles stack above the slice bar instead of squeezing beside it */
 @media (max-width: 1200px) {
@@ -207,8 +196,6 @@ p.mx-muted:not(.px-warn), .mx-head .mx-sub, .empty-hint, .dock-body p.muted, .sh
 .preset-lock { color: var(--text-disabled); display: flex; opacity: .7; padding: 2px; }
 
 /* ---------- plugin studios open full screen ---------- */
-.lx-studio, .cx-studio, .mxw { width: 100vw !important; height: 100vh !important; max-width: none !important; border-radius: 0 !important; border: 0 !important; }
-.mxw-back { padding: 0; }
 
 /* right column resize grip */
 .sh-right { position: relative; }
@@ -219,22 +206,13 @@ body.sh-resizing, body.sh-resizing * { cursor: col-resize !important; user-selec
 
 /* ---------- plugin tabs laid out like the process tabs ---------- */
 .insp-plugin .dock-body { font-size: 12.5px; }
-.insp-plugin .mx-panel { display: flex; flex-direction: column; gap: 4px; }
+
 /* cards become flat groups with a small heading, like .grp */
-.insp-plugin .mx-card { background: none; border: 0; border-radius: 0; padding: 0; gap: 2px; margin-top: 6px; }
-.insp-plugin .mx-card-title { font-size: 11px; font-weight: 600; color: var(--text-muted); letter-spacing: .02em; padding: 6px 0 2px; border-bottom: 1px solid var(--ns-line, var(--border)); margin-bottom: 2px; gap: 6px; }
-.insp-plugin .mx-label { margin-top: 6px; }
+
 /* every field is one row: name on the left, control(s) on the right */
-.insp-plugin .mx-two { display: flex; flex-direction: column; gap: 2px; }
-.insp-plugin .mx-field { display: grid; grid-auto-flow: column; grid-template-columns: minmax(0, 1fr); grid-auto-columns: auto; align-items: center; column-gap: 8px; min-height: 28px; color: var(--text); font-size: 12.5px; }
-.insp-plugin .mx-field > .input, .insp-plugin .mx-two input.input { width: 76px !important; min-width: 0; height: 26px; text-align: right; padding: 2px 6px !important; box-sizing: border-box; }
-.insp-plugin .mx-field > .select, .insp-plugin .mx-field > select { width: 150px; max-width: 100%; height: 26px; }
-.insp-plugin .mx-field > input[type=range] { width: 110px; }
-.insp-plugin .mx-field > .seg, .insp-plugin .mx-field > .mx-seg { width: auto; }
-.insp-plugin > .dock-body .mx-card > .select, .insp-plugin > .dock-body .mx-card > select { height: 28px; }
-.insp-plugin .mx-check { min-height: 26px; }
+
 .insp-plugin .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.insp-plugin .mx-chips { gap: 6px; }
+
 /* advanced folds follow the Expert switch */
 .insp-plugin:not(.expert) details.px-more, .insp-plugin:not(.expert) details.mx-more { display: none; }
 .insp-plugin.expert details.px-more > summary, .insp-plugin.expert details.mx-more > summary { pointer-events: none; font-size: 11px; font-weight: 600; color: var(--text-muted); }
@@ -246,22 +224,16 @@ body.sh-resizing, body.sh-resizing * { cursor: col-resize !important; user-selec
 .bigpick-grid button:hover { border-color: var(--accent); }
 .bigpick-grid button.on { border-color: var(--accent); background: var(--accent-tint); font-weight: 600; }
 /* plugin tabs: words instead of icons */
-.insp-plugin .mx-card .mx-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.insp-plugin .mx-tool { padding: 6px 4px; }
-.insp-plugin .mx-tool .ic { display: none; }
-.insp-plugin .mx-tool .lbl { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
 /* explanatory copy hidden in plugin tabs */
-.insp-plugin div.mx-muted:not(.px-warn):not(.bad) { display: none !important; }
+
 /* checkbox fields: name left, a switch on the right (like the process tabs) */
-.insp-plugin .mx-field:has(> input[type=checkbox]) { grid-template-columns: minmax(0, 1fr) auto; }
-.insp-plugin .mx-field > input[type=checkbox] { grid-column: 2; grid-row: 1; }
+
 .insp-plugin input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 28px; height: 16px; margin: 0; border-radius: 99px; background: var(--ns-line, var(--border)); position: relative; cursor: pointer; flex: none; transition: background .15s; }
 .insp-plugin input[type=checkbox]::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: left .15s; }
 .insp-plugin input[type=checkbox]:checked { background: var(--ns-ok, var(--success)); }
 .insp-plugin input[type=checkbox]:checked::after { left: 14px; }
 .insp-plugin input[type=checkbox]:disabled { opacity: .45; cursor: not-allowed; }
-.insp-plugin label:not(.mx-field):has(> input[type=checkbox]) { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; }
-.insp-plugin label:not(.mx-field):has(> input[type=checkbox]) > input[type=checkbox] { order: 2; }
 
 /* folded pickers: the tab shows one button with the current choice; the window shows them all */
 .insp-plugin .bp-hidden { display: none !important; }
@@ -281,55 +253,6 @@ body.sh-resizing, body.sh-resizing * { cursor: col-resize !important; user-selec
 
 /* Motionex › Select & apply window */
 .sxw { display: flex; flex-direction: column; }
-.sxw .mxw-head { gap: 10px; }
-.sxw-hint { color: var(--text-secondary); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.sxw-status { font-size: 12px; color: var(--text-secondary); }
-.sxw-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 340px minmax(0, 1fr); }
-.sxw-side { border-right: 1px solid var(--border); overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 14px; }
-.sxw-sec { display: flex; flex-direction: column; gap: 8px; }
-.sxw-title { display: flex; align-items: center; font-weight: 600; font-size: 13px; }
-.sxw-sub { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-top: 6px; }
-.sxw-muted { color: var(--text-secondary); font-size: 12px; margin: 0; }
-.sxw-rules { display: flex; flex-direction: column; gap: 4px; }
-.sxw-rule { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; align-items: center; padding: 7px 8px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
-.sxw-rule.on { border-color: #ff3d7f; box-shadow: inset 3px 0 0 #ff3d7f; }
-.sxw-rule.idle .sxw-rule-text b { opacity: .6; }
-.sxw-rule-text { display: flex; flex-direction: column; min-width: 0; font-size: 12px; }
-.sxw-rule-text span { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sxw-rule-btns { grid-column: 2; display: flex; gap: 4px; }
-.sxw-rule-btns button, .sxw-chips button, .sxw-tool { font: inherit; font-size: 12px; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-primary); color: var(--text); cursor: pointer; }
-.sxw-rule-btns button:disabled { opacity: .4; cursor: default; }
-.sxw-chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.sxw-chips button.on, .sxw-tool.on { background: var(--accent, #2f7cf6); border-color: var(--accent, #2f7cf6); color: #fff; }
-.sxw-row { display: grid; grid-template-columns: 108px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 12px; }
-.sxw-row > .input, .sxw-row > .select, .sxw-row > input[type=range] { width: 100%; min-width: 0; }
-.sxw-row:has(> button) { grid-template-columns: 108px minmax(0, 1fr) auto; }
-.sxw-lbl { color: var(--text-secondary); }
-.sxw-val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sxw-unit { color: var(--text-secondary); min-width: 34px; }
-.sxw-check { display: flex; align-items: center; gap: 6px; }
-.sxw-row > .sxw-check:only-child { grid-column: 1 / -1; }
-.sxw-swatch { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--border); }
-.sxw-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.sxw-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--border); }
-.sxw-inline { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
-.sxw-stage { flex: 1; min-height: 0; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-.sxw-canvas { position: relative; min-width: 0; min-height: 0; overflow: hidden; touch-action: none; }
-.sxw-canvas canvas { display: block; }
-.sxw-canvas.tool-lines, .sxw-canvas.tool-layers { cursor: crosshair; }
-.sxw-canvas.tool-brush { cursor: none; }
-.sxw-empty { position: absolute; inset: 0 120px 0 0; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); pointer-events: none; }
-.sxw-rails { display: flex; gap: 10px; padding: 10px; border-left: 1px solid var(--border); }
-.sxw-rail { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: var(--text-secondary); }
-.sxw-vrange { writing-mode: vertical-lr; direction: rtl; flex: 1; width: 22px; }
-.sxw-ruler { flex: 1; width: 26px; position: relative; border-radius: 6px; cursor: ns-resize; touch-action: none;
-  background: repeating-linear-gradient(0deg, var(--border) 0 1px, transparent 1px 8px), var(--surface-primary); border: 1px solid var(--border); }
-.sxw-band { position: absolute; left: 0; right: 0; background: rgba(255, 61, 127, .55); border-top: 2px solid #ff3d7f; border-bottom: 2px solid #ff3d7f; pointer-events: none; }
-.sxw-cutmark { position: absolute; left: -4px; right: -4px; height: 2px; background: var(--text); pointer-events: none; }
-.sxw-cost { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--border); font-size: 12px; }
-.sxw-warn { color: #e2a400; }
-.sxw-actual { color: var(--text-secondary); }
-@media (max-width: 800px) { .sxw-body { grid-template-columns: 1fr; grid-template-rows: 40% 60%; } .sxw-side { border-right: 0; border-bottom: 1px solid var(--border); } }
 
 /* import: loading window and printer question */
 .imp-back { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; background: rgba(0,0,0,.28); }
@@ -344,40 +267,8 @@ body.sh-resizing, body.sh-resizing * { cursor: col-resize !important; user-selec
 .imp-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 0 16px 16px; flex-wrap: wrap; }
 .imp-dont { margin-right: auto; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); cursor: pointer; }
 /* Select window: view cube with the projection toggle, bottom of the view */
-.sxw-stage .sxw-cube { position: absolute; left: 12px; bottom: 12px; z-index: 2; }
-.sxw-proj { display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--surface-overlay); }
-.sxw-proj button { padding: 5px 9px; font-size: 12px; background: none; border: 0; color: var(--text-secondary); cursor: pointer; }
-.sxw-proj button.on { background: var(--accent); color: var(--accent-ink); }
-.sxw-show .input { width: 52px; }
-.sxw-show + .sxw-show { margin-top: 2px; }
-label.sxw-show { display: flex; padding: 3px 0; }
-.sxw-row.sxw-show { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
-.sxw-row.sxw-show .sxw-check { flex: 1; }
 
 /* Select window: Top view / Side view tabs of a rule's motion */
-.sxw-tabs { border: 1px solid var(--border-primary, #333); border-radius: 6px; padding: 6px; margin: 6px 0; display: flex; flex-direction: column; gap: 4px; }
-.sxw-tabbar { display: flex; gap: 2px; }
-.sxw-tabbar button { flex: 1; padding: 4px 6px; border: 1px solid var(--border-primary, #333); background: transparent; color: inherit; border-radius: 4px; cursor: pointer; font-size: 12px; }
-.sxw-tabbar button.on { background: var(--accent, #4f8cff); color: #fff; border-color: transparent; }
-.sxw-canvas2d { width: 100%; height: 110px; display: block; border-radius: 4px; background: var(--surface-tertiary, rgba(127,127,127,0.08)); }
-.sxw-canvas2d.sxw-side { height: 140px; }
-.sxw-tabs .sxw-row input[type=range] { flex: 1; min-width: 60px; }
-.sxw-tabs .sxw-num { width: 58px; }
-.sxw-tabs .sxw-row { display: flex; flex-wrap: nowrap; gap: 6px; }
-.sxw-tabs .sxw-lbl { flex: 0 0 74px; min-width: 0; }
-.sxw-tabs .sxw-unit { white-space: nowrap; }
-.sxw-tabs .sxw-row .select { flex: 1; min-width: 0; }
-.sxw-edit .sxw-row.sxw-show { display: flex; gap: 6px; }
-.sxw-edit .sxw-row.sxw-show .sxw-check { flex: 1; }
-.sxw-edit .sxw-row.sxw-show .input { width: 46px; }
 
 /* Select window: picked lines with a remove cross; rule deselect cross */
-.sxw-picks { display: flex; flex-direction: column; gap: 2px; max-height: 140px; overflow: auto; margin: 2px 0 6px; }
-.sxw-pick { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 2px 4px; border-radius: 4px; background: var(--surface-tertiary, rgba(127,127,127,0.08)); }
-.sxw-pick span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sxw-x { border: none; background: transparent; color: var(--text-secondary); font-size: 16px; line-height: 1; width: 22px; height: 22px; border-radius: 4px; cursor: pointer; flex: 0 0 auto; }
-.sxw-x:hover { background: var(--surface-secondary, rgba(127,127,127,0.18)); color: var(--text-primary); }
-.sxw-rule { position: relative; }
-.sxw-rule-x { position: absolute; top: 6px; right: 6px; }
-.sxw-undo { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 4px 8px; margin: 4px 0; border-radius: 6px; background: var(--surface-tertiary, rgba(127,127,127,0.12)); }
-.sxw-undo span { flex: 1; min-width: 0; }
+

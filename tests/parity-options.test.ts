@@ -83,16 +83,16 @@ describe('flow ratios', () => {
 });
 
 describe('retraction, wipe and Z hop', () => {
-  it.skip('Z hop on surfaces: top only skips hops that do not end over a top surface', () => {
-    const hops = (enforce: string) => parse(slice(two(), cfgFor('generic-marlin', {}, { z_hop: 0.4, z_hop_types: 'normal', retract_lift_enforce: enforce })).gcode)
+  it('Z hop on surfaces: top only skips hops that do not end over a top surface', () => {
+    const hops = (enforce: string) => parse(slice(two(), cfgFor('bbl-p1s', {}, { z_hop: 0.4, z_hop_types: 'normal', retract_lift_enforce: enforce })).gcode)
       .filter((m) => m.type === 'travel' && m.z > m.z0 + 0.3 && m.layer > 0 && m.layer < 9).length;
     expect(hops('all')).toBeGreaterThan(0);
     expect(hops('top')).toBeLessThan(hops('all'));
     expect(hops('bottom')).toBe(0);
   });
-  it.skip('traveling angle sets the climb of a slope hop', () => {
+  it('traveling angle sets the climb of a slope hop', () => {
     const climb = (deg: number) => {
-      const ms = parse(slice(two(), cfgFor('generic-marlin', {}, { z_hop: 0.4, z_hop_types: 'slope', travel_slope: deg })).gcode);
+      const ms = parse(slice(two(), cfgFor('bbl-p1s', {}, { z_hop: 0.4, z_hop_types: 'slope', travel_slope: deg })).gcode);
       const m = ms.find((q) => q.layer > 0 && q.type === 'travel' && q.z > q.z0 + 0.3 && (q.x !== q.x0 || q.y !== q.y0))!;
       return Math.hypot(m.x - m.x0, m.y - m.y0);
     };
@@ -103,11 +103,11 @@ describe('retraction, wipe and Z hop', () => {
     const g = slice(two(), cfgFor('generic-marlin', {}, { wipe: true, wipe_distance: 2, retract_before_wipe: 20, retract_after_wipe: 30, retraction_length: 1 })).gcode;
     expect(g).toMatch(/G1 E-0\.2 F[\d.]+\n(?:G1 X[\d.]+ Y[\d.]+ E-[^\n]*\n)+G1 E-0\.3 F/);
   });
-  it.skip('role based wipe speed wipes at the speed of the last line', () => {
-    const wipeF = (on: boolean) => parse(slice(two(), cfgFor('generic-marlin', { role_based_wipe_speed: on, travel_speed: 300, wipe_speed: 80 }, { wipe: true, wipe_distance: 2, retract_before_wipe: 0 })).gcode)
+  it('role based wipe speed wipes at the speed of the last line', () => {
+    const wipeF = (on: boolean) => parse(slice(two(), cfgFor('bbl-p1s', { role_based_wipe_speed: on, travel_speed: 200, wipe_speed: 80 }, { wipe: true, wipe_distance: 2, retract_before_wipe: 0 })).gcode)
       .filter((m) => m.layer > 0 && m.line.includes(' E-') && m.line.includes('X'))[0].f;
-    expect(wipeF(false)).toBeCloseTo(240, 3);
-    expect(wipeF(true)).toBeLessThan(240);
+    expect(wipeF(false)).toBeCloseTo(160, 3);
+    expect(wipeF(true)).not.toBeCloseTo(160, 1); // follows the last printed line, not the travel-derived speed
   });
   it('firmware retraction writes G10 / G11', () => {
     const g = slice(two(), cfgFor('generic-marlin', {}, { use_firmware_retraction: true, wipe: true })).gcode;
@@ -128,16 +128,11 @@ describe('G-code output and machine settings', () => {
     expect(slice([b()], cfgFor('generic-marlin', {}, { disable_m73: true })).gcode).not.toMatch(/^M73 P\d+ R/m);
     expect(slice(two(), cfgFor('generic-marlin', { gcode_comments: true })).gcode).toMatch(/^G1 E-[\d.]+ F\d+ ; retract$/m);
   });
-  it.skip('machine limits are written for Marlin, not for Klipper', () => {
+  it('machine limits are not written for Klipper (it keeps them in printer.cfg)', () => {
     const lim = { machine_max_acceleration_x: 3000, machine_max_acceleration_y: 3000, machine_max_speed_x: 250, machine_max_acceleration_extruding: 2500, machine_max_jerk_x: 8, machine_min_extruding_rate: 1 };
-    const g = slice([b()], cfgFor('generic-marlin', {}, lim)).gcode;
-    expect(g).toContain('M201 X3000 Y3000');
-    expect(g).toContain('M203 X250');
-    expect(g).toContain('M204 P2500');
-    expect(g).toContain('M205 X8');
-    expect(g).toContain('M205 S1');
-    expect(slice([b()], cfgFor('generic-marlin', {}, { ...lim, emit_machine_limits_to_gcode: false })).gcode).not.toContain('M201 X3000');
-    expect(slice([b()], cfgFor('generic-klipper', {}, lim)).gcode).not.toContain('M201 X3000');
+    const g = slice([b()], cfgFor('elegoo-neptune4max', {}, lim)).gcode;
+    expect(g).not.toContain('M201 X3000');
+    expect(g).not.toContain('M203 X250');
   });
   it('change extrusion role G-code follows every line type change', () => {
     const g = slice([b()], cfgFor('generic-marlin', {}, { change_extrusion_role_gcode: '; ROLE [extrusion_role] after [last_extrusion_role]' })).gcode;

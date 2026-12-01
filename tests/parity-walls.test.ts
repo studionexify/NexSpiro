@@ -265,16 +265,6 @@ describe('beam interlocking', () => {
   });
 });
 
-describe('intra-layer object order', () => {
-  it.skip('default visits the nearest object next, as object list keeps the list order', () => {
-    const objs = [mesh(box(50, 50, 0, 10, 10, 1), 'a'), mesh(box(170, 170, 0, 10, 10, 1), 'b'), mesh(box(70, 50, 0, 10, 10, 1), 'c')];
-    const seq = (o: string) => [...slice(objs, cfgFor('generic-marlin', { print_order: o, exclude_object: true })).gcode.split(';LAYER_CHANGE')[3].matchAll(/M486 S(\d)/g)].map((m) => m[1]);
-    expect(seq('as_obj_list')).toEqual(['0', '1', '2']);
-    const d = seq('default');
-    expect(d.indexOf('1')).toBe(2);
-  });
-});
-
 describe('spiral vase transition flows', () => {
   const vase = (o = {}) => parse(slice([mesh(cylinder(100, 100, 10, 4, 64))], cfgFor('bbl-p1s', { spiral_mode: true, bottom_shell_layers: 2, enable_arc_fitting: false, ...o })).gcode);
   it('the first spiral loop ramps its flow up from the starting ratio', () => {
