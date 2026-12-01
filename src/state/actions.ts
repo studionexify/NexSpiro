@@ -8,6 +8,8 @@ import { arrange, autoOrient, centreOnBed } from './ops';
 import { plateObjects, sliceNow } from './slicing';
 import { emptyProject, newId, plateOrigin, useStore, type SceneObject } from './store';
 import { centreMesh } from '../io/load';
+import { fromOrca } from '../profiles/orcaConfig';
+import { resolveConfig } from '../profiles/resolve';
 
 export async function importBuffers(files: { name: string; data: ArrayBuffer }[]) {
   const s = useStore.getState();
@@ -57,6 +59,16 @@ export async function importBuffers(files: { name: string; data: ArrayBuffer }[]
             exact = exact && Math.abs(nb.x - info.bed![0]) < 1 && Math.abs(nb.y - info.bed![1]) < 1;
           }
         }
+      }
+      // the project's own process settings (Orca / Bambu): applied as overrides on an otherwise empty project, only where they differ
+      if (info?.projectSettings && !useStore.getState().objects.length) {
+        const imp = fromOrca(info.projectSettings);
+        const st = useStore.getState();
+        const base = resolveConfig({ printerId: st.printerId, plate: st.plate, filamentId: st.filaments[0].presetId, presetId: st.presetId, overrides: {}, machineOverrides: st.machineOverrides });
+        const diff: Record<string, number | boolean | string> = {};
+        for (const [k, v] of Object.entries(imp.process)) if (String(base[k]) !== String(v) && k !== 'nozzle_diameter') diff[k] = v;
+        const n = Object.keys(diff).length;
+        if (n) st.set({ overrides: { ...st.overrides, ...diff }, toast: { kind: 'info', text: `Applied ${n} process setting${n > 1 ? 's' : ''} from ${f.name}${imp.invalid.length ? ` (${imp.invalid.length} could not be read)` : ''}.` } });
       }
       const pid = useStore.getState().printerId;
       // file plates go on fresh plates: from plate 1 on an empty project, after the last plate otherwise

@@ -1,4 +1,5 @@
 // Bridges the store and the slicer worker.
+import { validate } from '../profiles/orcaConfig';
 import { findOverhangs, overhangMessage } from '../engine/overhangCheck';
 import * as THREE from 'three';
 import { transformVertices } from '../engine/mesh';
@@ -95,6 +96,11 @@ export function sliceNow(): Promise<SliceOutput | null> {
   }
   // overhangs with support off: warn with the slice result (measured now, before the vertices go to the worker)
   const cfgNow = currentConfig(plate);
+  const bad = validate(cfgNow).find((i) => i.level === 'error');
+  if (bad) {
+    s.set({ slice: { ...s.slice, status: 'idle', dirty: true }, toast: { kind: 'error', text: `Cannot slice: ${bad.message}` } });
+    return Promise.resolve(null);
+  }
   const thr = Number(cfgNow.support_threshold_angle) || 30;
   const overhangs = program ? [] : findOverhangs(meshes.filter((m) => (m.overrides?.enable_support ?? cfgNow.enable_support) !== true), thr);
   worker?.terminate();
