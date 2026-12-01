@@ -4,63 +4,16 @@
     "profile": "Default",
     "assertion": "volumetric-extrusion-conservation",
     "type": "VOLUME",
-    "pass": false,
-    "failureCount": 81,
+    "pass": true,
+    "failureCount": 0,
     "metrics": {
-      "maxRelErrPct": 21.46018600092455,
-      "checkedMm": 35909.76306204288,
-      "checkedSegments": 3702,
-      "belowResolution": 36,
-      "failureCount": 81
+      "maxRelErrPct": 0.28983170070092884,
+      "checkedMm": 33460.51022641005,
+      "checkedSegments": 2888,
+      "belowResolution": 0,
+      "failureCount": 0
     },
-    "firstFailures": [
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 11938,
-        "layer": 95,
-        "message": "dE 0.92206 vs expected 1.17394 (21.46 %), dL3D=18.0080 [internal bridge]",
-        "actual": 0.92206,
-        "expected": 1.1739391183315615
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 11939,
-        "layer": 95,
-        "message": "dE 0.02304 vs expected 0.02934 (21.46 %), dL3D=0.4500 [internal bridge]",
-        "actual": 0.02304,
-        "expected": 0.02933543998496256
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 11940,
-        "layer": 95,
-        "message": "dE 0.92206 vs expected 1.17394 (21.46 %), dL3D=18.0080 [internal bridge]",
-        "actual": 0.92206,
-        "expected": 1.1739391183315615
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 11941,
-        "layer": 95,
-        "message": "dE 0.02304 vs expected 0.02934 (21.46 %), dL3D=0.4500 [internal bridge]",
-        "actual": 0.02304,
-        "expected": 0.02933543998496256
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 11942,
-        "layer": 95,
-        "message": "dE 0.92206 vs expected 1.17394 (21.46 %), dL3D=18.0080 [internal bridge]",
-        "actual": 0.92206,
-        "expected": 1.1739391183315615
-      }
-    ],
-    "byFeature": {
-      "internal bridge": {
-        "count": 81,
-        "worstPct": 21.46018600092455
-      }
-    }
+    "firstFailures": []
   },
   {
     "target": "core/cube",
@@ -99,8 +52,8 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "declaredHits": 3738,
-      "maxPosErrMm": 0.0005030517578177296,
+      "declaredHits": 2888,
+      "maxPosErrMm": 0.0005034790039104564,
       "failureCount": 0
     },
     "firstFailures": []
@@ -123,63 +76,16 @@
     "profile": "Extreme Modulation",
     "assertion": "volumetric-extrusion-conservation",
     "type": "VOLUME",
-    "pass": false,
-    "failureCount": 49,
+    "pass": true,
+    "failureCount": 0,
     "metrics": {
-      "maxRelErrPct": 21.46018600092455,
-      "checkedMm": 6839.341357711261,
-      "checkedSegments": 814,
-      "belowResolution": 10,
-      "failureCount": 49
+      "maxRelErrPct": 0.4181117499750633,
+      "checkedMm": 5959.097211956366,
+      "checkedSegments": 526,
+      "belowResolution": 80,
+      "failureCount": 0
     },
-    "firstFailures": [
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 3363,
-        "layer": 23,
-        "message": "dE 0.59876 vs expected 0.76233 (21.46 %), dL3D=11.6940 [internal bridge]",
-        "actual": 0.59876,
-        "expected": 0.7623303004092213
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 3364,
-        "layer": 23,
-        "message": "dE 0.02304 vs expected 0.02934 (21.46 %), dL3D=0.4500 [internal bridge]",
-        "actual": 0.02304,
-        "expected": 0.02933543998496256
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 3365,
-        "layer": 23,
-        "message": "dE 0.59876 vs expected 0.76233 (21.46 %), dL3D=11.6940 [internal bridge]",
-        "actual": 0.59876,
-        "expected": 0.7623303004092213
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 3366,
-        "layer": 23,
-        "message": "dE 0.02304 vs expected 0.02934 (21.46 %), dL3D=0.4500 [internal bridge]",
-        "actual": 0.02304,
-        "expected": 0.02933543998496256
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 3367,
-        "layer": 23,
-        "message": "dE 0.59876 vs expected 0.76233 (21.46 %), dL3D=11.6940 [internal bridge]",
-        "actual": 0.59876,
-        "expected": 0.7623303004092213
-      }
-    ],
-    "byFeature": {
-      "internal bridge": {
-        "count": 49,
-        "worstPct": 21.46018600092455
-      }
-    }
+    "firstFailures": []
   },
   {
     "target": "core/cube",
@@ -218,8 +124,8 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "declaredHits": 824,
-      "maxPosErrMm": 0.0005032348632880712,
+      "declaredHits": 606,
+      "maxPosErrMm": 0.0005023803710884067,
       "failureCount": 0
     },
     "firstFailures": []
@@ -242,63 +148,16 @@
     "profile": "Boundary Edge-Cases",
     "assertion": "volumetric-extrusion-conservation",
     "type": "VOLUME",
-    "pass": false,
-    "failureCount": 25,
+    "pass": true,
+    "failureCount": 0,
     "metrics": {
-      "maxRelErrPct": 21.47058212131081,
-      "checkedMm": 9163.87061474864,
-      "checkedSegments": 2009,
-      "belowResolution": 1380,
-      "failureCount": 25
+      "maxRelErrPct": 0.5985424373410831,
+      "checkedMm": 13274.08458770056,
+      "checkedSegments": 2414,
+      "belowResolution": 75,
+      "failureCount": 0
     },
-    "firstFailures": [
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 6304,
-        "layer": 60,
-        "message": "dE 0.28402 vs expected 0.36167 (21.47 %), dL3D=5.5480 [internal bridge]",
-        "actual": 0.28402,
-        "expected": 0.36167338008126954
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 6305,
-        "layer": 60,
-        "message": "dE 0.02304 vs expected 0.02934 (21.46 %), dL3D=0.4500 [internal bridge]",
-        "actual": 0.02304,
-        "expected": 0.02933543998496256
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 6306,
-        "layer": 60,
-        "message": "dE 0.28402 vs expected 0.36167 (21.47 %), dL3D=5.5480 [internal bridge]",
-        "actual": 0.28402,
-        "expected": 0.36167338008126954
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 6307,
-        "layer": 60,
-        "message": "dE 0.02304 vs expected 0.02934 (21.46 %), dL3D=0.4500 [internal bridge]",
-        "actual": 0.02304,
-        "expected": 0.02933543998496256
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 6308,
-        "layer": 60,
-        "message": "dE 0.28402 vs expected 0.36167 (21.47 %), dL3D=5.5480 [internal bridge]",
-        "actual": 0.28402,
-        "expected": 0.36167338008126954
-      }
-    ],
-    "byFeature": {
-      "internal bridge": {
-        "count": 25,
-        "worstPct": 21.47058212131081
-      }
-    }
+    "firstFailures": []
   },
   {
     "target": "core/cube",
@@ -337,7 +196,7 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "declaredHits": 3421,
+      "declaredHits": 2489,
       "maxPosErrMm": 0.000503417968744202,
       "failureCount": 0
     },
@@ -361,63 +220,16 @@
     "profile": "Default",
     "assertion": "volumetric-extrusion-conservation",
     "type": "VOLUME",
-    "pass": false,
-    "failureCount": 75,
+    "pass": true,
+    "failureCount": 0,
     "metrics": {
-      "maxRelErrPct": 21.516172810428934,
-      "checkedMm": 27918.673384610258,
-      "checkedSegments": 2725,
-      "belowResolution": 63,
-      "failureCount": 75
+      "maxRelErrPct": 0.19851661682926758,
+      "checkedMm": 26904.338573553494,
+      "checkedSegments": 2987,
+      "belowResolution": 0,
+      "failureCount": 0
     },
-    "firstFailures": [
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 11116,
-        "layer": 95,
-        "message": "dE 0.40002 vs expected 0.50926 (21.45 %), dL3D=7.8120 [internal bridge]",
-        "actual": 0.40002,
-        "expected": 0.5092632381389476
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 11117,
-        "layer": 95,
-        "message": "dE 0.04798 vs expected 0.06109 (21.46 %), dL3D=0.9371 [internal bridge]",
-        "actual": 0.04798,
-        "expected": 0.061090383671090806
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 11118,
-        "layer": 95,
-        "message": "dE 0.48418 vs expected 0.61644 (21.45 %), dL3D=9.4560 [internal bridge]",
-        "actual": 0.48418,
-        "expected": 0.6164353788840086
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 11119,
-        "layer": 95,
-        "message": "dE 0.04087 vs expected 0.05207 (21.52 %), dL3D=0.7988 [internal bridge]",
-        "actual": 0.04087,
-        "expected": 0.05207442279959406
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 11120,
-        "layer": 95,
-        "message": "dE 0.55169 vs expected 0.70249 (21.47 %), dL3D=10.7760 [internal bridge]",
-        "actual": 0.55169,
-        "expected": 0.7024860028398997
-      }
-    ],
-    "byFeature": {
-      "internal bridge": {
-        "count": 75,
-        "worstPct": 21.516172810428934
-      }
-    }
+    "firstFailures": []
   },
   {
     "target": "core/cylinder",
@@ -456,8 +268,8 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "declaredHits": 2788,
-      "maxPosErrMm": 0.0005034790039104564,
+      "declaredHits": 2987,
+      "maxPosErrMm": 0.000503662109380798,
       "failureCount": 0
     },
     "firstFailures": []
@@ -481,63 +293,16 @@
     "profile": "Extreme Modulation",
     "assertion": "volumetric-extrusion-conservation",
     "type": "VOLUME",
-    "pass": false,
-    "failureCount": 47,
+    "pass": true,
+    "failureCount": 0,
     "metrics": {
-      "maxRelErrPct": 21.49390897485299,
-      "checkedMm": 5145.090555297968,
-      "checkedSegments": 465,
+      "maxRelErrPct": 0.05705233634715745,
+      "checkedMm": 4733.317851723312,
+      "checkedSegments": 354,
       "belowResolution": 0,
-      "failureCount": 47
+      "failureCount": 0
     },
-    "firstFailures": [
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 3157,
-        "layer": 23,
-        "message": "dE 0.22827 vs expected 0.29062 (21.45 %), dL3D=4.4580 [internal bridge]",
-        "actual": 0.22827,
-        "expected": 0.2906164254510271
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 3161,
-        "layer": 23,
-        "message": "dE 0.31660 vs expected 0.40313 (21.47 %), dL3D=6.1840 [internal bridge]",
-        "actual": 0.3166,
-        "expected": 0.40313413526001607
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 3162,
-        "layer": 23,
-        "message": "dE 0.03973 vs expected 0.05058 (21.45 %), dL3D=0.7758 [internal bridge]",
-        "actual": 0.03973,
-        "expected": 0.050576750447194646
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 3163,
-        "layer": 23,
-        "message": "dE 0.38134 vs expected 0.48553 (21.46 %), dL3D=7.4480 [internal bridge]",
-        "actual": 0.38134,
-        "expected": 0.48553412668444434
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 3164,
-        "layer": 23,
-        "message": "dE 0.03371 vs expected 0.04294 (21.49 %), dL3D=0.6587 [internal bridge]",
-        "actual": 0.03371,
-        "expected": 0.042939343380632766
-      }
-    ],
-    "byFeature": {
-      "internal bridge": {
-        "count": 47,
-        "worstPct": 21.49390897485299
-      }
-    }
+    "firstFailures": []
   },
   {
     "target": "core/cylinder",
@@ -576,8 +341,8 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "declaredHits": 465,
-      "maxPosErrMm": 0.0005029907226514752,
+      "declaredHits": 354,
+      "maxPosErrMm": 0.0005023803710884067,
       "failureCount": 0
     },
     "firstFailures": []
@@ -601,63 +366,16 @@
     "profile": "Boundary Edge-Cases",
     "assertion": "volumetric-extrusion-conservation",
     "type": "VOLUME",
-    "pass": false,
-    "failureCount": 23,
+    "pass": true,
+    "failureCount": 0,
     "metrics": {
-      "maxRelErrPct": 21.500918216889506,
-      "checkedMm": 12908.592905341535,
-      "checkedSegments": 1777,
-      "belowResolution": 843,
-      "failureCount": 23
+      "maxRelErrPct": 0.25724121165890057,
+      "checkedMm": 10431.355442011487,
+      "checkedSegments": 1576,
+      "belowResolution": 0,
+      "failureCount": 0
     },
-    "firstFailures": [
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 7113,
-        "layer": 60,
-        "message": "dE 0.16551 vs expected 0.21069 (21.45 %), dL3D=3.2320 [internal bridge]",
-        "actual": 0.16551,
-        "expected": 0.21069364895866305
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 7114,
-        "layer": 60,
-        "message": "dE 0.03409 vs expected 0.04342 (21.48 %), dL3D=0.6660 [internal bridge]",
-        "actual": 0.03409,
-        "expected": 0.0434176746940374
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 7115,
-        "layer": 60,
-        "message": "dE 0.21576 vs expected 0.27471 (21.46 %), dL3D=4.2140 [internal bridge]",
-        "actual": 0.21576,
-        "expected": 0.2747100979925142
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 7116,
-        "layer": 60,
-        "message": "dE 0.02807 vs expected 0.03573 (21.45 %), dL3D=0.5482 [internal bridge]",
-        "actual": 0.02807,
-        "expected": 0.03573385973518746
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 7117,
-        "layer": 60,
-        "message": "dE 0.24784 vs expected 0.31552 (21.45 %), dL3D=4.8400 [internal bridge]",
-        "actual": 0.24784,
-        "expected": 0.31551895450492884
-      }
-    ],
-    "byFeature": {
-      "internal bridge": {
-        "count": 23,
-        "worstPct": 21.500918216889506
-      }
-    }
+    "firstFailures": []
   },
   {
     "target": "core/cylinder",
@@ -696,8 +414,8 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "declaredHits": 2620,
-      "maxPosErrMm": 0.000503417968744202,
+      "declaredHits": 1576,
+      "maxPosErrMm": 0.000503662109380798,
       "failureCount": 0
     },
     "firstFailures": []
@@ -721,63 +439,16 @@
     "profile": "Default",
     "assertion": "volumetric-extrusion-conservation",
     "type": "VOLUME",
-    "pass": false,
-    "failureCount": 169,
+    "pass": true,
+    "failureCount": 0,
     "metrics": {
-      "maxRelErrPct": 21.46018600092455,
-      "checkedMm": 17591.06541188546,
-      "checkedSegments": 2540,
-      "belowResolution": 14,
-      "failureCount": 169
+      "maxRelErrPct": 0.45093602048311004,
+      "checkedMm": 17396.29003854969,
+      "checkedSegments": 2055,
+      "belowResolution": 6,
+      "failureCount": 0
     },
-    "firstFailures": [
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 8174,
-        "layer": 65,
-        "message": "dE 0.41006 vs expected 0.52204 (21.45 %), dL3D=8.0080 [internal bridge]",
-        "actual": 0.41006,
-        "expected": 0.5220404519990643
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 8175,
-        "layer": 65,
-        "message": "dE 0.02304 vs expected 0.02934 (21.46 %), dL3D=0.4500 [internal bridge]",
-        "actual": 0.02304,
-        "expected": 0.02933543998496256
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 8176,
-        "layer": 65,
-        "message": "dE 0.41006 vs expected 0.52204 (21.45 %), dL3D=8.0080 [internal bridge]",
-        "actual": 0.41006,
-        "expected": 0.5220404519990643
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 8177,
-        "layer": 65,
-        "message": "dE 0.02304 vs expected 0.02934 (21.46 %), dL3D=0.4500 [internal bridge]",
-        "actual": 0.02304,
-        "expected": 0.02933543998496256
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 8178,
-        "layer": 65,
-        "message": "dE 0.41006 vs expected 0.52204 (21.45 %), dL3D=8.0080 [internal bridge]",
-        "actual": 0.41006,
-        "expected": 0.5220404519990643
-      }
-    ],
-    "byFeature": {
-      "internal bridge": {
-        "count": 169,
-        "worstPct": 21.46018600092455
-      }
-    }
+    "firstFailures": []
   },
   {
     "target": "core/tee",
@@ -816,8 +487,8 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "declaredHits": 2554,
-      "maxPosErrMm": 0.000503417968744202,
+      "declaredHits": 2061,
+      "maxPosErrMm": 0.0005034790039104564,
       "failureCount": 0
     },
     "firstFailures": []
@@ -843,10 +514,10 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "maxRelErrPct": 0.0553767971262052,
-      "checkedMm": 1769.4606880818083,
-      "checkedSegments": 218,
-      "belowResolution": 0,
+      "maxRelErrPct": 0.20983600758449797,
+      "checkedMm": 1908.2889309427474,
+      "checkedSegments": 270,
+      "belowResolution": 2,
       "failureCount": 0
     },
     "firstFailures": []
@@ -888,8 +559,8 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "declaredHits": 218,
-      "maxPosErrMm": 0.0005029907226514752,
+      "declaredHits": 272,
+      "maxPosErrMm": 0.0005030517578177296,
       "failureCount": 0
     },
     "firstFailures": []
@@ -912,63 +583,16 @@
     "profile": "Boundary Edge-Cases",
     "assertion": "volumetric-extrusion-conservation",
     "type": "VOLUME",
-    "pass": false,
-    "failureCount": 173,
+    "pass": true,
+    "failureCount": 0,
     "metrics": {
-      "maxRelErrPct": 21.466226813230904,
-      "checkedMm": 89008.84787659695,
-      "checkedSegments": 8259,
-      "belowResolution": 6024,
-      "failureCount": 173
+      "maxRelErrPct": 0.4450746442806911,
+      "checkedMm": 92935.7777089203,
+      "checkedSegments": 8512,
+      "belowResolution": 95,
+      "failureCount": 0
     },
-    "firstFailures": [
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 18277,
-        "layer": 160,
-        "message": "dE 0.48882 vs expected 0.62243 (21.47 %), dL3D=9.5480 [internal bridge]",
-        "actual": 0.48882,
-        "expected": 0.6224328466142685
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 18278,
-        "layer": 160,
-        "message": "dE 0.02304 vs expected 0.02934 (21.46 %), dL3D=0.4500 [internal bridge]",
-        "actual": 0.02304,
-        "expected": 0.02933543998496163
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 18279,
-        "layer": 160,
-        "message": "dE 0.48882 vs expected 0.62243 (21.47 %), dL3D=9.5480 [internal bridge]",
-        "actual": 0.48882,
-        "expected": 0.6224328466142685
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 18280,
-        "layer": 160,
-        "message": "dE 0.02304 vs expected 0.02934 (21.46 %), dL3D=0.4500 [internal bridge]",
-        "actual": 0.02304,
-        "expected": 0.02933543998496256
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 18281,
-        "layer": 160,
-        "message": "dE 0.48882 vs expected 0.62243 (21.47 %), dL3D=9.5480 [internal bridge]",
-        "actual": 0.48882,
-        "expected": 0.6224328466142685
-      }
-    ],
-    "byFeature": {
-      "internal bridge": {
-        "count": 173,
-        "worstPct": 21.466226813230904
-      }
-    }
+    "firstFailures": []
   },
   {
     "target": "core/tee",
@@ -1007,7 +631,7 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "declaredHits": 14327,
+      "declaredHits": 8607,
       "maxPosErrMm": 0.000503662109380798,
       "failureCount": 0
     },
@@ -1031,63 +655,16 @@
     "profile": "Default",
     "assertion": "volumetric-extrusion-conservation",
     "type": "VOLUME",
-    "pass": false,
-    "failureCount": 108,
+    "pass": true,
+    "failureCount": 0,
     "metrics": {
-      "maxRelErrPct": 95.30473774244396,
-      "checkedMm": 20431.23037457368,
-      "checkedSegments": 10189,
+      "maxRelErrPct": 0.05240585984218909,
+      "checkedMm": 20173.037038777857,
+      "checkedSegments": 9876,
       "belowResolution": 0,
-      "failureCount": 108
+      "failureCount": 0
     },
-    "firstFailures": [
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 1644,
-        "layer": 3,
-        "message": "dE 0.00070 vs expected 0.01491 (95.30 %), dL3D=1.4520 [outer wall]",
-        "actual": 0.0007,
-        "expected": 0.01490864538766701
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 1645,
-        "layer": 3,
-        "message": "dE 0.00139 vs expected 0.01490 (90.67 %), dL3D=1.4512 [outer wall]",
-        "actual": 0.00139,
-        "expected": 0.014900338140121028
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 1646,
-        "layer": 3,
-        "message": "dE 0.00209 vs expected 0.01490 (85.97 %), dL3D=1.4511 [outer wall]",
-        "actual": 0.00209,
-        "expected": 0.014898544524896685
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 1647,
-        "layer": 3,
-        "message": "dE 0.00279 vs expected 0.01490 (81.27 %), dL3D=1.4511 [outer wall]",
-        "actual": 0.00279,
-        "expected": 0.014899248553459064
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 1648,
-        "layer": 3,
-        "message": "dE 0.00349 vs expected 0.01491 (76.59 %), dL3D=1.4518 [outer wall]",
-        "actual": 0.00349,
-        "expected": 0.014906580501830007
-      }
-    ],
-    "byFeature": {
-      "outer wall": {
-        "count": 108,
-        "worstPct": 95.30473774244396
-      }
-    }
+    "firstFailures": []
   },
   {
     "target": "core/vase",
@@ -1126,8 +703,8 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "declaredHits": 10189,
-      "maxPosErrMm": 0.000503662109380798,
+      "declaredHits": 9876,
+      "maxPosErrMm": 0.0005034790039104564,
       "failureCount": 0
     },
     "firstFailures": []
@@ -1151,118 +728,30 @@
     "profile": "Default",
     "assertion": "c0-continuity",
     "type": "CONTINUITY",
-    "pass": false,
-    "failureCount": 438,
+    "pass": true,
+    "failureCount": 0,
     "metrics": {
-      "maxGapMm": 1.4520334018196699,
-      "extrusionsChecked": 9471,
-      "failureCount": 438
+      "maxGapMm": 0,
+      "extrusionsChecked": 9408,
+      "failureCount": 0
     },
-    "firstFailures": [
-      {
-        "assertion": "c0-continuity",
-        "line": 1717,
-        "layer": 4,
-        "message": "travel jump 1.452 mm inside continuous span",
-        "actual": 1.4520334018196699,
-        "expected": 0.5
-      },
-      {
-        "assertion": "c0-continuity",
-        "line": 1722,
-        "layer": 4,
-        "message": "travel jump 0.829 mm inside continuous span",
-        "actual": 0.8292092618874983,
-        "expected": 0.5
-      },
-      {
-        "assertion": "c0-continuity",
-        "line": 1723,
-        "layer": 4,
-        "message": "travel jump 0.726 mm inside continuous span",
-        "actual": 0.7256810594193509,
-        "expected": 0.5
-      },
-      {
-        "assertion": "c0-continuity",
-        "line": 1801,
-        "layer": 5,
-        "message": "travel jump 1.452 mm inside continuous span",
-        "actual": 1.4520334018196699,
-        "expected": 0.5
-      },
-      {
-        "assertion": "c0-continuity",
-        "line": 1806,
-        "layer": 5,
-        "message": "travel jump 0.829 mm inside continuous span",
-        "actual": 0.8292092618874983,
-        "expected": 0.5
-      }
-    ]
+    "firstFailures": []
   },
   {
     "target": "core/vase",
     "profile": "Extreme Modulation",
     "assertion": "volumetric-extrusion-conservation",
     "type": "VOLUME",
-    "pass": false,
-    "failureCount": 105,
+    "pass": true,
+    "failureCount": 0,
     "metrics": {
-      "maxRelErrPct": 95.23543873515328,
-      "checkedMm": 5093.328134006078,
-      "checkedSegments": 2863,
+      "maxRelErrPct": 0.06794456207176841,
+      "checkedMm": 4885.692423429143,
+      "checkedSegments": 2748,
       "belowResolution": 0,
-      "failureCount": 105
+      "failureCount": 0
     },
-    "firstFailures": [
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 1064,
-        "layer": 3,
-        "message": "dE 0.01045 vs expected 0.21925 (95.23 %), dL3D=1.3841 [outer wall]",
-        "actual": 0.01045,
-        "expected": 0.2192522285055879
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 1065,
-        "layer": 3,
-        "message": "dE 0.02087 vs expected 0.21913 (90.48 %), dL3D=1.3833 [outer wall]",
-        "actual": 0.02087,
-        "expected": 0.21912600728235074
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 1066,
-        "layer": 3,
-        "message": "dE 0.03129 vs expected 0.21906 (85.72 %), dL3D=1.3828 [outer wall]",
-        "actual": 0.03129,
-        "expected": 0.2190571130668635
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 1067,
-        "layer": 3,
-        "message": "dE 0.04174 vs expected 0.21918 (80.96 %), dL3D=1.3836 [outer wall]",
-        "actual": 0.04174,
-        "expected": 0.21918108416487742
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 1068,
-        "layer": 3,
-        "message": "dE 0.05221 vs expected 0.21942 (76.21 %), dL3D=1.3851 [outer wall]",
-        "actual": 0.05221,
-        "expected": 0.2194226978251717
-      }
-    ],
-    "byFeature": {
-      "outer wall": {
-        "count": 105,
-        "worstPct": 95.23543873515328
-      }
-    }
+    "firstFailures": []
   },
   {
     "target": "core/vase",
@@ -1301,8 +790,8 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "declaredHits": 2863,
-      "maxPosErrMm": 0.000503417968744202,
+      "declaredHits": 2748,
+      "maxPosErrMm": 0.0005030517578177296,
       "failureCount": 0
     },
     "firstFailures": []
@@ -1326,55 +815,14 @@
     "profile": "Extreme Modulation",
     "assertion": "c0-continuity",
     "type": "CONTINUITY",
-    "pass": false,
-    "failureCount": 114,
+    "pass": true,
+    "failureCount": 0,
     "metrics": {
-      "maxGapMm": 1.3840249275211756,
-      "extrusionsChecked": 2559,
-      "failureCount": 114
+      "maxGapMm": 0,
+      "extrusionsChecked": 2496,
+      "failureCount": 0
     },
-    "firstFailures": [
-      {
-        "assertion": "c0-continuity",
-        "line": 1137,
-        "layer": 4,
-        "message": "travel jump 1.384 mm inside continuous span",
-        "actual": 1.3840249275211756,
-        "expected": 0.5
-      },
-      {
-        "assertion": "c0-continuity",
-        "line": 1142,
-        "layer": 4,
-        "message": "travel jump 0.800 mm inside continuous span",
-        "actual": 0.7996211603002974,
-        "expected": 0.5
-      },
-      {
-        "assertion": "c0-continuity",
-        "line": 1143,
-        "layer": 4,
-        "message": "travel jump 0.692 mm inside continuous span",
-        "actual": 0.691642248564967,
-        "expected": 0.5
-      },
-      {
-        "assertion": "c0-continuity",
-        "line": 1221,
-        "layer": 5,
-        "message": "travel jump 1.384 mm inside continuous span",
-        "actual": 1.3840249275211756,
-        "expected": 0.5
-      },
-      {
-        "assertion": "c0-continuity",
-        "line": 1226,
-        "layer": 5,
-        "message": "travel jump 0.800 mm inside continuous span",
-        "actual": 0.7996211603002974,
-        "expected": 0.5
-      }
-    ]
+    "firstFailures": []
   },
   {
     "target": "core/vase",
@@ -1384,10 +832,10 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "maxRelErrPct": 0.7478951303633223,
-      "checkedMm": 6820.648823124858,
-      "checkedSegments": 12480,
-      "belowResolution": 8859,
+      "maxRelErrPct": 0.5869980946072624,
+      "checkedMm": 4448.399751008909,
+      "checkedSegments": 5964,
+      "belowResolution": 4608,
       "failureCount": 0
     },
     "firstFailures": []
@@ -1429,7 +877,7 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "declaredHits": 21339,
+      "declaredHits": 10572,
       "maxPosErrMm": 0.000503662109380798,
       "failureCount": 0
     },
@@ -1454,118 +902,30 @@
     "profile": "Boundary Edge-Cases",
     "assertion": "c0-continuity",
     "type": "CONTINUITY",
-    "pass": false,
-    "failureCount": 138,
+    "pass": true,
+    "failureCount": 0,
     "metrics": {
-      "maxGapMm": 1.059022662647026,
-      "extrusionsChecked": 4543,
-      "failureCount": 138
+      "maxGapMm": 0,
+      "extrusionsChecked": 4480,
+      "failureCount": 0
     },
-    "firstFailures": [
-      {
-        "assertion": "c0-continuity",
-        "line": 18138,
-        "layer": 4,
-        "message": "travel jump 1.059 mm inside continuous span",
-        "actual": 1.0590226626470258,
-        "expected": 0.5
-      },
-      {
-        "assertion": "c0-continuity",
-        "line": 18139,
-        "layer": 4,
-        "message": "travel jump 0.982 mm inside continuous span",
-        "actual": 0.9815467385713286,
-        "expected": 0.5
-      },
-      {
-        "assertion": "c0-continuity",
-        "line": 18228,
-        "layer": 5,
-        "message": "travel jump 1.059 mm inside continuous span",
-        "actual": 1.0590226626470258,
-        "expected": 0.5
-      },
-      {
-        "assertion": "c0-continuity",
-        "line": 18229,
-        "layer": 5,
-        "message": "travel jump 0.982 mm inside continuous span",
-        "actual": 0.9815467385713286,
-        "expected": 0.5
-      },
-      {
-        "assertion": "c0-continuity",
-        "line": 18318,
-        "layer": 6,
-        "message": "travel jump 1.059 mm inside continuous span",
-        "actual": 1.0590226626470258,
-        "expected": 0.5
-      }
-    ]
+    "firstFailures": []
   },
   {
     "target": "core/thick-bridge",
     "profile": "Default",
     "assertion": "volumetric-extrusion-conservation",
     "type": "VOLUME",
-    "pass": false,
-    "failureCount": 169,
+    "pass": true,
+    "failureCount": 0,
     "metrics": {
-      "maxRelErrPct": 21.46018600092455,
-      "checkedMm": 17550.95541188551,
-      "checkedSegments": 2535,
-      "belowResolution": 14,
-      "failureCount": 169
+      "maxRelErrPct": 0.45093602048311004,
+      "checkedMm": 17355.750038549715,
+      "checkedSegments": 2050,
+      "belowResolution": 6,
+      "failureCount": 0
     },
-    "firstFailures": [
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 8154,
-        "layer": 65,
-        "message": "dE 0.41006 vs expected 0.52204 (21.45 %), dL3D=8.0080 [internal bridge]",
-        "actual": 0.41006,
-        "expected": 0.5220404519990643
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 8155,
-        "layer": 65,
-        "message": "dE 0.02304 vs expected 0.02934 (21.46 %), dL3D=0.4500 [internal bridge]",
-        "actual": 0.02304,
-        "expected": 0.02933543998496256
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 8156,
-        "layer": 65,
-        "message": "dE 0.41006 vs expected 0.52204 (21.45 %), dL3D=8.0080 [internal bridge]",
-        "actual": 0.41006,
-        "expected": 0.5220404519990643
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 8157,
-        "layer": 65,
-        "message": "dE 0.02304 vs expected 0.02934 (21.46 %), dL3D=0.4500 [internal bridge]",
-        "actual": 0.02304,
-        "expected": 0.02933543998496256
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 8158,
-        "layer": 65,
-        "message": "dE 0.41006 vs expected 0.52204 (21.45 %), dL3D=8.0080 [internal bridge]",
-        "actual": 0.41006,
-        "expected": 0.5220404519990643
-      }
-    ],
-    "byFeature": {
-      "internal bridge": {
-        "count": 169,
-        "worstPct": 21.46018600092455
-      }
-    }
+    "firstFailures": []
   },
   {
     "target": "core/thick-bridge",
@@ -1604,8 +964,8 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "declaredHits": 2549,
-      "maxPosErrMm": 0.000503417968744202,
+      "declaredHits": 2056,
+      "maxPosErrMm": 0.0005034790039104564,
       "failureCount": 0
     },
     "firstFailures": []
@@ -1631,10 +991,10 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "maxRelErrPct": 0.0553767971262052,
-      "checkedMm": 1881.768688081809,
-      "checkedSegments": 260,
-      "belowResolution": 0,
+      "maxRelErrPct": 0.20983600758449797,
+      "checkedMm": 2033.6169309427476,
+      "checkedSegments": 312,
+      "belowResolution": 2,
       "failureCount": 0
     },
     "firstFailures": []
@@ -1676,8 +1036,8 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "declaredHits": 260,
-      "maxPosErrMm": 0.0005029907226514752,
+      "declaredHits": 314,
+      "maxPosErrMm": 0.0005030517578177296,
       "failureCount": 0
     },
     "firstFailures": []
@@ -1700,63 +1060,16 @@
     "profile": "Boundary Edge-Cases",
     "assertion": "volumetric-extrusion-conservation",
     "type": "VOLUME",
-    "pass": false,
-    "failureCount": 173,
+    "pass": true,
+    "failureCount": 0,
     "metrics": {
-      "maxRelErrPct": 21.466226813230904,
-      "checkedMm": 86375.53187659693,
-      "checkedSegments": 7977,
-      "belowResolution": 6024,
-      "failureCount": 173
+      "maxRelErrPct": 0.4450746442806911,
+      "checkedMm": 90292.87370891923,
+      "checkedSegments": 8230,
+      "belowResolution": 95,
+      "failureCount": 0
     },
-    "firstFailures": [
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 17149,
-        "layer": 160,
-        "message": "dE 0.48882 vs expected 0.62243 (21.47 %), dL3D=9.5480 [internal bridge]",
-        "actual": 0.48882,
-        "expected": 0.6224328466142685
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 17150,
-        "layer": 160,
-        "message": "dE 0.02304 vs expected 0.02934 (21.46 %), dL3D=0.4500 [internal bridge]",
-        "actual": 0.02304,
-        "expected": 0.02933543998496163
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 17151,
-        "layer": 160,
-        "message": "dE 0.48882 vs expected 0.62243 (21.47 %), dL3D=9.5480 [internal bridge]",
-        "actual": 0.48882,
-        "expected": 0.6224328466142685
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 17152,
-        "layer": 160,
-        "message": "dE 0.02304 vs expected 0.02934 (21.46 %), dL3D=0.4500 [internal bridge]",
-        "actual": 0.02304,
-        "expected": 0.02933543998496256
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 17153,
-        "layer": 160,
-        "message": "dE 0.48882 vs expected 0.62243 (21.47 %), dL3D=9.5480 [internal bridge]",
-        "actual": 0.48882,
-        "expected": 0.6224328466142685
-      }
-    ],
-    "byFeature": {
-      "internal bridge": {
-        "count": 173,
-        "worstPct": 21.466226813230904
-      }
-    }
+    "firstFailures": []
   },
   {
     "target": "core/thick-bridge",
@@ -1795,7 +1108,7 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "declaredHits": 14045,
+      "declaredHits": 8325,
       "maxPosErrMm": 0.000503662109380798,
       "failureCount": 0
     },
@@ -1819,63 +1132,16 @@
     "profile": "Default",
     "assertion": "volumetric-extrusion-conservation",
     "type": "VOLUME",
-    "pass": false,
-    "failureCount": 73,
+    "pass": true,
+    "failureCount": 0,
     "metrics": {
-      "maxRelErrPct": 21.499662516557642,
-      "checkedMm": 27937.655282590975,
-      "checkedSegments": 2766,
-      "belowResolution": 24,
-      "failureCount": 73
+      "maxRelErrPct": 0.19851661682926758,
+      "checkedMm": 26757.437512642875,
+      "checkedSegments": 2715,
+      "belowResolution": 0,
+      "failureCount": 0
     },
-    "firstFailures": [
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 11301,
-        "layer": 95,
-        "message": "dE 0.47821 vs expected 0.60887 (21.46 %), dL3D=9.3400 [internal bridge]",
-        "actual": 0.47821,
-        "expected": 0.6088733543545526
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 11302,
-        "layer": 95,
-        "message": "dE 0.04121 vs expected 0.05245 (21.43 %), dL3D=0.8046 [internal bridge]",
-        "actual": 0.04121,
-        "expected": 0.05245208429627414
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 11303,
-        "layer": 95,
-        "message": "dE 0.54654 vs expected 0.69584 (21.46 %), dL3D=10.6740 [internal bridge]",
-        "actual": 0.54654,
-        "expected": 0.6958366364433078
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 11304,
-        "layer": 95,
-        "message": "dE 0.03682 vs expected 0.04688 (21.46 %), dL3D=0.7192 [internal bridge]",
-        "actual": 0.03682,
-        "expected": 0.04688329939076314
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 11305,
-        "layer": 95,
-        "message": "dE 0.60398 vs expected 0.76898 (21.46 %), dL3D=11.7960 [internal bridge]",
-        "actual": 0.60398,
-        "expected": 0.7689796668058132
-      }
-    ],
-    "byFeature": {
-      "internal bridge": {
-        "count": 73,
-        "worstPct": 21.499662516557642
-      }
-    }
+    "firstFailures": []
   },
   {
     "target": "core/width-mix",
@@ -1914,7 +1180,7 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "declaredHits": 2790,
+      "declaredHits": 2715,
       "maxPosErrMm": 0.000503662109380798,
       "failureCount": 0
     },
@@ -1928,7 +1194,7 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "rMax": 9.850333801450589,
+      "rMax": 9.85038242912426,
       "zMax": 20,
       "failureCount": 0
     },
@@ -1939,63 +1205,16 @@
     "profile": "Extreme Modulation",
     "assertion": "volumetric-extrusion-conservation",
     "type": "VOLUME",
-    "pass": false,
-    "failureCount": 71,
+    "pass": true,
+    "failureCount": 0,
     "metrics": {
-      "maxRelErrPct": 21.501268661342106,
-      "checkedMm": 7985.896550783658,
-      "checkedSegments": 705,
-      "belowResolution": 0,
-      "failureCount": 71
+      "maxRelErrPct": 0.07991579136705454,
+      "checkedMm": 7186.279453616291,
+      "checkedSegments": 694,
+      "belowResolution": 1,
+      "failureCount": 0
     },
-    "firstFailures": [
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 3251,
-        "layer": 23,
-        "message": "dE 0.27621 vs expected 0.35163 (21.45 %), dL3D=5.3940 [internal bridge]",
-        "actual": 0.27621,
-        "expected": 0.3516341406197493
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 3259,
-        "layer": 23,
-        "message": "dE 0.38793 vs expected 0.49388 (21.45 %), dL3D=7.5760 [internal bridge]",
-        "actual": 0.38793,
-        "expected": 0.49387842961349937
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 3260,
-        "layer": 23,
-        "message": "dE 0.04706 vs expected 0.05995 (21.50 %), dL3D=0.9196 [internal bridge]",
-        "actual": 0.04706,
-        "expected": 0.059950013455599103
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 3261,
-        "layer": 23,
-        "message": "dE 0.47000 vs expected 0.59844 (21.46 %), dL3D=9.1800 [internal bridge]",
-        "actual": 0.47,
-        "expected": 0.5984429756932328
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 3262,
-        "layer": 23,
-        "message": "dE 0.03993 vs expected 0.05084 (21.46 %), dL3D=0.7799 [internal bridge]",
-        "actual": 0.03993,
-        "expected": 0.05084262140196223
-      }
-    ],
-    "byFeature": {
-      "internal bridge": {
-        "count": 71,
-        "worstPct": 21.501268661342106
-      }
-    }
+    "firstFailures": []
   },
   {
     "target": "core/width-mix",
@@ -2034,8 +1253,8 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "declaredHits": 705,
-      "maxPosErrMm": 0.0005034790039104564,
+      "declaredHits": 695,
+      "maxPosErrMm": 0.0005032348632880712,
       "failureCount": 0
     },
     "firstFailures": []
@@ -2048,7 +1267,7 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "rMax": 9.850333801450589,
+      "rMax": 9.85038242912426,
       "zMax": 19.64,
       "failureCount": 0
     },
@@ -2059,63 +1278,16 @@
     "profile": "Boundary Edge-Cases",
     "assertion": "volumetric-extrusion-conservation",
     "type": "VOLUME",
-    "pass": false,
-    "failureCount": 17,
+    "pass": true,
+    "failureCount": 0,
     "metrics": {
-      "maxRelErrPct": 21.494158620843002,
-      "checkedMm": 10924.084182252102,
-      "checkedSegments": 1606,
-      "belowResolution": 758,
-      "failureCount": 17
+      "maxRelErrPct": 0.18518054439027126,
+      "checkedMm": 17767.52297901286,
+      "checkedSegments": 4172,
+      "belowResolution": 71,
+      "failureCount": 0
     },
-    "firstFailures": [
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 7179,
-        "layer": 60,
-        "message": "dE 0.10481 vs expected 0.13338 (21.42 %), dL3D=2.0460 [internal bridge]",
-        "actual": 0.10481,
-        "expected": 0.13337846713162843
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 7180,
-        "layer": 60,
-        "message": "dE 0.03625 vs expected 0.04617 (21.49 %), dL3D=0.7083 [internal bridge]",
-        "actual": 0.03625,
-        "expected": 0.04617490795993715
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 7181,
-        "layer": 60,
-        "message": "dE 0.16078 vs expected 0.20470 (21.45 %), dL3D=3.1400 [internal bridge]",
-        "actual": 0.16078,
-        "expected": 0.20469618122840322
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 7182,
-        "layer": 60,
-        "message": "dE 0.02752 vs expected 0.03504 (21.46 %), dL3D=0.5375 [internal bridge]",
-        "actual": 0.02752,
-        "expected": 0.035041357360587985
-      },
-      {
-        "assertion": "volumetric-extrusion-conservation",
-        "line": 7183,
-        "layer": 60,
-        "message": "dE 0.19089 vs expected 0.24303 (21.45 %), dL3D=3.7280 [internal bridge]",
-        "actual": 0.19089,
-        "expected": 0.24302782280875548
-      }
-    ],
-    "byFeature": {
-      "internal bridge": {
-        "count": 17,
-        "worstPct": 21.494158620843002
-      }
-    }
+    "firstFailures": []
   },
   {
     "target": "core/width-mix",
@@ -2154,8 +1326,8 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "declaredHits": 2364,
-      "maxPosErrMm": 0.000503417968744202,
+      "declaredHits": 4243,
+      "maxPosErrMm": 0.000503662109380798,
       "failureCount": 0
     },
     "firstFailures": []
@@ -2168,7 +1340,7 @@
     "pass": true,
     "failureCount": 0,
     "metrics": {
-      "rMax": 2.874930607858217,
+      "rMax": 2.850082454947569,
       "zMax": 5.96,
       "failureCount": 0
     },

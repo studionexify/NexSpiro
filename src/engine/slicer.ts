@@ -1170,6 +1170,16 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       const bases: { base: Paths; owner?: number }[] = perObj
         ? meshes.map((_, o) => ({ base: union([...(objSlices[o][objStart] ?? []), ...(o === 0 ? extra : [])]), owner: o })).filter((b) => b.base.length)
         : [{ base: union([...layerSlices[objStart], ...extra]) }];
+      if (!perObj && cfg.orca_internal_bridges === true && bases[0].base.length) {
+        // Orca-matched profiles (measured: three separate bodies get one 144 mm loop, the rounded outline of their convex hull)
+        const P = bases[0].base.flatMap((q) => q.map((pt) => [pt.X, pt.Y] as [number, number])).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        const cr = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+        const lo: [number, number][] = [], hi: [number, number][] = [];
+        for (const q of P) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+        for (let k = P.length - 1; k >= 0; k--) { const q = P[k]; while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+        const hull = lo.slice(0, -1).concat(hi.slice(0, -1));
+        if (hull.length >= 3) bases[0].base = [hull.map(([X, Y]) => ({ X, Y }))];
+      }
       // skirt minimum extrusion length: more loops until the skirt pushes at least this much filament
       const minFil = Math.max(0, num('min_skirt_length'));
       const fd = filaments[0]?.diameter || 1.75, filPerMm = ((w > h0 ? (w - h0) * h0 + Math.PI * (h0 / 2) ** 2 : w * h0) * (filaments[0]?.flowRatio || 1)) / (Math.PI * (fd / 2) ** 2);
@@ -1698,7 +1708,6 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
     // Orca-matched profiles: the layer above the first is judged against the first layer's outline before elephant foot compensation
     const lowerSupport = i > objStart ? objSlices.map((sl) => (cfg.orca_internal_bridges === true && i === objStart + 1 && rawFirstLayer.get(sl)) || sl[i - 1]) : null;
     const overhangRings = new Map<string, ((x: number, y: number) => boolean)[]>(); // per object & line width, this layer
-    const ovhTesters = new Map<string, (x: number, y: number) => boolean>();
     for (const o of objs) {
       const objIslands = layerIslands[i].filter((s) => s.obj === o);
       if (!objIslands.length) continue;
@@ -2295,11 +2304,10 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       // rings are nested (each contains the previous), so they are made only when a point is found outside the smaller ones
       let rings = overhangRings.get(rkey);
       if (!rings) { rings = []; overhangRings.set(rkey, rings); }
-      const ringAt = (b: number) => (rings![b] ??= insideTester(offset(lower, (levels[b] - 0.5) * w)));
-      // Orca-matched profiles: a wall is only "overhang wall" where its centre lies clearly beyond the lower layer's edge (set by measurement)
-      const ovhT = cfg.orca_internal_bridges === true ? Number(process.env.OVH_T ?? 0.1) : 0;
-      let ovhExtra: ((x: number, y: number) => boolean) | null = null;
-      if (ovhT > 0) { const ek = `${rkey}:x`; let t = ovhTesters.get(ek); if (!t) { t = insideTester(offset(lower, ovhT)); ovhTesters.set(ek, t); } ovhExtra = t; }
+      // Orca-matched profiles: overhang degrees (feature, speed, fan) count from 0.1 mm beyond the lower layer's edge (set by measurement: a
+      // 46 degree curved wall, 0.22 mm offset per layer, is no overhang at all in the reference)
+      const ovhT = cfg.orca_internal_bridges === true ? 0.1 : 0;
+      const ringAt = (b: number) => (rings![b] ??= insideTester(offset(lower, (levels[b] - 0.5) * w + ovhT)));
       // Orca-matched profiles: long segments are tested piece by piece (a straight wall that leaves its support half way is split there)
       let pts = item.pts;
       if (cfg.orca_internal_bridges === true && !item.feats) {
@@ -2332,7 +2340,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
         if (curl && bucket >= 3) curl.here.add(mx, my);
         if (!bucket) { if (fanOn && fanThr <= 0 && item.feature === 'outer_wall') fans[k] = fanSpeed; continue; }
         any = true;
-        if (bucket >= 3 && (!ovhExtra || !ovhExtra(mx, my))) feats[k] = 'overhang_wall'; // centre of the line is unsupported
+        if (bucket >= 3) feats[k] = 'overhang_wall'; // centre of the line is unsupported
         if (slow && qs[bucket] > 0) speeds[k] = speeds[k] > 0 ? Math.min(speeds[k], qs[bucket]) : qs[bucket];
         const degree = bucket >= 5 ? 1 : levels[bucket - 1];
         if (fanOn && degree >= fanThr) fans[k] = fanSpeed;
