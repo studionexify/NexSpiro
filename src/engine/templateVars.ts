@@ -35,7 +35,17 @@ export interface TemplateExtra {
 }
 
 /** The variables every template sees: the config, per-filament vectors and the printer's bed. */
+// One slice never changes its config or filament slots, so the (large) variable table is built once per pair
+// instead of once per layer-change / toolchange template. Callers copy it before adding their own values.
+const baseCache = new WeakMap<Config, WeakMap<FilamentSlot[], Record<string, PPValue>>>();
 export function baseTemplateVars(cfg: Config, filaments: FilamentSlot[]): Record<string, PPValue> {
+  let m = baseCache.get(cfg);
+  if (!m) baseCache.set(cfg, (m = new WeakMap()));
+  let v = m.get(filaments);
+  if (!v) m.set(filaments, (v = buildBaseTemplateVars(cfg, filaments)));
+  return v;
+}
+function buildBaseTemplateVars(cfg: Config, filaments: FilamentSlot[]): Record<string, PPValue> {
   const v: Record<string, PPValue> = {};
   for (const [k, x] of Object.entries(cfg)) if (typeof x === 'number' || typeof x === 'string' || typeof x === 'boolean') v[k] = x;
   const fils = filaments.length ? filaments : [];

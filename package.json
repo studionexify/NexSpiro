@@ -10,6 +10,7 @@
     "build": "tsc --noEmit && tsc -p electron/tsconfig.json && vite build && node scripts/build-electron.mjs",
     "preview": "vite preview",
     "test": "vitest run",
+    "slice": "vite-node tools/cli/nexspiro-slice.ts --",
     "electron:dev": "node scripts/build-electron.mjs && concurrently -k \"vite --port 5173 --strictPort\" \"wait-on http://localhost:5173 && cross-env NEXSPIRO_DEV_URL=http://localhost:5173 electron .\"",
     "electron:build": "npm run build && electron-builder",
     "package:win": "npm run build && electron-builder --win --publish never && node scripts/package-win.mjs",
