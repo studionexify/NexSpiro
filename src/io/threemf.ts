@@ -50,6 +50,8 @@ export interface ThreeMFResult {
   bed?: [number, number];
   /** Number of plates in the file (1 when it has none). */
   plateCount: number;
+  /** The project's raw Orca / Bambu settings (Metadata/project_settings.config), when the file has them. */
+  projectSettings?: Record<string, string | string[]>;
   /** Filament printing sequence of each plate (Bambu plate metadata), by 0-based plate index; undefined = Auto. */
   plateSequences?: (FilamentSequence | undefined)[];
 }
@@ -171,11 +173,12 @@ export async function parse3MF(buf: ArrayBuffer, progress?: Progress): Promise<T
 
   // colours from the slicer's own project settings
   const filamentColors: string[] = [];
-  let printerModel: string | undefined, bed: [number, number] | undefined;
+  let printerModel: string | undefined, bed: [number, number] | undefined, projectSettings: Record<string, string | string[]> | undefined;
   const proj = await text('Metadata/project_settings.config');
   if (proj) {
     try {
       const j = JSON.parse(proj);
+      if (j && typeof j === 'object') projectSettings = j;
       const c = j.filament_colour ?? j.filament_color;
       if (Array.isArray(c)) filamentColors.push(...c.map(String));
       if (typeof j.printer_model === 'string' && j.printer_model) printerModel = j.printer_model;
@@ -350,5 +353,5 @@ export async function parse3MF(buf: ArrayBuffer, progress?: Progress): Promise<T
     result.push(o);
   }
   if (!result.length) throw new Error('3MF contains no printable meshes.');
-  return { objects: result, printerModel, bed, plateCount, ...(plateSequences ? { plateSequences } : {}), filamentColors: filamentColors.map((c) => (/^#[0-9a-f]{6}/i.test(c) ? c.slice(0, 7) : '#808080')) };
+  return { objects: result, printerModel, bed, plateCount, ...(projectSettings ? { projectSettings } : {}), ...(plateSequences ? { plateSequences } : {}), filamentColors: filamentColors.map((c) => (/^#[0-9a-f]{6}/i.test(c) ? c.slice(0, 7) : '#808080')) };
 }

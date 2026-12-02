@@ -1,6 +1,6 @@
 // Stage 7b: the remaining infill patterns, plus sparse infill anchors (lines joined along the inner wall).
 import { bounds, clipLines, SCALE, toInt } from './clipper';
-import { linesFill } from './fill';
+import { linesFill, waveLinesFill } from './fill';
 import type { Path, Paths, Polyline2 } from './types';
 import { pushAll } from './util';
 
@@ -156,10 +156,35 @@ export function octagramFill(region: Paths, spacing: number, centre?: [number, n
 }
 
 /** Cross hatch: blocks of layers at alternating directions, so the infill locks crosswise without line crossings in a layer. */
-export function crossHatchFill(region: Paths, spacing: number, z: number, baseAngle: number): Polyline2[] {
+export function crossHatchFill(region: Paths, spacing: number, z: number, baseAngle: number, link = false, layerH = 0): Polyline2[] {
+  if (link && layerH > 0) return crossHatchOrca(region, spacing, z, baseAngle);
   const block = Math.max(spacing * 2, 1);
   const flip = Math.floor(z / block) % 2 === 1;
-  return linesFill(region, spacing, baseAngle + (flip ? 90 : 0));
+  return linesFill(region, spacing, baseAngle + (flip ? 90 : 0), false, 0, link);
+}
+
+/**
+ * OrcaSlicer 2.3.2 cross hatch, fitted to the reference G-code (one configuration: 15 % / 0.45 mm / 0.2 mm layers, 100 and 700 layers; how the
+ * constants scale with spacing or layer height is assumed, not measured). Straight lines run in one direction; around every
+ * z = (k + 0.069) * 2.7185 mm (scaled with the line spacing) the lines bend into trapezoid waves whose flat grows by 2.5 mm per mm of
+ * height up to 0.6 * spacing and shrinks again at the same rate; the wave runs along the old direction until the peak and along the
+ * perpendicular direction after it, then the lines are straight in that perpendicular direction until the next transition.
+ */
+function crossHatchOrca(region: Paths, spacing: number, z: number, baseAngle: number): Polyline2[] {
+  const k0 = spacing / 2.931;
+  const Pz = 2.7185 * k0, fMax = 0.6 * spacing, half = fMax / 2.5;
+  const zc = (k: number) => Pz * k + 0.1875 * k0;
+  const kc = Math.round((z - 0.1875 * k0) / Pz);
+  for (let k = Math.max(1, kc - 1); k <= kc + 1; k++) {
+    const f = 2.5 * (half - Math.abs(z - zc(k)));
+    if (f < 0.25) continue;
+    const first = k % 2 === 1; // lines before the transition run along the base direction in odd windows
+    const across = z <= zc(k) ? !first : first; // the second half already follows the next direction
+    return waveLinesFill(region, spacing, baseAngle, f, across);
+  }
+  let done = 0;
+  for (let k = 1; k <= kc + 1; k++) if (z > zc(k)) done = k;
+  return linesFill(region, spacing, baseAngle + (done % 2 === 1 ? 90 : 0), false, 0, true);
 }
 
 // ---------------------------------------------------------------------------------------------------------------

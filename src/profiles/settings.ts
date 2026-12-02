@@ -21,6 +21,15 @@ export interface ParamDef {
   tip: string;
   /** Shown only with the Advanced switch on (advanced / developer settings). */
   advanced?: boolean;
+  /** Not shown in the UI: the engine no longer reads it (hardware the app dropped). Kept so saved presets and the G-code config block stay identical. */
+  hidden?: boolean;
+  /** Registry metadata. All optional: the coverage generator (tests/settings/coverage.test.ts) derives what is missing
+   *  (scope from the registry, uiMode from `advanced`, dependsOn from `disabledWhen`, implementedIn / testId by scanning src and tests). */
+  scope?: 'process' | 'filament' | 'machine' | 'object';
+  uiMode?: 'basic' | 'advanced';
+  dependsOn?: string[];
+  implementedIn?: string[];
+  testId?: string;
   /** Disabled when this returns true for the current config. */
   disabledWhen?: (c: Config) => boolean;
   /** floatOrPercent: what a percentage is taken of (a key, or 'nozzle_diameter'). */

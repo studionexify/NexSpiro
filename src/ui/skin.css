@@ -1,0 +1,143 @@
+/* NexSpiro skin v3 — airy cards and pills. Loaded last: it changes colour, radius, shadow and placement only.
+   Sizes (buttons, fonts, row heights, column widths) are left as they were. */
+:root, :root[data-theme='light'] {
+  --ns-canvas-a: #F5F4FB; --ns-canvas-b: #E6E4F1; --ns-grid: #D6D3E6; --ns-plate: #FBFAFE;
+  --ns-panel: #FFFFFF; --ns-panel-2: #F6F5FB; --ns-line: #ECEAF4;
+  --ns-text: #17151F; --ns-text-2: #5A5770; --ns-text-3: #A19FB4;
+  --ns-active: #5B45C8; --ns-on-active: #FFFFFF;
+  --ns-primary: #5B45C8; --ns-primary-hover: #4A36AE; --ns-primary-soft: #EFECFB;
+  --ns-dock: #1F1B33; --ns-seg: #3F7D22;
+  --ns-shadow: 0 8px 28px -8px rgba(58,44,120,.16), 0 1px 2px rgba(58,44,120,.06);
+  --ns-hover: rgba(91,69,200,.07);
+  --ns-r-outer: 16px; --ns-r-inner: 10px;
+}
+:root[data-theme='dark'] {
+  --ns-canvas-a: #23212F; --ns-canvas-b: #14131B; --ns-grid: #2E2C3C; --ns-plate: #1C1B25;
+  --ns-panel: #1B1A24; --ns-panel-2: #242330; --ns-line: #2D2B3A;
+  --ns-text: #F3F2F9; --ns-text-2: #A9A7BD; --ns-text-3: #6E6C84;
+  --ns-active: #8E7CFF; --ns-on-active: #14131B;
+  --ns-primary: #7C69F0; --ns-primary-hover: #9686FF; --ns-primary-soft: #26233F;
+  --ns-dock: #0D0C14; --ns-seg: #2F6A19;
+  --ns-shadow: 0 8px 28px -8px rgba(0,0,0,.55);
+  --ns-hover: rgba(142,124,255,.12);
+}
+
+/* ---------- top bar ---------- */
+.sh-menubar { background: var(--ns-panel); border-bottom: 1px solid var(--ns-line); }
+.sh-ptitle { display: inline-flex; align-items: center; gap: 8px; height: 26px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--ns-panel-2); color: var(--ns-text); font: inherit; cursor: pointer; max-width: 40vw; }
+.sh-ptitle:hover { background: var(--ns-primary-soft); }
+.sh-ptitle b { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-ptitle span { color: var(--ns-text-3); font-size: 11px; white-space: nowrap; }
+.sh-ptitle svg { color: var(--ns-text-3); flex: none; }
+@media (max-width: 1100px) { .sh-ptitle span { display: none; } }
+
+/* ---------- canvas ---------- */
+.sh-stage { background: radial-gradient(ellipse at 50% 38%, var(--ns-canvas-a), var(--ns-canvas-b) 82%); }
+.sh-stage .float.sh-float, .sh-stage .float.panel, .sh-stage .float.sh-outliner, .sh-stage .float.object-info, .sh-stage .plate-list, .sh-stage .legend {
+  border-radius: var(--ns-r-outer); box-shadow: var(--ns-shadow); border-color: transparent; }
+
+.sh-stage .float.sh-float.sh-undo { top: 14px; left: 14px; border-radius: 999px; padding: 3px 5px; }
+.sh-round { border-radius: 999px; }
+.sh-stage .float.sh-float.sh-modeswitch { top: 14px; left: 50%; transform: translateX(-50%); padding: 3px; gap: 2px; border-radius: 999px; background: var(--ns-seg); border-color: transparent; }
+.sh-seg-b { height: 26px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: rgba(255,255,255,.82); font: 600 12px var(--ns-font-ui, inherit); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+.sh-seg-b:hover:not(.on) { color: #fff; background: rgba(255,255,255,.14); }
+.sh-seg-b.on { background: #fff; color: #1B1B22; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.sh-seg-dev { opacity: .85; }
+.sh-stage .float.sh-float.sh-pill { top: 58px; background: var(--ns-panel); }
+
+/* ---------- tool rail: one column of round buttons ---------- */
+.sh-stage .toolbar.rail { left: 14px; top: 64px; width: auto; max-height: calc(100% - 150px); overflow: visible !important; flex-flow: column wrap; align-content: flex-start; align-items: flex-start; gap: 6px; padding: 0; background: none; border: 0; box-shadow: none; transform: none; height: auto; }
+.sh-stage .toolbar.rail .rail-btn { width: 34px; height: 34px; min-width: 34px; padding: 0; border-radius: 50%; background: var(--ns-panel); color: var(--ns-text-2); box-shadow: var(--ns-shadow); border: 0; position: relative; flex-direction: row; }
+.sh-stage .toolbar.rail .rail-btn:hover:not(:disabled) { background: var(--ns-primary-soft); color: var(--ns-primary); }
+.sh-stage .toolbar.rail .rail-btn.active, .sh-stage .toolbar.rail .rail-btn.active:hover:not(:disabled) { background: var(--ns-active); color: var(--ns-on-active); box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--ns-active) 55%, transparent); }
+.sh-stage .toolbar.rail .rail-btn.tb-main svg { color: var(--ns-primary); }
+.sh-stage .toolbar.rail .rail-btn:disabled { opacity: .5; }
+.rail-gap { height: 4px; flex: none; }
+:root[data-device="tablet"] .sh-stage .toolbar.rail { gap: 4px; max-height: calc(100% - 130px); }
+:root[data-device="tablet"] .sh-stage .toolbar.rail .rail-btn { width: 32px; height: 32px; min-width: 32px; }
+.sh-stage .toolbar.rail .rail-chip { position: absolute; left: 0; top: 100%; margin-top: 6px; }
+.rail-caret { position: absolute; right: 4px; bottom: 5px; width: 0; height: 0; border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 4px solid currentColor; opacity: .55; }
+.rail-fly-wrap { position: relative; display: inline-flex; }
+.rail-fly { position: absolute; left: calc(100% + 10px); top: -4px; z-index: 12; display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: var(--ns-panel); box-shadow: var(--ns-shadow), 0 0 0 1px var(--ns-line); animation: rail-in .14s ease; }
+.rail-fly-grid { top: auto; bottom: -4px; display: grid; grid-template-columns: repeat(5, 34px); border-radius: 22px; }
+.sh-stage .toolbar.rail .rail-fly .rail-btn { background: var(--ns-panel-2); box-shadow: none; }
+.sh-stage .toolbar.rail .rail-fly .rail-btn.active { background: var(--ns-active); }
+@keyframes rail-in { from { opacity: 0; transform: translateX(-6px); } }
+.rail-chip { margin-top: 2px; padding: 4px 10px; border-radius: 999px; background: var(--ns-dock); color: #fff; font: 600 11px var(--ns-font-ui, inherit); white-space: nowrap; box-shadow: var(--ns-shadow); }
+
+/* panels that used to sit beside a 2-column strip */
+.sh-stage .float.panel, .sh-stage .float.sh-outliner { left: 62px; top: 64px; max-height: calc(100% - 150px); }
+.sh-stage .object-info { left: 62px; bottom: 80px; }
+.sh-stage.ws-preview .legend { top: 64px; max-height: calc(100% - 150px); }
+.sh-stage.ws-preview .vslider { top: 64px; bottom: 84px; }
+.sh-stage.ws-prepare .plate-list { bottom: 84px; max-height: calc(100% - 300px); }
+.sh-stage .live-chip { bottom: 84px; }
+.sh-stage .camera-bar, .sh-stage .sh-camera { bottom: 14px; }
+
+/* ---------- bottom-centre dock: slice, then export / print ---------- */
+.sh-stage .float.sh-actiondock { left: 50%; right: auto; bottom: 14px; transform: translateX(-50%); width: auto; max-width: calc(100% - 28px); padding: 6px; border-radius: 999px; flex-direction: row; align-items: center; gap: 14px;
+  background: var(--ns-dock); color: #fff; border: 0; box-shadow: 0 14px 34px -10px rgba(25,18,70,.5); overflow: hidden; }
+.sh-actiondock .sh-cta-row { gap: 6px; }
+.sh-actiondock .sh-cta { flex: none; min-width: 150px; border-radius: 999px; padding: 0 18px; background: var(--ns-primary); }
+.sh-actiondock .sh-cta:hover:not(:disabled) { background: var(--ns-primary-hover); }
+.sh-actiondock .sh-cta:disabled { background: rgba(255,255,255,.12); color: rgba(255,255,255,.45); }
+.sh-actiondock .sh-cta-2 { border-radius: 999px; border-color: rgba(255,255,255,.22); color: #fff; }
+.sh-actiondock .sh-cta-2:hover:not(:disabled) { background: rgba(255,255,255,.1); }
+.sh-actiondock .sh-metrics { padding: 0 6px 0 14px; gap: 16px; }
+.sh-actiondock .sh-metric .k { color: rgba(255,255,255,.55); }
+.sh-actiondock .sh-metric .v { color: #fff; font-size: 13px; }
+.sh-actiondock .sh-progress { position: absolute; left: 22px; right: 22px; bottom: 2px; }
+.sh-actiondock .sh-progress { background: rgba(255,255,255,.15); }
+
+/* ---------- right column ---------- */
+.sh-right { border-left-color: var(--ns-line); box-shadow: -10px 0 30px -18px rgba(58,44,120,.18); }
+.insp .stabs button.on { color: var(--ns-primary); border-bottom-color: var(--ns-primary); }
+.insp .insp-cards .card-title, .insp .insp-settings > .h { letter-spacing: 0; }
+.sh-dock-toggle { border-radius: 999px; box-shadow: var(--ns-shadow); }
+
+/* ---------- shared controls ---------- */
+.sh-cta { background: var(--ns-primary); }
+.btn-primary { background: var(--ns-primary); }
+.btn-primary:hover:not(:disabled) { background: var(--ns-primary-hover); }
+.menu-pop, .sh-palette { border-radius: 14px; }
+.modal, .dialog { border-radius: 18px; }
+
+/* page switcher on Home / Device / Project / Calibration: the same floating pill, centred */
+.float.sh-modes-float { left: 50%; transform: translateX(-50%); width: auto; padding: 4px; border-radius: 999px; background: var(--ns-dock); border: 0; box-shadow: 0 14px 34px -10px rgba(25,18,70,.5); }
+.sh-modes-float .sh-modes { background: none; gap: 2px; }
+.sh-modes-float .sh-modes button { border-radius: 999px; padding: 0 16px; color: rgba(255,255,255,.7); }
+.sh-modes-float .sh-modes button:hover { color: #fff; }
+.sh-modes-float .sh-modes button.on { background: #fff; color: #1B1B22; box-shadow: none; }
+
+/* Preview: the move slider rides above the bottom dock, centred */
+.sh-stage.ws-preview .hslider { bottom: 76px; left: 50%; right: auto; transform: translateX(-50%); width: min(560px, calc(100% - 340px)); max-width: none; }
+.sh-stage.ws-preview .hslider .gcode-view { right: 0; }
+
+/* ---------- device gate ---------- */
+.dg-cover { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 24px; background: var(--ns-canvas-b, #E6E4F1); color: var(--ns-text, #17151F); font-family: var(--ns-font-ui, system-ui, sans-serif); }
+.dg-card { max-width: 380px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px 28px; border-radius: 22px; background: var(--ns-panel, #fff); box-shadow: var(--ns-shadow, 0 8px 28px -8px rgba(58,44,120,.16)); }
+.dg-card svg { color: var(--ns-primary, #5B45C8); }
+.dg-card h1 { margin: 6px 0 0; font-size: 18px; font-weight: 600; }
+.dg-card p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ns-text-2, #5A5770); }
+
+/* ---------- tablet (landscape): the object pill and tool panels stack under the mode switch; touch mods ride above the dock ---------- */
+.sh-stage:has(.sh-pill) .float.panel, .sh-stage:has(.sh-pill) .float.sh-outliner { top: 100px; max-height: calc(100% - 190px); }
+@media (hover: none) and (min-width: 768px) {
+  html body .touch-mods, html body:not(:has(.sh-pill)) .touch-mods { top: auto !important; bottom: 76px !important; height: auto; left: 50%; transform: translateX(-50%); }
+}
+
+/* settings that are registered but not (fully) applied: never silent */
+.st-badge { margin-left: 6px; padding: 0 6px; border-radius: 999px; font: 600 9px/16px var(--ns-font-ui, inherit); letter-spacing: .02em; background: color-mix(in srgb, var(--ns-warn) 18%, transparent); color: var(--ns-mod-ink); white-space: nowrap; }
+
+/* ---------- touch / tablet: no sticky hover, 44px hit areas without growing the visuals, no callouts, no page zoom ---------- */
+@media (pointer: coarse) {
+  html, body { touch-action: manipulation; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  .sh-stage, .sh-stage canvas, .toolbar.rail, .sh-actiondock, .sh-undo, .sh-modeswitch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .icon-btn, .rail-btn, .sh-seg-b, .menu-btn, .tab, .reset, .pinb, .lock { position: relative; }
+  .icon-btn::after, .sh-seg-b::after, .reset::after, .pinb::after { content: ''; position: absolute; inset: -6px; }
+  .menu-pop .menu-item, .ctx-menu .menu-item, .ctx-menu button { min-height: 40px; }
+  .pinput input, .pinput select, .select { min-height: 32px; }
+  input[type="range"] { touch-action: none; min-height: 28px; }
+  .sh-grip { width: 22px; left: -11px; }
+  .toolbar.rail .rail-btn:hover:not(:disabled):not(.active) { background: var(--ns-panel); color: var(--ns-text-2); }
+}

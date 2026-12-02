@@ -9,60 +9,51 @@ import { addPlate, arrangeAll, arrangeSelected, currentProfile, orientPlate, sig
 import { viewApi } from '../viewport/Viewport';
 import { Icon } from './icons';
 
-/** The Prepare toolbar: object commands, then the gizmos and tools (large Bambu-style icons). */
+/** The Prepare rail: one column of round buttons. Always visible: add, move, rotate, scale, lay flat, cut. Every tool is visible (no flyouts); the column scrolls on short screens; the active tool is named in a chip beside the rail. */
 export function Toolbar() {
-  const { tool, set, selected, objects, showOverhangs, selectedPart, activePlate, plates, duplicateSelected, removeSelected } = useStore();
+  const { tool, set, selected, objects, showOverhangs, selectedPart, activePlate, plates } = useStore();
   const has = selected.length > 0 || !!selectedPart;
   const one = selected.length === 1 && !selectedPart;
-  const T = (t: Tool, icon: string, label: string, key: string, disabled = false) => (
-    <button className={`icon-btn ${tool === t ? 'active' : ''}`} title={`${label} (${key})`} aria-label={label} aria-pressed={tool === t} disabled={disabled}
-      onClick={() => set({ tool: tool === t ? 'select' : t })}><Icon name={icon} /></button>
-  );
   const locked = !!plates[activePlate]?.locked;
   const [arrOpen, setArrOpen] = useState(false);
+  const LABEL: Partial<Record<Tool, string>> = { move: 'Move', rotate: 'Rotate', scale: 'Scale', face: 'Lay on face', cut: 'Cut', boolean: 'Mesh boolean', paint_support: 'Support painting', paint_seam: 'Seam painting',
+    paint_color: 'Colour painting', text: 'Text shape', measure: 'Measure', brim_ears: 'Brim ears', vlh: 'Variable layer height' };
+  const T = (t: Tool, icon: string, label: string, key: string, disabled = false, extra = '') => (
+    <button className={`icon-btn rail-btn ${extra} ${tool === t ? 'active' : ''}`} title={`${label} (${key})`} aria-label={label} aria-pressed={tool === t} disabled={disabled}
+      onClick={() => { set({ tool: tool === t ? 'select' : t }) }}><Icon name={icon} /></button>
+  );
   return (
-    <div className="float toolbar" role="toolbar" aria-label="Prepare tools">
-      <div className="tb-group">
-        <button className="icon-btn tb-main" title="Add model (Ctrl+I)" aria-label="Add model" onClick={importDialog}><Icon name="addCube" /></button>
-        <button className="icon-btn tb-main" title="Add plate" aria-label="Add plate" onClick={addPlate}><Icon name="addPlateB" /></button>
-        <button className="icon-btn" title={has ? 'Auto orient selected (O)' : 'Auto orient all objects on the plate (O)'} aria-label="Auto orient"
-          disabled={!objects.length || (!has && locked)} onClick={() => (has ? autoOrient() : orientPlate())}><Icon name="autoOrient" /></button>
-        <span style={{ position: 'relative', display: 'inline-flex' }}>
-          <button className="icon-btn" title="Arrange all objects (A) · Shift+A: arrange selected · right click: arrange settings" aria-label="Arrange" disabled={!objects.length}
-            onClick={(e) => (e.shiftKey ? arrangeSelected() : arrangeAll())} onContextMenu={(e) => { e.preventDefault(); setArrOpen(!arrOpen); }}><Icon name="arrangeB" /></button>
-          {arrOpen && <ArrangeSettings onClose={() => setArrOpen(false)} />}
-        </span>
-        <button className="icon-btn" title="Split to objects" aria-label="Split to objects" disabled={!one} onClick={() => splitObject(selected[0])}><Icon name="splitB" /></button>
-        {T('vlh', 'vlhB', 'Variable layer height', 'H', !objects.length)}
-      </div>
-      <span className="sep" />
-      <div className="tb-group">
-        {T('move', 'moveB', 'Move', 'M')}
-        {T('rotate', 'rotateB', 'Rotate', 'R')}
-        {T('scale', 'scaleB', 'Scale', 'S')}
-        {T('face', 'faceB', 'Lay on face', 'F')}
-        {T('cut', 'cutB', 'Cut', 'C')}
-        {T('boolean', 'booleanB', 'Mesh boolean', 'B')}
-      </div>
-      <span className="sep" />
-      <div className="tb-group">
-        {T('paint_support', 'supportPaint', 'Support painting', 'L')}
-        {T('paint_seam', 'seamPaint', 'Seam painting', 'P')}
-        {T('paint_color', 'colorPaint', 'Colour painting', 'N')}
-        {T('text', 'textB', 'Text shape', 'T')}
-        {T('measure', 'measureB', 'Measure', 'U')}
-        {T('brim_ears', 'earsB', 'Brim ears', 'E')}
-      </div>
-      <span className="sep" />
-      <div className="tb-group">
-        <button className="icon-btn" title="Duplicate (Ctrl+D)" aria-label="Duplicate" disabled={!selected.length} onClick={duplicateSelected}><Icon name="duplicate" /></button>
-        <button className="icon-btn" title="Delete (Del)" aria-label="Delete" disabled={!selected.length} onClick={removeSelected}><Icon name="deleteB" /></button>
-        {objects.some((o) => selected.includes(o.id) && o.openEdges > 0) && (
-          <button className="icon-btn" style={{ color: 'var(--ns-warn, var(--warning))' }} title="Fix model: this model has open edges — close holes and repair the mesh" aria-label="Fix model" onClick={() => repairObjects(selected)}><Icon name="warn" /></button>
-        )}
-      </div>
-      <span className="sep" />
-      <button className={`icon-btn ${showOverhangs ? 'active' : ''}`} title="Highlight overhangs" aria-label="Highlight overhangs" aria-pressed={showOverhangs} onClick={() => set({ showOverhangs: !showOverhangs })}><Icon name="overhangB" /></button>
+    <div className="float toolbar rail" role="toolbar" aria-label="Prepare tools" aria-orientation="vertical">
+      <button className="icon-btn rail-btn tb-main" title="Add model (Ctrl+I)" aria-label="Add model" onClick={importDialog}><Icon name="addCube" /></button>
+      <span className="rail-gap" />
+      {T('move', 'moveB', 'Move', 'M')}
+      {T('rotate', 'rotateB', 'Rotate', 'R')}
+      {T('scale', 'scaleB', 'Scale', 'S')}
+      {T('face', 'faceB', 'Lay on face', 'F')}
+      {T('cut', 'cutB', 'Cut', 'C')}
+      <span className="rail-gap" />
+      {T('paint_support', 'supportPaint', 'Support painting', 'L')}
+      {T('paint_seam', 'seamPaint', 'Seam painting', 'P')}
+      {T('paint_color', 'colorPaint', 'Colour painting', 'N')}
+      <span className="rail-gap" />
+      {T('vlh', 'vlhB', 'Variable layer height', 'H', !objects.length)}
+      {T('boolean', 'booleanB', 'Mesh boolean', 'B')}
+      {T('text', 'textB', 'Text shape', 'T')}
+      {T('measure', 'measureB', 'Measure', 'U')}
+      {T('brim_ears', 'earsB', 'Brim ears', 'E')}
+      <span className="rail-gap" />
+      <button className="icon-btn rail-btn" title={has ? 'Auto orient selected (O)' : 'Auto orient all objects on the plate (O)'} aria-label="Auto orient"
+        disabled={!objects.length || (!has && locked)} onClick={() => (has ? autoOrient() : orientPlate())}><Icon name="autoOrient" /></button>
+      <span style={{ position: 'relative', display: 'inline-flex' }}>
+        <button className="icon-btn rail-btn" title="Arrange all objects (A) · Shift+A: arrange selected · long-press or right click: arrange settings" aria-label="Arrange" disabled={!objects.length}
+          onClick={(e) => (e.shiftKey ? arrangeSelected() : arrangeAll())} onContextMenu={(e) => { e.preventDefault(); setArrOpen(!arrOpen); }}><Icon name="arrangeB" /></button>
+        {arrOpen && <ArrangeSettings onClose={() => setArrOpen(false)} />}
+      </span>
+      <button className="icon-btn rail-btn" title="Add plate" aria-label="Add plate" onClick={() => addPlate()}><Icon name="addPlateB" /></button>
+      <button className="icon-btn rail-btn" title="Split to objects" aria-label="Split to objects" disabled={!one} onClick={() => splitObject(selected[0])}><Icon name="splitB" /></button>
+      <button className={`icon-btn rail-btn ${showOverhangs ? 'active' : ''}`} title="Highlight overhangs" aria-label="Highlight overhangs" aria-pressed={showOverhangs}
+        onClick={() => set({ showOverhangs: !showOverhangs })}><Icon name="overhangB" /></button>
+      {LABEL[tool] && <span className="rail-chip" role="status">{LABEL[tool]}</span>}
     </div>
   );
 }

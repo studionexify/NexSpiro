@@ -1,5 +1,5 @@
 // Phase 2: settings coverage generator.  Run:  npx vite-node tools/settings/coverage.ts
-// Writes src/profiles/settingStatus.generated.ts and docs/SETTINGS_COVERAGE.md.
+// Writes src/profiles/settingStatus.generated.ts and docs/SETTINGS_REGISTRY_COVERAGE.md.
 // "implemented" = the key is read by engine / G-code / state code (static reference scan; not proof of Orca-equal behaviour).
 // Manual downgrades (partial / ignored) live in src/profiles/settingStatus.overrides.ts.
 import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
@@ -112,5 +112,5 @@ TOP60.forEach((k, i) => {
   const r = rows.find((x) => x.key === k);
   md += `| ${i + 1} | \`${k}\` | ${r ? r.status : 'MISSING (not exposed; owned by src/profiles/printers.ts, not editable)'} | ${r?.implementedIn || ''} |\n`;
 });
-writeFileSync(join(ROOT, 'docs/SETTINGS_COVERAGE.md'), md);
+writeFileSync(join(ROOT, 'docs/SETTINGS_REGISTRY_COVERAGE.md'), md);
 console.log(`rows ${rows.length}; implemented ${T.i}, partial ${T.p}, ignored ${T.g}; missing Orca keys ${T.m}`);

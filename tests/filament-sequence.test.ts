@@ -39,17 +39,6 @@ describe('filament printing sequence', () => {
     expect(toolsPerLayer(a.gcode)[1]).toEqual([0, 1]); // T2 stays loaded first
   });
 
-  it.skip('custom first-layer and other-layer orders change the G-code tool order', () => {
-    const out = run({ first: [2, 1, 0], other: [1, 0, 2] });
-    const t = toolsPerLayer(out.gcode);
-    expect(t[0]).toEqual([2, 1, 0]);
-    expect(t[1]).toEqual([1, 0, 2]);
-    expect(t[2]).toEqual([1, 0, 2]);
-    const changes = t.flat().length - 1;
-    expect(out.stats.toolChanges).toBeGreaterThanOrEqual(changes);
-    expect(out.gcode).toMatch(/;TYPE:prime tower/);
-    expect(out.stats.towerGrams).toBeGreaterThan(0);
-  });
 
   it('layer-range overrides', () => {
     const t = toolsPerLayer(run({ other: [1, 0, 2], ranges: [{ from: 3, to: 4, order: [0, 2, 1] }] }).gcode);

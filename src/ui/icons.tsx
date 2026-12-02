@@ -77,6 +77,7 @@ export const ICON_PATHS: Record<string, string> = {
   heat: 'M4 20V10M9 20V4M14 20v-8M19 20V7M3 20h18',
   brushAdv: 'M18 3l3 3-9 9-3-3zM9 12l-4 4a2.8 2.8 0 0 0 0 4 2.8 2.8 0 0 0 4 0l4-4M14 7l3 3',
   // ---- toolbar (Bambu-like, bolder)
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
   addCube: 'M13 21 4 16.5v-9L12 3l8 4.5V12M4 7.5l8 4.5 8-4.5M12 12v9M18 15v6M15 18h6',
   addPlateB: 'M3 7h11M3 13h11M8.5 3v13M3 4.5A1.5 1.5 0 0 1 4.5 3h8A1.5 1.5 0 0 1 14 4.5V16M3 4.5V19a2 2 0 0 0 2 2h6M18 14v7M14.5 17.5h7',
   autoOrient: 'M12 3l2 3h-4zM12 21l-2-3h4zM3 12l3-2v4zM21 12l-3-2v4zM8 8h8v8H8z',

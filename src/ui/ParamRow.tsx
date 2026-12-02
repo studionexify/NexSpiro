@@ -7,6 +7,10 @@ let tipWarm = false;
 let coolTimer: ReturnType<typeof setTimeout> | undefined;
 import type { Config, ParamDef } from '../profiles/settings';
 import { Icon } from './icons';
+import STATUS from '../profiles/settingStatus.json';
+
+/** Settings NexSpiro registers but does not (fully) act on yet (docs/SETTINGS_COVERAGE.md): shown with a badge, never silently. */
+const STATUS_OF = STATUS as Record<string, 'ignored' | 'partial'>;
 
 /**
  * One settings row: a lock when the value is the system (preset) value, an orange revert
@@ -75,6 +79,7 @@ export function ParamRow({ def, value, baseValue, cfg, modified, onCommit, onRes
             onChange={(e) => (e.target.checked ? onCommit(nullable.inherited ?? def.def) : onReset())} onClick={(e) => e.stopPropagation()} />
         )}
         {def.label}
+        {STATUS_OF[def.key] && <span className={`st-badge ${STATUS_OF[def.key]}`} title={STATUS_OF[def.key] === 'ignored' ? 'Not applied yet: changing this does not change the G-code' : 'Partly applied: see docs/SETTINGS_COVERAGE.md'}>{STATUS_OF[def.key] === 'ignored' ? 'not applied' : 'partial'}</span>}
       </span>
       {marker}
       {control}
@@ -136,13 +141,14 @@ function TextArea({ value, def, disabled, onCommit }: { value: string; def: Para
  * A settings dialog body: page tabs on top (with a count of changed values), collapsible groups, rows.
  * Used by the filament and printer settings dialogs.
  */
-export function ParamPages({ params, pages, value, base, modified, onCommit, onReset, nullable, search }: {
+export function ParamPages({ params: allParams, pages, value, base, modified, onCommit, onReset, nullable, search }: {
   params: ParamDef[]; pages: readonly string[];
   value: (k: string) => Config[string] | undefined; base: (k: string) => Config[string] | undefined;
   modified: (k: string) => boolean; onCommit: (k: string, v: Config[string]) => void; onReset: (k: string) => void;
   nullable?: (k: string) => { inherited: Config[string] | undefined } | undefined;
   search?: string;
 }) {
+  const params = allParams.filter((p) => !p.hidden);
   const [page, setPage] = useState(pages[0]);
   const q = (search ?? '').trim().toLowerCase();
   const cfg: Config = {};

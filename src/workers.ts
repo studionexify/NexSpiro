@@ -7,7 +7,9 @@
 import slicerUrl from './engine/worker.ts?worker&url';
 import nestUrl from './engine/nestWorker.ts?worker&url';
 
-export const WORKERS = { slicer: slicerUrl, nest: nestUrl } as const;
+import shardUrl from './engine/shardWorker.ts?worker&url';
+
+export const WORKERS = { slicer: slicerUrl, nest: nestUrl, shard: shardUrl } as const;
 export type WorkerName = keyof typeof WORKERS;
 
 const blobs = new Map<WorkerName, string>();
@@ -41,6 +43,12 @@ export function preloadWorkers() {
   const run = () => { for (const n of Object.keys(WORKERS) as WorkerName[]) void preloadWorker(n); };
   const idle = (globalThis as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
   if (idle) idle(run, { timeout: 3000 }); else setTimeout(run, 1000);
+}
+
+/** URL a worker (or a worker's sub-worker) can start `name` from: the preloaded in-memory copy when there is one. */
+export function workerUrl(name: WorkerName): string {
+  void preloadWorker(name);
+  return blobs.get(name) ?? new URL(WORKERS[name], location.href).href;
 }
 
 export function startWorker(name: WorkerName): Worker {

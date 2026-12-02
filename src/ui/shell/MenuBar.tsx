@@ -1,4 +1,3 @@
-import { Live3DToggle } from '../Live3D';
 import { printerSwitchChoice, resetPrinterSwitchChoice } from '../ImportDialog';
 // Top menu bar (File / Edit / View / Add / Tools / Help) like a desktop app, plus the Preferences
 // dialog and the interface scale that keeps the layout fitting smaller windows.
@@ -18,12 +17,14 @@ import { Modal } from '../Modals';
 import { useSliced } from './FileMenu';
 import { PlateSelect } from './TopRight';
 import { Icon } from '../icons';
+import { detectDevice } from '../DeviceGate';
 
 interface Item { switch?: boolean; head?: string; keep?: boolean; label?: string; kbd?: string; onClick?: () => void; disabled?: boolean; checked?: boolean; sep?: true }
 
 /** Auto scale: shrink everything a little on smaller windows so the panels never collide. */
 function autoScale(w: number, h: number) {
-  if (w <= 1024) return 1; // tablet / phone: full-size touch targets, no shrinking
+  // tablets (landscape only): the whole UI scales with the screen so both side panels stay, just smaller
+  if (detectDevice() === 'tablet') return Math.max(0.62, Math.min(0.86, w / 1366));
   const fw = w >= 1760 ? 1 : w >= 1500 ? 0.92 : w >= 1320 ? 0.86 : 0.8;
   const fh = h >= 900 ? 1 : h >= 780 ? 0.92 : 0.85;
   return Math.min(fw, fh);
@@ -166,10 +167,21 @@ function Preferences({ onClose }: { onClose: () => void }) {
           </select>
         </label>
         <label className="row"><input type="checkbox" checked={showOverhangs} onChange={() => set({ showOverhangs: !showOverhangs })} />Highlight overhangs</label>
-        <div className="row" style={{ gap: 8 }}><span style={{ flex: 1 }}>Studio previews (Plantex, Lumonex, Flenex, Clickex)</span><Live3DToggle /></div>
         <PrinterSwitchReset />
       </div>
     </Modal>
+  );
+}
+
+/** Centre of the top bar: the project name and what is on the plate. Click to edit the name in Project info. */
+function ProjectTitle() {
+  const title = useStore((s) => s.project.title);
+  const n = useStore((s) => s.objects.length);
+  const set = useStore((s) => s.set);
+  return (
+    <button className="sh-ptitle" title="Project info" onClick={() => set({ workspace: 'project' })}>
+      <b>{title || 'Untitled project'}</b><span>{n ? `${n} object${n > 1 ? 's' : ''}` : 'empty plate'}</span><Icon name="edit" size={12} />
+    </button>
   );
 }
 
@@ -243,9 +255,10 @@ export function MenuBar() {
       ))}
       <span className="sh-div" />
       <button className="sh-ib" title="Import (Ctrl+I)" aria-label="Import" onClick={importDialog}><Icon name="download" size={15} /></button>
-      <button className="sh-ib" title="Undo (Ctrl+Z)" aria-label="Undo" disabled={!undoStack.length} onClick={undo}><Icon name="undo" size={15} /></button>
-      <button className="sh-ib" title="Redo (Ctrl+Y)" aria-label="Redo" disabled={!redoStack.length} onClick={redo}><Icon name="redo" size={15} /></button>
-      <span className="sh-div" />
+      {!is3d && <><button className="sh-ib" title="Undo (Ctrl+Z)" aria-label="Undo" disabled={!undoStack.length} onClick={undo}><Icon name="undo" size={15} /></button>
+      <button className="sh-ib" title="Redo (Ctrl+Y)" aria-label="Redo" disabled={!redoStack.length} onClick={redo}><Icon name="redo" size={15} /></button></>}
+      <span className="spacer" />
+      <ProjectTitle />
       <span className="spacer" />
       <button className="sh-ib" title="Search (Ctrl+K)" aria-label="Search" onClick={() => useUi.getState().set({ paletteOpen: true })}><Icon name="search" size={15} /></button>
       {is3d && <PlateSelect />}
@@ -265,7 +278,7 @@ function PrinterSwitchReset() {
   );
 }
 
-/** Tablets and phones (≤1024px or no hover-capable pointer) get one Menu button with a full-height sheet. */
+/** Tablets (≤1024px or no hover-capable pointer) get one Menu button with a full-height sheet. */
 function useCompactMenu() {
   const q = '(max-width: 1024px), (hover: none)';
   const [c, set] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(q).matches);

@@ -3,7 +3,7 @@
 Branch: `claude/funny-curie-fcqe37` (the spec's `core-v0.3` could not be pushed from this session). Tag `v0.2-final` marks the last v0.2 commit.
 
 ## Done
-- Plugins (Motionex, Patternex, Hanex, Bulnex, Plantex, Lumonex, Clickex, Flenex), Renex, the Advanced engine (Physics Core, Intent Cards, Zone Inspector, node graph), the BASIC/ADVANCED switch, Advanced paint, the Edges tool, "Toolpath view / Thick thread" quick preview, the "Wave area" preview and the plugin step/machine-sync prompts are removed from the build. Sources sit in `src/_removed/` and `tests/_removed/` (excluded from `tsc` and vitest) until you sign off, then they get deleted.
+- Plugins (Motionex, Patternex, Hanex, Bulnex, Plantex, Lumonex, Clickex, Flenex), Renex, the Advanced engine (Physics Core, Intent Cards, Zone Inspector, node graph), the BASIC/ADVANCED switch, Advanced paint, the Edges tool, "Toolpath view / Thick thread" quick preview, the "Wave area" preview and the plugin step/machine-sync prompts are removed from the build. Their sources have since been deleted (see CORE_BACKLOG).
 - Slicer (`engine/slicer.ts`): all plugin/advanced hooks cut. `SliceOptions.plugins/advanced`, `SliceOutput.pluginReports/advanced`, `stats.repeat` gone.
 - Printers: only **Bambu A1, Bambu P1S, Snapmaker U1, Elegoo Neptune 4 Max** load. All other vendor JSON + the old `printers.ts` are archived in `legacy/` (not loaded).
 - STEP/IGES import kept (worker moved to `src/io/cad/`) pending your decision.

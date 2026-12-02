@@ -24,7 +24,7 @@ const flat = (name, seen = new Set()) => {
 // matched sets for the four Core printers (0.20 mm Standard, PLA, 0.4 nozzle)
 const SETS = {
   'bbl-a1': { machine: 'Bambu Lab A1 0.4 nozzle', process: '0.20mm Standard @BBL A1', filament: 'Bambu PLA Basic @BBL A1' },
-  'bbl-p1s': { machine: 'Bambu Lab P1S 0.4 nozzle', process: '0.20mm Standard @BBL X1C', filament: 'Bambu PLA Basic @BBL P1S 0.4 nozzle' },
+  'bbl-p1s': { machine: 'Bambu Lab P1S 0.4 nozzle', process: '0.20mm Standard @BBL P1P', filament: 'Bambu PLA Basic @BBL P1P' },
   'snapmaker-u1': { machine: 'Snapmaker U1 (0.4 nozzle)', process: '0.20 Standard @Snapmaker U1 (0.4 nozzle)', filament: 'Generic PLA @U1 0.4 nozzle' },
   'elegoo-neptune4max': { machine: 'Elegoo Neptune 4 Max 0.4 nozzle', process: '0.20mm Standard @Elegoo N4Max 0.4 nozzle', filament: 'Elegoo PLA @EN4 Series' },
 };

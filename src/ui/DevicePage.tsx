@@ -339,7 +339,7 @@ function FanRow({ label, pct, online, onSet }: { label: string; pct?: number; on
   return (
     <div className="row" style={{ marginBottom: 6 }}>
       <span style={{ width: 64 }}>{label}</span>
-      <input type="range" min={0} max={100} step={10} disabled={!online} value={v} onChange={(e) => setV(+e.target.value)} onMouseUp={() => onSet(v)} onKeyUp={() => onSet(v)} style={{ flex: 1 }} aria-label={label} />
+      <input type="range" min={0} max={100} step={10} disabled={!online} value={v} onChange={(e) => setV(+e.target.value)} onPointerUp={() => onSet(v)} onKeyUp={() => onSet(v)} style={{ flex: 1 }} aria-label={label} />
       <span className="badge">{pct ?? v}%</span>
     </div>
   );

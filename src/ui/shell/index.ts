@@ -7,3 +7,4 @@ export { ActionDock } from './ActionDock';
 export { RightColumn } from './RightColumn';
 export { CommandPalette } from './CommandPalette';
 export { MenuBar } from './MenuBar';
+export { UndoPill, ModeSwitch } from './CanvasChrome';

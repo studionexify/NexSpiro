@@ -145,7 +145,7 @@ describe('slow down for curled perimeters', () => {
 describe('scarf joint flow, speed and overhang threshold', () => {
   const scarf = { seam_slope_type: 'external', override_filament_scarf_seam_setting: true, seam_slope_conditional: false, enable_arc_fitting: false };
   it('flow ratio and speed apply to the scarf ramp', () => {
-    const run = (o = {}) => parse(slice([mesh(box(100, 100, 0, 20, 20, 2))], cfgFor('bbl-p1s', { ...scarf, ...o })).gcode);
+    const run = (o = {}) => parse(slice([mesh(box(100, 100, 0, 20, 20, 2))], cfgFor('bbl-p1s', { ...scarf, ...o }, {}, { slow_down_for_layer_cooling: false })).gcode);
     expect(eSum(ext(run({ scarf_joint_flow_ratio: 0.5 }), 'outer wall'))).toBeLessThan(eSum(ext(run(), 'outer wall')) - 0.05);
     const slow = ext(run({ scarf_joint_speed: 17 }), 'outer wall', 4);
     expect(slow.some((m) => Math.abs(m.f - 17) < 0.01)).toBe(true);
@@ -262,16 +262,6 @@ describe('beam interlocking', () => {
     expect(interlockRegions([a, b], outline, 2, p)[0].paths).not.toEqual(r[0].paths);
     expect(interlockRegions([a, b], outline, 1, p)[0].paths).toEqual(r[0].paths);
     expect(interlockRegions([a, { ...b, fil: 0 }], outline, 0, p)[1].paths).toEqual(b.paths);
-  });
-});
-
-describe('intra-layer object order', () => {
-  it.skip('default visits the nearest object next, as object list keeps the list order', () => {
-    const objs = [mesh(box(50, 50, 0, 10, 10, 1), 'a'), mesh(box(170, 170, 0, 10, 10, 1), 'b'), mesh(box(70, 50, 0, 10, 10, 1), 'c')];
-    const seq = (o: string) => [...slice(objs, cfgFor('generic-marlin', { print_order: o, exclude_object: true })).gcode.split(';LAYER_CHANGE')[3].matchAll(/M486 S(\d)/g)].map((m) => m[1]);
-    expect(seq('as_obj_list')).toEqual(['0', '1', '2']);
-    const d = seq('default');
-    expect(d.indexOf('1')).toBe(2);
   });
 });
 

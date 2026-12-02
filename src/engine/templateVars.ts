@@ -35,7 +35,17 @@ export interface TemplateExtra {
 }
 
 /** The variables every template sees: the config, per-filament vectors and the printer's bed. */
+// One slice never changes its config or filament slots, so the (large) variable table is built once per pair
+// instead of once per layer-change / toolchange template. Callers copy it before adding their own values.
+const baseCache = new WeakMap<Config, WeakMap<FilamentSlot[], Record<string, PPValue>>>();
 export function baseTemplateVars(cfg: Config, filaments: FilamentSlot[]): Record<string, PPValue> {
+  let m = baseCache.get(cfg);
+  if (!m) baseCache.set(cfg, (m = new WeakMap()));
+  let v = m.get(filaments);
+  if (!v) m.set(filaments, (v = buildBaseTemplateVars(cfg, filaments)));
+  return v;
+}
+function buildBaseTemplateVars(cfg: Config, filaments: FilamentSlot[]): Record<string, PPValue> {
   const v: Record<string, PPValue> = {};
   for (const [k, x] of Object.entries(cfg)) if (typeof x === 'number' || typeof x === 'string' || typeof x === 'boolean') v[k] = x;
   const fils = filaments.length ? filaments : [];
@@ -164,7 +174,8 @@ const per0 = (filaments: FilamentSlot[], x: number): number[] => (filaments.leng
 /** Expands a vendor template (unescaped as the slicers do when they load a profile). */
 export function renderVendor(tpl: string, cfg: Config, filaments: FilamentSlot[], extra: TemplateExtra = {}, what = 'G-code template'): string {
   if (!tpl) return '';
-  const vars: Record<string, PPValue | undefined> = { ...baseTemplateVars(cfg, filaments) };
+  // layered on the cached base table instead of copying its few hundred entries for every template (a lookup falls through)
+  const vars: Record<string, PPValue | undefined> = Object.create(baseTemplateVars(cfg, filaments));
   for (const [k, x] of Object.entries(extra)) if (x !== undefined) vars[k] = x;
   // filament change: the filaments' ids and their extrusion feedrates (OrcaSlicer: 60 × max volumetric speed / area)
   if (typeof extra.next_extruder === 'number' || typeof extra.next_extruder === 'string') {

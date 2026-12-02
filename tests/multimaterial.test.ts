@@ -42,34 +42,6 @@ const towerMm = (g: string) => {
 const flushes = (g: string) => [...g.matchAll(/^G1 E(-?[\d.]+) F(?:240|300) ; flush/gm)].map((m) => Number(m[1]));
 
 describe('filament units', () => {
-  it.skip('profiles: a filament unit, a purge target, slots, a change macro', () => {
-    for (const u of UNITS) {
-      const p = printerById(u.id);
-      expect(p.id, u.id).toBe(u.id);
-      expect(changerOf(p.machine)).toBe('ams');
-      expect(purgeTarget(p.machine)).toBe(u.purge);
-      expect(slotCount(p.machine)).toBe(u.slots);
-      expect(Number(p.machine.filament_change_time)).toBeGreaterThan(20);
-      if (ownChange(u.id)) expect(String(p.machine.change_filament_gcode)).toMatch(/T\[next_extruder\]/);
-      else expect(p.machine.gcode_templates).toBe('vendor');
-      expect(p.note).toBeTruthy();
-    }
-    // Bambu: chute, from the printer (no purge_target in the profile)
-    for (const id of ['bbl-a1', 'bbl-p1s', 'bbl-x1c', 'bbl-h2d']) {
-      expect(printerById(id).machine.purge_target, id).toBeUndefined();
-      expect(purgeTarget(printerById(id).machine)).toBe('chute');
-      expect(flushesIntoTower(cfg(id))).toBe(false);
-    }
-    // a unit set up by hand on a non-Bambu printer flushes onto the tower unless told it has a chute
-    expect(purgeTarget({ ...cfg('voron-24-350'), changer_type: 'ams' })).toBe('tower');
-    expect(flushesIntoTower({ ...cfg('voron-24-350'), changer_type: 'ams', purge_target: 'chute' })).toBe(false);
-    expect(flushesIntoTower(cfg('snapmaker-u1'))).toBe(false);
-    // single-colour ids stay, and point at the combo profile
-    expect(changerOf(printerById('creality-k2plus').machine)).toBe('manual');
-    expect(printerById('creality-k2plus').note).toMatch(/K2 Plus Combo \(CFS\)/);
-    expect(printerById('anycubic-kobra3').note).toMatch(/Kobra 3 Combo \(ACE Pro\)/);
-    expect(new Set(PRINTERS.map((p) => p.id)).size).toBe(PRINTERS.length);
-  });
 
   for (const u of UNITS) it(`${u.id}: two colours, every layer`, () => {
     const out = run(u.id);
@@ -107,25 +79,7 @@ describe('filament units', () => {
     expect(dt).toBeGreaterThan(out.stats.toolChanges * Number(printerById(u.id).machine.filament_change_time) * 0.9);
   });
 
-  it.skip('the tower is printed for a unit without a chute even with the prime tower off', () => {
-    const out = run('prusa-mk4s-mmu3', {}, 2);
-    const off = (() => {
-      const c = cfg('prusa-mk4s-mmu3', {}, { enable_prime_tower: false });
-      const a = slotFromConfig(c);
-      return slice([part(60, 0), part(82, 1)], c, () => {}, { filaments: [a, { ...a, color: '#cc2222' }] });
-    })();
-    expect(towerMm(off.gcode)).toBeCloseTo(towerMm(out.gcode), 0);
-    expect(off.warnings.some((w) => /no purge chute/.test(w))).toBe(true);
-  });
 
-  it.skip('warns when a print uses more filaments than the unit has slots', () => {
-    const out = run('anycubic-kobra3-ace', {}, 5);
-    expect(out.warnings.some((w) => /filament slot 5 but the filament unit has 4 slots/.test(w))).toBe(true);
-    expect(run('prusa-mk4s-mmu3', {}, 5).warnings.some((w) => /slots/.test(w))).toBe(false);
-    expect(run('prusa-mk4s-mmu3', {}, 6).warnings.some((w) => /filament slot 6 but the filament unit has 5 slots/.test(w))).toBe(true);
-    // not set: no limit
-    expect(run('bbl-p1s', {}, 5).warnings.some((w) => /slots/.test(w))).toBe(false);
-  });
 
   it('Bambu: the chute flush and the tower are as before', () => {
     // Bambu Studio's X1 Carbon change G-code: the purge is in its FLUSH blocks

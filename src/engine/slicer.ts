@@ -33,7 +33,7 @@ import { smoothOverhangRuns } from './overhangRuns';
 import type { ExPolygon, FeatureType, FilamentSlot, MeshInput, PartInput, Paths, Polyline2, SliceOptions, SliceOutput } from './types';
 import { pushAll } from './util';
 import { checkInputs } from './validate';
-import { calibTopOrder, combinedTowerHeights, coneBody, farthestPoint, loadUnloadFlush, minimalPurge, mmuLoad, mmuUnload, multitoolRam, multitoolRamming, rotatePathsAbout, rotatorAbout, towerBandsPerLayer, towerTuning, type TowerCtx } from './wipeTower';
+import { calibTopOrder, combinedTowerHeights, coneBody, farthestPoint, loadUnloadFlush, minimalPurge, multitoolRam, multitoolRamming, rotatePathsAbout, rotatorAbout, towerBandsPerLayer, towerTuning, type TowerCtx } from './wipeTower';
 
 export type ProgressFn = (stage: string, pct: number) => void;
 
@@ -242,6 +242,9 @@ export function slotFromConfig(cfg: Config): FilamentSlot {
   };
 }
 
+/** One layer of stage 4 (perimeters): what the later stages read. Plain data, so it crosses a thread boundary. */
+export interface PerimeterLayer { islands: Island[]; inners: Paths[]; finners: Map<number, Paths>[]; depths: number[] }
+export class PerimeterShardDone extends Error {}
 interface Island { obj: number; fil: number; ex: ExPolygon; walls: IslandWalls; /** Subdivided mix: slot of each pass, bottom → top (the last is `fil`). */ sub?: number[] }
 interface Regions {
   top: Paths; bottom: Paths; bridge: Paths; solid: Paths; sparse: Paths;
@@ -548,7 +551,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
   const filInner: Map<number, Paths>[][] = []; // [layer][obj] fil -> inner
   /** Total wall thickness of an object at a layer (for vertical shells). */
   const wallDepth: number[][] = [];
-  for (let i = 0; i < N; i++) {
+  const perimeterLayer = (i: number): PerimeterLayer => {
     const h = hs[i];
     const islands: Island[] = [];
     const inners: Paths[] = [];
@@ -606,12 +609,20 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       inners.push(union(objInner));
       finners.push(objMap);
     }
-    layerIslands.push(islands);
-    layerInner.push(inners);
-    filInner.push(finners);
-    wallDepth.push(depths);
+    return { islands, inners, finners, depths };
+  };
+  const pOpt = opts.perimeters;
+  const pFrom = pOpt?.shard ? Math.floor((N * pOpt.shard[0]) / pOpt.shard[1]) : 0, pTo = pOpt?.shard ? Math.floor((N * (pOpt.shard[0] + 1)) / pOpt.shard[1]) : N;
+  for (let i = 0; i < N; i++) {
+    // parallel slicing: layers computed by other threads come in ready-made, a shard only does its own range
+    const r = pOpt?.results ? pOpt.results[i] : i >= pFrom && i < pTo ? perimeterLayer(i) : { islands: [], inners: [], finners: [], depths: [] };
+    layerIslands.push(r.islands);
+    layerInner.push(r.inners);
+    filInner.push(r.finners);
+    wallDepth.push(r.depths);
     if (i % 10 === 0) progress('Generating perimeters', 0.2 + 0.15 * (i / N));
   }
+  if (pOpt?.capture) { pOpt.capture({ layers: layerIslands.slice(pFrom, pTo).map((islands, k) => ({ islands, inners: layerInner[pFrom + k], finners: filInner[pFrom + k], depths: wallDepth[pFrom + k] })), warnings: [...warnings] }); throw new PerimeterShardDone(); }
 
   // ---------- stage 5: region classification (per object)
   progress('Classifying surfaces', 0.36);
@@ -703,7 +714,14 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       }
       if (density >= 0.999 || (!vase && extraSolid(i - objStart + 1))) { solid = union([...solid, ...sparse]); sparse = []; }
       else if (onum(o, i, 'minimum_sparse_infill_area') > 0 && sparse.length) {
-        const small = toExPolygons(sparse).filter((e) => area(e.contour) + e.holes.reduce((s2, hh) => s2 + area(hh), 0) < onum(o, i, 'minimum_sparse_infill_area'));
+        // Orca-matched profiles: the area tested is the sparse region grown into the walls by the infill/wall overlap (measured: an 8 mm
+        // cylinder with 3 walls, 23.7 mm2 inside, stays sparse against a 25 mm2 limit)
+        const grow = cfg.orca_internal_bridges === true ? Math.max(0, onum(o, i, 'infill_wall_overlap')) / 100 * olw(o, i, 'inner_wall_line_width') : 0;
+        const areaOf = (e: ReturnType<typeof toExPolygons>[number]) => {
+          if (grow <= 0) return area(e.contour) + e.holes.reduce((s2, hh) => s2 + area(hh), 0);
+          return offset(exToPaths(e), grow, 'round').reduce((s2, p) => s2 + area(p), 0);
+        };
+        const small = toExPolygons(sparse).filter((e) => areaOf(e) < onum(o, i, 'minimum_sparse_infill_area'));
         if (small.length) {
           const sp = small.flatMap(exToPaths);
           solid = union([...solid, ...sp]);
@@ -738,9 +756,11 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       }
       // internal bridges (OrcaSlicer): solid infill over sparse infill. With "Filter" they are left to the floating
       // vertical shell detection while that is on (Bambu Studio behaviour); otherwise they get their own line type.
+      // `orca_internal_bridges` (set by the Orca profile base, not a user setting) follows OrcaSlicer 2.3.2 instead:
+      // its output has one internal bridge layer under the top shell even with "Filter" (docs/PARITY_TABLE.md).
       let ibridge: Paths = [];
       const ibFilter = ostr(o, i, 'dont_filter_internal_bridges') || 'disabled';
-      if (!vase && i > objStart && (ibFilter !== 'disabled' || !obool(o, i, 'detect_floating_vertical_shell'))) {
+      if (!vase && i > objStart && (ibFilter !== 'disabled' || !obool(o, i, 'detect_floating_vertical_shell') || cfg.orca_internal_bridges === true)) {
         const prev = regions[i - 1]?.[o];
         if (prev?.sparse.length) {
           ibridge = clean(internalBridges(union([...solid, ...floating]), prev.sparse, ibFilter, sw));
@@ -1052,7 +1072,8 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
     const w = lw0('initial_layer_line_width');
     const s = spacingOf(w, h0);
     let brimType = raftN ? 'no_brim' : str('brim_type');
-    const bw = num('brim_width'), gap = num('brim_object_gap');
+    let bw = num('brim_width');
+    const gap = num('brim_object_gap');
     // the bed, less half a line: brim and skirt lines past it would be printed off the edge of the plate
     const bedIn = [rectPath(w / 2, w / 2, num('bed_x') - w / 2, num('bed_y') - w / 2)];
     const offBed = (loops: PathItem[]) => loops.some((l) => { for (let k = 0; k < l.pts.length; k += 2) if (l.pts[k] < w / 2 - 1e-3 || l.pts[k + 1] < w / 2 - 1e-3 || l.pts[k] > num('bed_x') - w / 2 + 1e-3 || l.pts[k + 1] > num('bed_y') - w / 2 + 1e-3) return true; return false; });
@@ -1067,6 +1088,9 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
         const minDim = Math.min(b.maxX - b.minX, b.maxY - b.minY) / SCALE;
         const height = objLast[o] >= 0 ? zs[objLast[o]] - shift : maxZ;
         type = isFinite(minDim) && (height / Math.max(minDim, 0.1) > 3 || minDim < 6) ? 'outer_only' : 'no_brim';
+        // Orca-matched profiles: the auto brim of a slender part is wider than the profile's brim_width (measured on the 8 mm x 140 mm tower
+        // of four printers: 16-20 loops out to about 7.56 mm (the one width that fits all three line-width and layer-height combinations), whatever brim_width says)
+        if (type === 'outer_only' && cfg.orca_internal_bridges === true) bw = Math.max(bw, 7.56);
       }
       const out: PathItem[] = [];
       if (type === 'no_brim' || bw <= 0 || !paths.length) return out;
@@ -1146,6 +1170,16 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       const bases: { base: Paths; owner?: number }[] = perObj
         ? meshes.map((_, o) => ({ base: union([...(objSlices[o][objStart] ?? []), ...(o === 0 ? extra : [])]), owner: o })).filter((b) => b.base.length)
         : [{ base: union([...layerSlices[objStart], ...extra]) }];
+      if (!perObj && cfg.orca_internal_bridges === true && bases[0].base.length) {
+        // Orca-matched profiles (measured: three separate bodies get one 144 mm loop, the rounded outline of their convex hull)
+        const P = bases[0].base.flatMap((q) => q.map((pt) => [pt.X, pt.Y] as [number, number])).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        const cr = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+        const lo: [number, number][] = [], hi: [number, number][] = [];
+        for (const q of P) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+        for (let k = P.length - 1; k >= 0; k--) { const q = P[k]; while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+        const hull = lo.slice(0, -1).concat(hi.slice(0, -1));
+        if (hull.length >= 3) bases[0].base = [hull.map(([X, Y]) => ({ X, Y }))];
+      }
       // skirt minimum extrusion length: more loops until the skirt pushes at least this much filament
       const minFil = Math.max(0, num('min_skirt_length'));
       const fd = filaments[0]?.diameter || 1.75, filPerMm = ((w > h0 ? (w - h0) * h0 + Math.PI * (h0 / 2) ** 2 : w * h0) * (filaments[0]?.flowRatio || 1)) / (Math.PI * (fd / 2) ** 2);
@@ -1449,9 +1483,10 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
         const fw = cfg.use_firmware_retraction === true;
         const before = fw ? 0 : Math.max(0, Math.min(1, tnum('retract_before_wipe') / 100));
         const after = fw ? 1 : Math.max(0, Math.min(1 - before, tnum('retract_after_wipe') / 100));
-        if (before > 0) ops.push({ k: 'retract', len: retractLen * before, speed: retractSpeed });
-        const rest = retractLen * (1 - before - after);
-        // walk back along the trail
+        let rest = retractLen * (1 - before - after);
+        let beforeLen = retractLen * before;
+        const orcaWipe = cfg.orca_internal_bridges === true && !fw;
+        // walk back along the trail (Orca-matched profiles stop at the last whole segment when the next would be cut to less than half)
         const pts: number[] = [];
         let left = wipeLen, cx = px, cy = py;
         for (let k = wipeTrail.length - (wipeShifted ? 2 : 4); k >= 0 && left > 1e-6; k -= 2) {
@@ -1459,13 +1494,22 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
           const seg = Math.hypot(nx - cx, ny - cy);
           if (seg < 1e-6) continue;
           const t = Math.min(1, left / seg);
+          if (orcaWipe && t < 0.5 && pts.length) break;
           cx = cx + (nx - cx) * t; cy = cy + (ny - cy) * t;
           pts.push(cx, cy);
           left -= seg * t;
         }
-        const total = wipeLen - left;
+        let total = wipeLen - left;
+        if (orcaWipe) { total = 0; for (let k = 0; k < pts.length; k += 2) total += Math.hypot(pts[k] - (k ? pts[k - 2] : px), pts[k + 1] - (k ? pts[k - 1] : py)); }
         // role based wipe speed: wipe at the speed of the line just printed
         const ws = bool('role_based_wipe_speed') && lastPrinted ? speedFor(lastPrinted, i) : travelSpeed * Math.max(0.01, num('wipe_speed') / 100);
+        // Orca-matched profiles (measured): the nozzle pulls filament back only while it moves, at the retraction speed, so a wipe of L mm at
+        // speed v takes back at most L * retraction_speed / v; whatever does not fit is retracted standing still before the wipe starts
+        if (orcaWipe) {
+          const fit = ws > 0 ? Math.min(rest, total * retractSpeed / ws) : 0;
+          beforeLen += rest - fit; rest = fit;
+        }
+        if (beforeLen > 0) ops.push({ k: 'retract', len: beforeLen, speed: retractSpeed });
         let done = 0;
         for (let k = 0; k < pts.length; k += 2) {
           const seg = Math.hypot(pts[k] - (k ? pts[k - 2] : px), pts[k + 1] - (k ? pts[k - 1] : py));
@@ -1661,7 +1705,8 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
     // --- items of this layer, grouped by filament (walls / fills of each island; support; flush candidates)
     interface IslandJob { isl: Island; fills: PathItem[]; wallFil: number; gapFil: number; inside?: (x: number, y: number) => boolean }
     const jobsByObj = new Map<number, IslandJob[]>();
-    const lowerSupport = i > objStart ? objSlices.map((sl) => sl[i - 1]) : null;
+    // Orca-matched profiles: the layer above the first is judged against the first layer's outline before elephant foot compensation
+    const lowerSupport = i > objStart ? objSlices.map((sl) => (cfg.orca_internal_bridges === true && i === objStart + 1 && rawFirstLayer.get(sl)) || sl[i - 1]) : null;
     const overhangRings = new Map<string, ((x: number, y: number) => boolean)[]>(); // per object & line width, this layer
     for (const o of objs) {
       const objIslands = layerIslands[i].filter((s) => s.obj === o);
@@ -1694,21 +1739,33 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       for (const fil of new Set(objIslands.map((s) => s.fil))) {
         const fInner = filInner[i][o].get(fil) ?? [];
         const clipLimit = new Map<number, Paths>(); // the same fill limit is asked for by many regions of one layer
-        const clipTo = (r: Paths, w: number, ovMm?: number) => {
+        const clipTo = (r: Paths, w: number, ovMm?: number, grow?: number) => {
           if (!r.length || !fInner.length) return [];
-          const d = -(w / 2) + (ovMm ?? overlap * w);
+          const d = grow !== undefined ? grow : -(w / 2) + (ovMm ?? overlap * w);
           let lim = clipLimit.get(d);
           if (!lim) { lim = offset(fInner, d); clipLimit.set(d, lim); }
           return intersection(r, lim);
         };
+        const orcaFill = cfg.orca_internal_bridges === true;
+        // growth (mm) of the fill limit for top surfaces: innermost wall spacing / 2 minus the overlap
+        const orcaTopGrow = (ov: number) => {
+          const walls = Math.round(onum(o, i, 'wall_loops'));
+          const oneWall = walls <= 1 || ((ostr(o, i, 'top_one_wall_type') === 'all_top' || ostr(o, i, 'top_one_wall_type') === 'topmost') && walls > 1);
+          return spacingOf(olw(o, i, oneWall ? 'outer_wall_line_width' : 'inner_wall_line_width'), h) / 2 - ov;
+        };
         const fills: PathItem[] = [];
         const add = (polys: Polyline2[], feature: FeatureType, width: number, flow = 1, extra: Partial<PathItem> = {}) => {
-          for (const p of polys) fills.push({ ...p, pts: simplify(p.pts, resolution, p.closed), feature, width, flow, ...extra });
+          for (const p of polys) fills.push({ ...p, pts: simplify(p.pts, resolution, p.closed), feature, width, flow: p.flowMul ? flow * p.flowMul : flow, ...extra });
         };
         const solidFil = featFil(o, i, 'solid', fil), sparseFil = featFil(o, i, 'sparse', fil);
         const surface = (r: Paths, pattern: string, w: number, feature: FeatureType, density = 1, extra: Partial<PathItem> = {}, dirs?: [number, number]) => {
           const topBot = feature === 'top_surface' || feature === 'bottom_surface';
-          const reg = clipTo(r, w, topBot ? tbOv : undefined);
+          // Orca 2.3.2 top surfaces: line centres stop at the innermost wall's centreline plus the top/bottom overlap (measured on 4 printers)
+          const topGrow = orcaFill && feature === 'top_surface' && tbOv !== undefined ? orcaTopGrow(tbOv) : undefined;
+          // the top area ends at the inner wall's edge: let it reach into the wall ring by the same amount
+          const rIn = topGrow !== undefined && topGrow > 0 && fInner.length && r.length
+            ? union(r, intersection(offset(r, topGrow + 0.01), difference(offset(fInner, topGrow), fInner))) : r;
+          const reg = clipTo(rIn, w, topBot ? tbOv : undefined, topGrow);
           if (!reg.length) return;
           const s = spacingOf(w, h) / Math.max(0.01, Math.min(1, density));
           // centre-based top / bottom patterns: centre (surface / model / assembly) and fill order (outward / inward)
@@ -1730,7 +1787,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
           // monotonic line travel extend: each line is approached from inside the wall
           const ext = (pattern === 'monotonic' || pattern === 'monotonicline') ? (onum(o, i, 'monotonic_travel_into_wall') / 100) * w : 0;
           const [a1, a2] = dirs ?? [solidA, solidD];
-          add(surfaceFill(reg, pattern, s, a1, a2), feature, w, 1, { fil: solidFil, ...(ext > 0 ? { leadIn: ext } : {}), ...extra });
+          add(surfaceFill(reg, pattern, s, a1, a2, orcaFill, orcaFill && feature === 'top_surface' ? 0.5 : 0), feature, w, 1, { fil: solidFil, ...(ext > 0 ? { leadIn: ext } : {}), ...extra });
         };
         /** Internal solid: narrow areas get concentric loops instead of short zig-zags. */
         const solidFill = (r: Paths, pattern: string, w: number, extra: Partial<PathItem> = {}, density = 1) => {
@@ -1744,7 +1801,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
             wide = keep;
             if (narrow.length) add(concentricFill(narrow, s, w / 2), 'internal_solid_infill', w, 1, { fil: solidFil, ...extra });
           }
-          if (wide.length) add(surfaceFill(wide, pattern, s, solidA, solidD), 'internal_solid_infill', w, 1, { fil: solidFil, ...extra });
+          if (wide.length) add(surfaceFill(wide, pattern, s, solidA, solidD, orcaFill), 'internal_solid_infill', w, 1, { fil: solidFil, ...extra });
         };
         surface(rg.bottom, ostr(o, i, 'bottom_surface_pattern'), i === 0 ? wb : sw, 'bottom_surface', onum(o, i, 'bottom_surface_density') / 100 || 1, {}, botDirs);
         const autoBridge = (ex: ExPolygon) => { const b = bounds([ex.contour]); return (b.maxX - b.minX) > (b.maxY - b.minY) ? 90 : 0; };
@@ -1769,7 +1826,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
           for (const ex of toExPolygons(clipTo(paths, sw))) {
             const ang = bridgeAngle(onum(o, i, 'internal_bridge_angle'), autoBridge(ex), relBridge, modelRot) + (cross ? 90 : 0);
             const ibw = ibThick ? nozzle : sw;
-            add(linesFill(exToPaths(ex), (ibThick ? nozzle : spacingOf(sw, h)) / ibd, ang), 'internal_bridge', ibw, Number(ocf.internal_bridge_flow ?? 1) || 1,
+            add(linesFill(exToPaths(ex), (ibThick ? nozzle + (cfg.orca_internal_bridges === true ? 0.05 : 0) : spacingOf(sw, h)) / ibd, ang, false, 0, cfg.orca_internal_bridges === true), 'internal_bridge', ibw, Number(ocf.internal_bridge_flow ?? 1) || 1,
               { fil: solidFil, ...(ibFan >= 0 ? { fanSet: ibFan } : { fanMin: bridgeFan }) });
           }
         };
@@ -1819,7 +1876,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
             lines = inFrame(reg, c ? c[0] : 0, c && separated ? c[1] : 0, mirror, (r) => {
               if (EXTRA_SPARSE.has(p)) return extraSparseFill(r, p, sp, i, zTop, a, ocf, sparseTpl !== null);
               if (p === 'gyroid' && ocf.gyroid_optimized === true) return gyroidFill(r, sp, zTop, gyroidZFactor(d, spw, h));
-              const out = sparseFill(r, p, spw, d, L, zTop, a);
+              const out = sparseFill(r, p, spw, d, L, zTop, a, cfg.orca_internal_bridges === true, h);
               if (p === '3dhoneycomb' && ocf.infill_complete_top === true && i > objStart) pushAll(out, honeycombTops(r, sp, zTop, zs[i - 1], a));
               return out;
             });
@@ -1901,15 +1958,11 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       if (absorbed > 0 && curTool >= 0) flushVol = Math.max(0, flushVol - absorbed);
       // no chute: the tower band printed right after the change takes the flush, the change G-code purges nothing
       const flushLen = towerFlush && towerActive ? 0 : (flushVol || 0) / (Math.PI * (fl.diameter / 2) ** 2);
-      // the tower takes the old filament first: the MMU unload (ramming, cooling tube, parking) or a tool changer's ramming
-      let ramDepth = 0, unloaded = false;
+      // the tower takes the old filament first: a tool changer's ramming
+      let ramDepth = 0;
       const towerSeq = towerActive && curTool >= 0 && !priming;
       if (towerSeq && tune.wallFilament >= 0 && curTool === tune.wallFilament) towerOutline();
-      if (towerSeq && hasAms && !toolChanger && towerFlush && bool('enable_filament_ramming')) {
-        const c = bandCtx(bandsDone, filaments[curTool]?.settings);
-        const u = mmuUnload(c, c.xl + c.w, c.y0);
-        if (u.ops.length) { runTowerOps(u.ops); ramDepth = u.depth; unloaded = true; retracted = true; pendingDeretract = 0; }
-      } else if (towerSeq && toolChanger) {
+      if (towerSeq && toolChanger) {
         const r = multitoolRamming(filaments[curTool]?.settings, cfg);
         if (r) { const c = bandCtx(bandsDone, filaments[curTool]?.settings); const m = multitoolRam(c, r, c.xl, c.y0); runTowerOps(m.ops); ramDepth = m.depth; }
       }
@@ -1964,12 +2017,6 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       wipeTrail = [];
       const wasFirst = curTool === -1;
       curTool = next;
-      // MMU: load the new filament back to the nozzle over the band
-      if (unloaded) {
-        const c = bandCtx(bandsDone, fl.settings);
-        const ld = mmuLoad(c, c.xl + c.w, c.y0 + ramDepth + c.w);
-        if (ld.length) { retracted = false; pendingDeretract = null; runTowerOps(ld); }
-      }
       // wait for temperature on wipe tower: a filament with another temperature heats up over the tower
       const newT = Math.round(i === 0 ? fl.nozzleTempInitial : fl.nozzleTemp);
       if (bool('wait_for_temp_on_wipe_tower') && towerActive && !wasFirst && !priming && newT > 0 && newT !== Math.round(i === 0 ? filaments[prev].nozzleTempInitial : filaments[prev].nozzleTemp)) {
@@ -2004,12 +2051,29 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       } else if (far) {
         retract();
         travel(far[0], far[1], 'travel', curZ);
-      }
-      ops.push({ k: 'raw', text: vendorTpl ? renderVendor(timelapse, cfg, filaments, {
+      } else if (cfg.orca_internal_bridges === true) retract(); // Orca-matched profiles: the retraction wipe runs before the park move, not from the parking spot
+      const lapseText = vendorTpl ? renderVendor(timelapse, cfg, filaments, {
         ...(far ? { timelapse_pos_x: Math.round(far[0]), timelapse_pos_y: Math.round(far[1]), has_timelapse_safe_pos: true } : {}), farthest_point_timelapse_enabled: !!far,
         layer_num: i, layer_z: zTop, max_layer_z: Math.max(maxPrinted, zTop - h), timelapse_type: smoothLapse ? 1 : 0, spiral_mode: vase,
         in_head_wrap_detect_zone: inHeadWrapZone(), total_layer_count: N, ...firstLayerVars(),
-      }, 'Time lapse G-code') : timelapse });
+      }, 'Time lapse G-code') : timelapse;
+      let lapseTime: number | undefined;
+      if (cfg.orca_internal_bridges === true && !isNaN(px)) {
+        // Orca-matched profiles: the park moves of the snapshot code (and the way back) count in the layer time like any other move
+        let lx = px, ly = py, lf = travelSpeed * 60, tt = 0;
+        for (const ln of lapseText.split('\n')) {
+          const m = /^\s*G[01]\s/.exec(ln); if (!m) continue;
+          const code = ln.split(';')[0];
+          const gx = /\bX(-?[\d.]+)/.exec(code), gy = /\bY(-?[\d.]+)/.exec(code), gf = /\bF([\d.]+)/.exec(code);
+          if (gf) lf = Number(gf[1]);
+          if (!gx && !gy) continue;
+          const nx = gx ? Number(gx[1]) : lx, ny = gy ? Number(gy[1]) : ly;
+          tt += Math.hypot(nx - lx, ny - ly) / Math.max(1, lf / 60); lx = nx; ly = ny;
+        }
+        tt += Math.hypot(px - lx, py - ly) / Math.max(1, travelSpeed);
+        lapseTime = tt;
+      }
+      ops.push({ k: 'raw', text: lapseText, ...(lapseTime !== undefined ? { time: lapseTime } : {}) });
     }
 
     // order filaments: current first
@@ -2242,8 +2306,22 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       // rings are nested (each contains the previous), so they are made only when a point is found outside the smaller ones
       let rings = overhangRings.get(rkey);
       if (!rings) { rings = []; overhangRings.set(rkey, rings); }
-      const ringAt = (b: number) => (rings![b] ??= insideTester(offset(lower, (levels[b] - 0.5) * w)));
-      const pts = item.pts, n = pts.length / 2;
+      // Orca-matched profiles: overhang degrees (feature, speed, fan) count from 0.1 mm beyond the lower layer's edge (set by measurement: a
+      // 46 degree curved wall, 0.22 mm offset per layer, is no overhang at all in the reference)
+      const ovhT = cfg.orca_internal_bridges === true ? 0.1 : 0;
+      const ringAt = (b: number) => (rings![b] ??= insideTester(offset(lower, (levels[b] - 0.5) * w + ovhT)));
+      // Orca-matched profiles: long segments are tested piece by piece (a straight wall that leaves its support half way is split there)
+      let pts = item.pts;
+      if (cfg.orca_internal_bridges === true && !item.feats) {
+        const rs: number[] = [pts[0], pts[1]];
+        for (let k = 1; k < pts.length / 2; k++) {
+          const ax = pts[k * 2 - 2], ay = pts[k * 2 - 1], bx = pts[k * 2], by = pts[k * 2 + 1], dl = Math.hypot(bx - ax, by - ay), m = Math.ceil(dl / 1.5);
+          for (let q = 1; q < m; q++) rs.push(ax + ((bx - ax) * q) / m, ay + ((by - ay) * q) / m);
+          rs.push(bx, by);
+        }
+        if (rs.length > pts.length) pts = rs;
+      }
+      const n = pts.length / 2;
       const feats: FeatureType[] = new Array(n).fill(item.feature);
       const speeds: number[] = new Array(n).fill(0);
       const fans: number[] = new Array(n).fill(0);
@@ -2271,7 +2349,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       }
       if (!any && !fans.some((f) => f > 0)) return item;
       smoothOverhangRuns(pts, item.closed, feats, speeds, fans, Math.max(4, 8 * w));
-      return { ...item, feats, speeds, fans };
+      return { ...item, pts, feats, speeds, fans };
     }
     /** Curled perimeter grids: overhang wall points of the layer below (read) and of this layer (written). */
     function curledAt(o: number, i2: number, w: number) {

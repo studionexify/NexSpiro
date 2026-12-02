@@ -10,8 +10,10 @@ import { slice, slotFromConfig } from '../../src/engine/slicer';
 import { weld } from '../../src/engine/mesh';
 import { resolveConfig } from '../../src/profiles/resolve';
 import { box, cylinder, tee } from '../fixtures';
+import { profileFlags } from '../../src/profiles/resolve';
 
-const FILE = new URL('./core-snapshot.json', import.meta.url);
+// two snapshots: the engine on the pre-parity defaults (core-snapshot.json, the v0.2 guard) and on what the app ships (core-snapshot.orca.json: Orca's 0.20 Standard values)
+const FILES = { legacy: new URL('./core-snapshot.json', import.meta.url), orca: new URL('./core-snapshot.orca.json', import.meta.url) };
 const PRINTERS = ['bbl-a1', 'bbl-p1s', 'snapmaker-u1', 'elegoo-neptune4max'];
 const MODELS: Record<string, () => Float32Array> = {
   cube: () => box(110, 110, 0, 20, 20, 20),
@@ -26,10 +28,12 @@ function run(printerId: string, model: string): string {
   return createHash('sha256').update(strip(out.gcode)).digest('hex');
 }
 
-describe('core snapshot (byte-identical G-code on the 4 target machines)', () => {
+for (const mode of ['legacy', 'orca'] as const) describe(`core snapshot, ${mode} defaults (byte-identical G-code on the 4 target machines)`, () => {
+  const FILE = FILES[mode];
   const current: Record<string, string> = {};
   for (const p of PRINTERS) for (const m of Object.keys(MODELS)) {
     it(`${p} / ${m}`, () => {
+      profileFlags.orcaBase = mode === 'orca';
       const h = run(p, m);
       current[`${p}/${m}`] = h;
       if (process.env.UPDATE_CORE_SNAPSHOT || !existsSync(FILE)) return;

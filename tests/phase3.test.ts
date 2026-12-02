@@ -5,8 +5,8 @@ import { resolveConfig } from '../src/profiles/resolve';
 import { FEATURE_ORDER, type MeshInput } from '../src/engine/types';
 import { box, cylinder } from './fixtures';
 
-const cfgFor = (printerId: string, overrides = {}) =>
-  resolveConfig({ printerId, plate: 'textured_pei_plate', filamentId: 'generic-pla', presetId: '0.20', overrides });
+const cfgFor = (printerId: string, overrides = {}, machine = {}, fil = {}) =>
+  resolveConfig({ printerId, plate: 'textured_pei_plate', filamentId: 'generic-pla', presetId: '0.20', overrides, machineOverrides: machine, filamentOverrides: fil });
 const mesh = (soup: Float32Array, name = 'part', extra: Partial<MeshInput> = {}): MeshInput => {
   const m = weld(soup);
   return { id: name, name, vertices: m.vertices, indices: m.indices, ...extra };
@@ -127,7 +127,7 @@ describe('calibration routines', () => {
   const sliceCal = (id: Parameters<typeof buildCalibration>[0], printerId = 'bbl-p1s') => {
     const c = CALIBRATIONS.find((x) => x.id === id)!;
     const r = buildCalibration(id, c.params({ nozzleTemp: 220, maxVolumetricSpeed: 21 } as any, printerId.startsWith('bbl') ? 'bbl' : 'klipper'), printerId, 'generic-pla');
-    const cfg = cfgFor(printerId, r.overrides);
+    const cfg = cfgFor(printerId, r.overrides, {}, { slow_down_for_layer_cooling: false });
     const meshes = r.objects.map((o) => {
       const v = o.mesh.vertices.slice();
       for (let i = 0; i < v.length; i += 3) { v[i] += o.position[0]; v[i + 1] += o.position[1]; }
@@ -140,8 +140,8 @@ describe('calibration routines', () => {
     const temps = [...out.gcode.matchAll(/^M104 S(\d+) ; temperature tower/gm)].map((m) => +m[1]);
     expect(temps).toEqual([235, 230, 225, 220, 215, 210, 205]);
   });
-  it.skip('pressure advance tower emits increasing K (Klipper syntax on Klipper printers)', () => {
-    const { out } = sliceCal('pa', 'creality-ender3v3ke');
+  it('pressure advance tower emits increasing K (Klipper syntax on Klipper printers)', () => {
+    const { out } = sliceCal('pa', 'elegoo-neptune4max');
     const ks = [...out.gcode.matchAll(/^SET_PRESSURE_ADVANCE ADVANCE=([\d.]+) ; PA tower/gm)].map((m) => +m[1]);
     expect(ks.length).toBeGreaterThan(20);
     expect(ks.every((k, i) => i === 0 || k > ks[i - 1])).toBe(true);
@@ -173,8 +173,8 @@ describe('calibration routines', () => {
     expect([...speeds].sort((a, b) => a - b)).toEqual(expect.arrayContaining([20, 100]));
     expect(out.stats.filamentMm).toBeGreaterThan(50);
   });
-  it.skip('PA pattern: four layers of chevrons, K per chevron', () => {
-    const { out } = sliceCal('pa_pattern', 'creality-ender3v3ke');
+  it('PA pattern: four layers of chevrons, K per chevron', () => {
+    const { out } = sliceCal('pa_pattern', 'elegoo-neptune4max');
     expect(out.layers).toHaveLength(4);
     const ks = [...out.gcode.matchAll(/^SET_PRESSURE_ADVANCE ADVANCE=([\d.]+) ; pressure advance/gm)].map((m) => +m[1]);
     const n = 17; // 0 → 0.08 in 0.005

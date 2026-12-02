@@ -1,10 +1,10 @@
 // Phase 3: every printer × every Orca process preset, and every Orca filament preset, slices a small model
 // without error and the G-code lints clean (finite numbers, no unexpanded placeholders, in-bounds extrusion,
 // sane temperatures and feedrates). The 1M-triangle stress mesh is run once per printer in tests/stress.
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { weld } from '../src/engine/mesh';
 import { slice, slotFromConfig } from '../src/engine/slicer';
-import { resolveConfig } from '../src/profiles/resolve';
+import { resolveConfig, profileFlags } from '../src/profiles/resolve';
 import { PRINTERS } from '../src/profiles/printers';
 import { processPresetsFor } from '../src/profiles/orcaPresets';
 import { filamentsFor } from '../src/profiles/filaments';
@@ -45,6 +45,9 @@ const run = (printerId: string, presetId: string, filamentId: string) => {
   expect(out.layers.length).toBeGreaterThan(5);
   lint(out.gcode, p);
 };
+
+beforeAll(() => { profileFlags.orcaBase = true; }); // the app always runs with Orca's base; the setup file turns it off for engine unit tests
+afterAll(() => { profileFlags.orcaBase = false; });
 
 describe('profile matrix: process presets', () => {
   for (const id of CORE) {

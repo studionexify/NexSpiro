@@ -129,8 +129,8 @@ describe('multi-material & layer actions', () => {
     expect(out.stats.toolChanges).toBeGreaterThan(5);
     expect(out.stats.perFilament.every((f) => f.grams > 0)).toBe(true);
   });
-  it.skip('manual printers pause with M600 and skip the AMS sequence', () => {
-    const cfg = cfgFor('creality-ender3v3ke');
+  it('manual printers pause with M600 and skip the AMS sequence', () => {
+    const cfg = cfgFor('snapmaker-u1');
     const out = slice([mesh(box(60, 60, 0, 15, 15, 4), 'a')], cfg, undefined, {
       filaments: twoSlots(cfg), layerActions: [{ z: 2, type: 'color', filament: 1 }, { z: 3, type: 'pause' }],
     });
