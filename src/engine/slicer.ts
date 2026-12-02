@@ -1818,7 +1818,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
             const keep = opening(reg, w * 1.5);
             const narrow = keep.length ? difference(reg, offset(keep, 0.01)) : reg;
             wide = keep;
-            if (narrow.length) add(concentricFill(narrow, s, w / 2), 'internal_solid_infill', w, 1, { fil: solidFil, ...extra });
+            if (narrow.length) add(concentricFill(narrow, s, w / 2, orcaFill), 'internal_solid_infill', w, 1, { fil: solidFil, ...extra });
           }
           if (wide.length) add(surfaceFill(wide, pattern, s, solidA, solidD, orcaFill), 'internal_solid_infill', w, 1, { fil: solidFil, ...extra });
         };
