@@ -1436,7 +1436,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       if (reduceMode === 'enabled') skipRetract = sparseHop;
       else if (reduceMode === 'auto' && sparseHop && infillArea.length) skipRetract = inInfill((px + x) / 2, (py + y) / 2) && inInfill(x, y);
       const layerChange = firstTravel && i > 0 && tbool('retract_when_changing_layer');
-      const needRetract = retractLen > 0 && (d > minTravel || layerChange) && !skipRetract;
+      const needRetract = retractLen > 0 && (d > minTravel || layerChange) && !skipRetract && !spiralChain;
       if (needRetract && !retracted) retract();
       // short hops (shorter than the retraction minimum travel) use the gentler short-travel acceleration
       const ta = i === 0 ? num('initial_layer_travel_acceleration') : d < minTravel && num('travel_short_distance_acceleration') > 0 ? num('travel_short_distance_acceleration') : num('travel_acceleration');
@@ -1533,6 +1533,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       if (j < n - 1) it.depth = new Array(it.pts.length / 2 + 2).fill((n - 1 - j) / n);
       return it;
     };
+    let lastWasSpiral = false, spiralChain = false; // spiral vase: the next layer continues the spiral, so no retract / hop / wipe in between
     const extrudePath = (it: PathItem) => {
       let pts = it.pts;
       if (pts.length < 4) return;
@@ -1551,7 +1552,9 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
         const back = pendingDeretract ?? retractLen + restartExtra; pendingDeretract = null; if (back > 0) ops.push({ k: 'retract', len: -back, speed: changeDeretract ?? deretractSpeed }); changeDeretract = null; retracted = false;
         }
       }
+      spiralChain = !!it.spiral && lastWasSpiral && !retracted;
       travel(pts[0], pts[1], it.feature, startZ);
+      spiralChain = false; lastWasSpiral = !!it.spiral;
       if (retracted) { const back = pendingDeretract ?? retractLen + restartExtra; pendingDeretract = null; if (back > 0) ops.push({ k: 'retract', len: -back, speed: changeDeretract ?? deretractSpeed }); changeDeretract = null; retracted = false; } // a negative extra can cancel the prime, never pull filament back
       const a = Math.min(accelFor(it.feature, i), capH.a);
       if (a !== accelSet) { ops.push({ k: 'accel', a }); accelSet = a; }
@@ -1560,6 +1563,12 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       const hEff = thick ? Math.min(it.width, nozzle) : hItem;
       const xsOf = (w: number) => (w > hItem ? (w - hItem) * hItem + Math.PI * (hItem / 2) ** 2 : w * hItem);
       const xs = thick ? Math.PI * (nozzle / 2) ** 2 : xsOf(it.width);
+      // declared bead width that carries the item's flow multiplier (solid-surface line fit etc.), so the declared geometry matches the extruded volume
+      const declW = (w: number) => {
+        if (thick || Math.abs(it.flow - 1) < 1e-9) return w;
+        const a = xsOf(w) * it.flow, round = Math.PI * (hItem / 2) ** 2;
+        return a > round + hItem * 1e-6 ? (a - round) / hItem + hItem : a / hItem;
+      };
       const layerFlow = i === 0 ? (num('initial_layer_flow_ratio') || 1) : 1;
       const surfFlow = it.feature === 'top_surface' ? (cn('top_solid_infill_flow_ratio') || 1) : it.feature === 'bottom_surface' ? (cn('bottom_solid_infill_flow_ratio') || 1) : it.feature === 'brim' ? (num('brim_flow_ratio') || 1) : 1;
       const flowMul = (fl.flowRatio || 1) * it.flow * objFlow * layerFlow * surfFlow;
@@ -1597,9 +1606,9 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
         if (varW) {
           const sw = (varW[idx - 1] + varW[idx]) / 2, sxs = xsOf(sw);
           const vv = Math.min(sv * Math.min(1, it.width / sw), (maxVol || 1e9) / Math.max(sxs, 1e-6));
-          ops.push({ k: 'move', x, y, z: zz, e: len3 * (sxs / filArea) * flowMul * segFlow * roleF, f: vv, feature: feat, w: sw, h: hEff, travel: false, fanMin, fanSet: fanSetIt, noSlow });
+          ops.push({ k: 'move', x, y, z: zz, e: len3 * (sxs / filArea) * flowMul * segFlow * roleF, f: vv, feature: feat, w: declW(sw), h: hEff, travel: false, fanMin, fanSet: fanSetIt, noSlow });
         } else if (segFlow > 1e-6) {
-          ops.push({ k: 'move', x, y, z: zz, e: len3 * ePerMm * segFlow * roleF, f: sv, feature: feat, w: it.width * Math.min(1.5, Math.max(0.3, segFlow)), h: hEff, travel: false, fanMin, fanSet: fanSetIt, noSlow, ...(it.depth ? { noArc: true } : {}) });
+          ops.push({ k: 'move', x, y, z: zz, e: len3 * ePerMm * segFlow * roleF, f: sv, feature: feat, w: declW(it.width) * Math.min(1.5, Math.max(0.3, segFlow)), h: hEff, travel: false, fanMin, fanSet: fanSetIt, noSlow, ...(it.depth ? { noArc: true } : {}) });
         } else {
           ops.push({ k: 'move', x, y, z: zz, e: 0, f: sv, feature: 'travel', w: 0, h, travel: true });
         }
@@ -2051,7 +2060,7 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
       } else if (far) {
         retract();
         travel(far[0], far[1], 'travel', curZ);
-      } else if (cfg.orca_internal_bridges === true) retract(); // Orca-matched profiles: the retraction wipe runs before the park move, not from the parking spot
+      } else if (cfg.orca_internal_bridges === true && !vase) retract(); // Orca-matched profiles: the retraction wipe runs before the park move, not from the parking spot (never in a spiral vase: it prints without a layer-change break)
       const lapseText = vendorTpl ? renderVendor(timelapse, cfg, filaments, {
         ...(far ? { timelapse_pos_x: Math.round(far[0]), timelapse_pos_y: Math.round(far[1]), has_timelapse_safe_pos: true } : {}), farthest_point_timelapse_enabled: !!far,
         layer_num: i, layer_z: zTop, max_layer_z: Math.max(maxPrinted, zTop - h), timelapse_type: smoothLapse ? 1 : 0, spiral_mode: vase,

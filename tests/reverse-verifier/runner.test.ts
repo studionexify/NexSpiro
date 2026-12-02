@@ -41,7 +41,9 @@ const KIND_OVERRIDES: Record<CoreKind, Record<string, unknown>> = {
   cube: {},
   cylinder: {},
   tee: {},
-  vase: { spiral_mode: true },
+  // Orca's default ramps the first spiral loop's flow up from 0 (spiral_starting_flow_ratio 0) on purpose; the locked check models a plain bead,
+  // so the ramps are off here. The ramp itself is covered by tests/parity-walls.test.ts (spiral vase transition flows).
+  vase: { spiral_mode: true, spiral_starting_flow_ratio: 1, spiral_finishing_flow_ratio: 1 },
   'thick-bridge': { thick_bridges: true },
   'width-mix': { outer_wall_line_width: 0.3, inner_wall_line_width: 0.6 },
 };
