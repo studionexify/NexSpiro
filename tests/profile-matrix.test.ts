@@ -12,9 +12,7 @@ import { box } from './fixtures';
 
 const CORE = ['bbl-a1', 'bbl-p1s', 'snapmaker-u1', 'elegoo-neptune4max'];
 // Known ENGINE defects found by this matrix (see docs/CORE_BACKLOG.md). Skipped, not hidden: each one is listed in the Phase 3 report.
-const KNOWN_DEFECTS: Record<string, string> = {
-  'snapmaker-u1/0.08mm High Quality': 'out of memory in "Generating infill & toolpaths": U1 + gyroid infill + top_shell_thickness 0.8 at 0.08 mm layers (not reproducible on the A1)',
-};
+const KNOWN_DEFECTS: Record<string, string> = {}; // none open (the U1 0.08mm High Quality out-of-memory from the 8ce5eb7 values no longer reproduces on v2.3.2; see docs/CORE_BACKLOG.md)
 
 function lint(gcode: string, p: (typeof PRINTERS)[number]) {
   const code = gcode.split('\n').filter((l) => !l.startsWith(';'));

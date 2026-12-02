@@ -27,7 +27,7 @@ const fileOf = (name: string) => index.get(name)!.file.replace(root + '/', '');
 
 const PRINTERS: Record<string, string> = {
   'bbl-a1': 'Bambu Lab A1 0.4 nozzle', 'bbl-p1s': 'Bambu Lab P1S 0.4 nozzle',
-  'snapmaker-u1': 'Snapmaker U1 (0.4 nozzle)', 'elegoo-neptune4max': 'Elegoo Neptune 4 Max 0.4 nozzle',
+  'snapmaker-u1': 'Snapmaker U1 (0.4 nozzle)', 'elegoo-neptune4max': 'Elegoo Neptune 4 Max (0.4 nozzle)',
 };
 const MATERIALS = new Set(['PLA', 'PETG', 'ABS', 'ASA', 'TPU']);
 // Orca spells some enum values differently from NexSpiro; every alias is explicit, anything else is a hard failure.
