@@ -48,7 +48,7 @@ export function baseProcess(sel: Pick<ProfileSelection, 'printerId' | 'presetId'
     top_surface_line_width: +(nz * 1.05).toFixed(2), sparse_infill_line_width: +(nz * 1.125).toFixed(2),
     internal_solid_infill_line_width: +(nz * 1.05).toFixed(2), support_line_width: +(nz * 1.05).toFixed(2), initial_layer_line_width: +(nz * 1.25).toFixed(2),
   };
-  const merged: Config = { ...PROCESS_DEFAULTS, ...(profileFlags.orcaBase ? { ...(ORCA_BASE[sel.printerId] ?? {}), orca_internal_bridges: true } : {}), ...scaled, ...(profileFlags.orcaBase && ORCA_BASE[sel.printerId] ? {} : printer.processOverrides), ...presetValues };
+  const merged: Config = { ...PROCESS_DEFAULTS, ...(profileFlags.orcaBase ? { ...(ORCA_BASE[sel.printerId] ?? {}), orca_internal_bridges: true } : {}), ...(profileFlags.orcaBase && ORCA_BASE[sel.printerId] ? {} : printer.processOverrides), ...presetValues, ...scaled }; // line widths follow the chosen nozzle, also over a preset's 0.4 mm widths
   // layers stay between 10% and 75% of the nozzle diameter (and never below 0.04 mm)
   const lo = Math.max(0.04, +(nz * 0.1).toFixed(2)), hi = Math.floor(nz * 75 + 1e-9) / 100;
   const fit = (v: unknown) => Math.min(hi, Math.max(lo, Number(v)));

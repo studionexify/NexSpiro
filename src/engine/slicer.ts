@@ -273,9 +273,15 @@ export function slice(meshes: MeshInput[], cfg: Config, progress: ProgressFn = (
   // inputs an edit can break (NaN from a 0 % scale, a model under the bed, a bad layer profile) are repaired or
   // explained first; valid input passes through untouched
   const checked = checkInputs(meshes);
-  const out = sliceChecked(checked.meshes, cfg, progress, opts);
+  let out = sliceChecked(checked.meshes, cfg, progress, opts);
+  // a model with no printable line (thinner than a line, open, cut away) gets no skirt or brim drawn around nothing
+  const NOT_MODEL = new Set(['skirt', 'brim', 'custom', 'prime_tower', 'travel']);
+  const modelMm = Object.entries(out.stats.byFeature).reduce((a, [k, v]) => a + (NOT_MODEL.has(k) ? 0 : v?.filamentMm ?? 0), 0);
+  if (modelMm <= 0 && out.stats.filamentMm > 0 && checked.meshes.some((m) => m.indices.length) && (Number(cfg.skirt_loops) > 0 || (cfg.brim_type && cfg.brim_type !== 'no_brim'))) {
+    out = sliceChecked(checked.meshes, { ...cfg, skirt_loops: 0, brim_type: 'no_brim' }, progress, opts);
+  }
   const extra = checked.warnings.filter((w) => !out.warnings.includes(w));
-  if (!out.stats.filamentMm && checked.meshes.some((m) => m.indices.length)) {
+  if (modelMm <= 0 && checked.meshes.some((m) => m.indices.length)) {
     extra.push('Nothing will be printed: no layer has a printable line. The model may be thinner than a line width, smaller than a layer, not a closed solid, or cut away by a negative part.');
   }
   return extra.length ? { ...out, warnings: [...out.warnings, ...extra] } : out;

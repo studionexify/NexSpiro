@@ -96,7 +96,10 @@ describe('scale and position edits', () => {
 describe('models that print nothing say so', () => {
   const nothing = (meshes: MeshInput[]) => {
     const { out } = run(meshes);
-    expect(out.stats.filamentMm).toBe(0);
+    // nothing extrudes after the start G-code (the maker's start macro may purge; Orca's own G-code counts that too)
+    const marker = ';===== end of start G-code =====';
+    const body = out.gcode.includes(marker) ? out.gcode.split(marker).pop()! : out.gcode;
+    expect(body.split('\n').filter((l) => /^G[123] .*[XY].* E[\d.]+/.test(l) && !/ E-/.test(l))).toEqual([]);
     expect(out.warnings.join(' ')).toMatch(/Nothing will be printed/);
   };
   it('thinner than a line', () => nothing([mesh(box(120, 120, 0, 0.2, 20, 10))]));
