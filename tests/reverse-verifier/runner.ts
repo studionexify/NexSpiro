@@ -208,7 +208,7 @@ function alignedMap(out: SliceOutput, moves: M.GMove[]): Declared {
 export interface VolCtx { cfg: Config; decl: Declared; d: number; /** bridges are round beads: core thick_bridges */ circleBridges: boolean }
 
 export function makeCtx(out: SliceOutput, cfg: Config, moves: M.GMove[]): VolCtx {
-  return { cfg, decl: declaredMap(out, moves), d: Number(cfg.filament_diameter), circleBridges: cfg.thick_bridges === true };
+  return { cfg, decl: declaredMap(out, moves), d: Number(cfg.filament_diameter), circleBridges: cfg.thick_bridges === true || cfg.thick_internal_bridges !== false };
 }
 
 /**
@@ -262,7 +262,8 @@ function mergeResults(name: string, rs: M.AssertionResult[]): M.AssertionResult 
 export function volumetric(moves: M.GMove[], ctx: VolCtx): M.AssertionResult {
   const name = 'volumetric-extrusion-conservation';
   if (!ctx.circleBridges) return M.checkVolumetricConservation(moves, volOpts(ctx, 'stadium'));
-  const isBridge = (m: M.GMove) => featName(m.feature) === 'bridge';
+  // the slicer lays 'bridge' (thick_bridges) and 'internal bridge' (thick_internal_bridges, Orca default on) as round beads
+  const isBridge = (m: M.GMove) => (featName(m.feature) === 'bridge' && ctx.cfg.thick_bridges === true) || (featName(m.feature) === 'internal bridge' && ctx.cfg.thick_internal_bridges !== false);
   const a = M.checkVolumetricConservation(maskExtrusion(moves, isBridge), volOpts(ctx, 'circle'));
   const b = M.checkVolumetricConservation(maskExtrusion(moves, (m) => !isBridge(m)), volOpts(ctx, 'stadium'));
   return mergeResults(name, [a, b]);
