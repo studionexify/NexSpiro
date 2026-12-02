@@ -710,7 +710,11 @@ function sliceChecked(meshes: MeshInput[], cfg: Config, progress: ProgressFn, op
           const iface = touch.length ? clean(difference(union(touch.flat()), union([...top, ...bottom, ...bridge]))) : [];
           if (iface.length) solid = union(solid, iface);
         }
-        if (slopeTop.length || slopeBot.length) vshell = clean(difference(union([...slopeTop, ...slopeBot]), union([...top, ...bottom, ...bridge, ...solid])));
+        if (slopeTop.length || slopeBot.length) {
+          const band = difference(union([...slopeTop, ...slopeBot]), union([...top, ...bottom, ...bridge, ...solid]));
+          // Orca-matched profiles (measured on a flared vase): a vertical-shell band narrower than one solid-infill line spacing is not printed
+          vshell = cfg.orca_internal_bridges === true ? opening(band, spacingOf(sw, hRef) / 2) : clean(band);
+        }
       }
       let sparse = vase ? [] : difference(inner, union([...top, ...bottom, ...bridge, ...solid, ...vshell]));
       if (!vase && obool(o, i, 'infill_instead_top_bottom_surfaces')) {

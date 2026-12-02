@@ -129,11 +129,24 @@ const withFlow = (p: Polyline2, m: number): Polyline2 => { if (Math.abs(m - 1) >
 /** Concentric loops shrinking inward by `spacing`. */
 export function concentricFill(region: Paths, spacing: number, firstInset: number): Polyline2[] {
   const out: Polyline2[] = [];
+  // a ring thinner than the loop spacing allows (outer edge and hole edge nearly coincide) is one loop down its middle, as OrcaSlicer prints it:
+  // the contour eroded by half the ring's thickness (found by bisection: the deepest erosion that still leaves something)
+  const centreLoops = (ps: Paths, maxHalf: number) => {
+    for (const e of toExPolygons(ps)) {
+      if (!e.holes.length) { out.push(toPoly(e.contour, true)); continue; }
+      let lo = 0, hi = maxHalf;
+      for (let k = 0; k < 8; k++) { const m = (lo + hi) / 2; if (offset(exToPaths(e), -m).length) lo = m; else hi = m; }
+      for (const c of offset([e.contour], -lo)) out.push(toPoly(c, true));
+    }
+  };
   let cur = offset(region, -firstInset);
+  if (!cur.length) { centreLoops(region.length && toExPolygons(region).some((e) => e.holes.length) ? region : [], firstInset); return out; }
   let guard = 0;
   while (cur.length && guard++ < 2000) {
+    const next = offset(cur, -spacing);
+    if (!next.length && !offset(cur, -spacing * 0.25).length && toExPolygons(cur).some((e) => e.holes.length)) { centreLoops(cur, spacing * 0.25); break; }
     for (const p of cur) out.push(toPoly(p, true));
-    cur = offset(cur, -spacing);
+    cur = next;
   }
   return out;
 }
