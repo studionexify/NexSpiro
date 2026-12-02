@@ -41,12 +41,12 @@ Orca keys present in the 4-printer profile sets and covered by NexSpiro (exposed
 
 | key | scope › tab › group | status | note |
 |---|---|---|---|
-| `enable_filament_ramming` | printer › Basic information › Single extruder multi-material | ignored | exposed but no engine reference found — verify, then fix or hide |
-| `cooling_tube_retraction` | printer › Basic information › Single extruder multi-material | ignored | exposed but no engine reference found — verify, then fix or hide |
-| `cooling_tube_length` | printer › Basic information › Single extruder multi-material | ignored | exposed but no engine reference found — verify, then fix or hide |
-| `parking_pos_retraction` | printer › Basic information › Single extruder multi-material | ignored | exposed but no engine reference found — verify, then fix or hide |
-| `extra_loading_move` | printer › Basic information › Single extruder multi-material | ignored | exposed but no engine reference found — verify, then fix or hide |
-| `high_current_on_filament_swap` | printer › Basic information › Single extruder multi-material | ignored | exposed but no engine reference found — verify, then fix or hide |
+| `enable_filament_ramming` | printer › Basic information › Single extruder multi-material | ignored | Exposed, but the Core build no longer emits MMU ramming / cooling-tube moves (removed in the Core clean-up). Changing it has no effect on the G-code. |
+| `cooling_tube_retraction` | printer › Basic information › Single extruder multi-material | ignored | Exposed, but the Core build no longer emits MMU ramming / cooling-tube moves (removed in the Core clean-up). Changing it has no effect on the G-code. |
+| `cooling_tube_length` | printer › Basic information › Single extruder multi-material | ignored | Exposed, but the Core build no longer emits MMU ramming / cooling-tube moves (removed in the Core clean-up). Changing it has no effect on the G-code. |
+| `parking_pos_retraction` | printer › Basic information › Single extruder multi-material | ignored | Exposed, but the Core build no longer emits MMU ramming / cooling-tube moves (removed in the Core clean-up). Changing it has no effect on the G-code. |
+| `extra_loading_move` | printer › Basic information › Single extruder multi-material | ignored | Exposed, but the Core build no longer emits MMU ramming / cooling-tube moves (removed in the Core clean-up). Changing it has no effect on the G-code. |
+| `high_current_on_filament_swap` | printer › Basic information › Single extruder multi-material | ignored | Exposed, but the Core build no longer emits MMU ramming / cooling-tube moves (removed in the Core clean-up). Changing it has no effect on the G-code. |
 
 ## Orca keys missing in NexSpiro (in the matched Orca profiles, not exposed)
 
@@ -98,44 +98,44 @@ Skipped on purpose or not yet built; none of these is exposed, so none can silen
 |---|---|---|---|
 | 1 | `layer_height` | implemented | src/engine/gcode.ts:379 |
 | 2 | `initial_layer_print_height` | implemented | src/engine/gcode.ts:434 |
-| 3 | `wall_loops` | implemented | src/engine/slicer.ts:565 |
-| 4 | `wall_generator` | implemented | src/engine/slicer.ts:569 |
-| 5 | `top_shell_layers` | implemented | src/engine/slicer.ts:498 |
-| 6 | `bottom_shell_layers` | implemented | src/engine/slicer.ts:498 |
-| 7 | `top_shell_thickness` | implemented | src/engine/slicer.ts:498 |
-| 8 | `sparse_infill_density` | implemented | src/engine/slicer.ts:653 |
-| 9 | `sparse_infill_pattern` | implemented | src/engine/slicer.ts:740 |
-| 10 | `seam_position` | implemented | src/engine/slicer.ts:2139 |
-| 11 | `ironing_type` | implemented | src/engine/slicer.ts:1913 |
+| 3 | `wall_loops` | implemented | src/engine/slicer.ts:571 |
+| 4 | `wall_generator` | implemented | src/engine/slicer.ts:575 |
+| 5 | `top_shell_layers` | implemented | src/engine/slicer.ts:504 |
+| 6 | `bottom_shell_layers` | implemented | src/engine/slicer.ts:504 |
+| 7 | `top_shell_thickness` | implemented | src/engine/slicer.ts:504 |
+| 8 | `sparse_infill_density` | implemented | src/engine/slicer.ts:659 |
+| 9 | `sparse_infill_pattern` | implemented | src/engine/slicer.ts:746 |
+| 10 | `seam_position` | implemented | src/engine/slicer.ts:2145 |
+| 11 | `ironing_type` | implemented | src/engine/slicer.ts:1919 |
 | 12 | `outer_wall_speed` | implemented | src/engine/calibGcode.ts:166 |
-| 13 | `inner_wall_speed` | implemented | src/engine/slicer.ts:1251 |
-| 14 | `sparse_infill_speed` | implemented | src/engine/slicer.ts:744 |
-| 15 | `internal_solid_infill_speed` | implemented | src/engine/slicer.ts:1254 |
-| 16 | `top_surface_speed` | implemented | src/engine/slicer.ts:1255 |
-| 17 | `bridge_speed` | implemented | src/engine/slicer.ts:1256 |
+| 13 | `inner_wall_speed` | implemented | src/engine/slicer.ts:1257 |
+| 14 | `sparse_infill_speed` | implemented | src/engine/slicer.ts:750 |
+| 15 | `internal_solid_infill_speed` | implemented | src/engine/slicer.ts:1260 |
+| 16 | `top_surface_speed` | implemented | src/engine/slicer.ts:1261 |
+| 17 | `bridge_speed` | implemented | src/engine/slicer.ts:1262 |
 | 18 | `travel_speed` | implemented | src/engine/calibGcode.ts:127 |
-| 19 | `initial_layer_speed` | implemented | src/engine/slicer.ts:1235 |
+| 19 | `initial_layer_speed` | implemented | src/engine/slicer.ts:1241 |
 | 20 | `default_acceleration` | implemented | src/engine/gcode.ts:264 |
-| 21 | `outer_wall_acceleration` | implemented | src/engine/slicer.ts:1268 |
-| 22 | `initial_layer_acceleration` | implemented | src/engine/slicer.ts:1267 |
-| 23 | `travel_acceleration` | implemented | src/engine/slicer.ts:1442 |
-| 24 | `enable_support` | implemented | src/engine/slicer.ts:881 |
-| 25 | `support_type` | implemented | src/engine/slicer.ts:877 |
-| 26 | `support_threshold_angle` | implemented | src/engine/slicer.ts:885 |
-| 27 | `support_on_build_plate_only` | implemented | src/engine/slicer.ts:914 |
-| 28 | `support_top_z_distance` | implemented | src/engine/slicer.ts:911 |
-| 29 | `support_interface_top_layers` | implemented | src/engine/slicer.ts:913 |
-| 30 | `tree_support_branch_angle` | implemented | src/engine/slicer.ts:922 |
-| 31 | `brim_type` | implemented | src/engine/slicer.ts:1074 |
-| 32 | `brim_width` | implemented | src/engine/slicer.ts:1075 |
-| 33 | `enable_prime_tower` | implemented | src/engine/slicer.ts:991 |
-| 34 | `prime_tower_width` | implemented | src/engine/slicer.ts:999 |
-| 35 | `flush_into_infill` | implemented | src/engine/slicer.ts:2119 |
+| 21 | `outer_wall_acceleration` | implemented | src/engine/slicer.ts:1274 |
+| 22 | `initial_layer_acceleration` | implemented | src/engine/slicer.ts:1273 |
+| 23 | `travel_acceleration` | implemented | src/engine/slicer.ts:1448 |
+| 24 | `enable_support` | implemented | src/engine/slicer.ts:887 |
+| 25 | `support_type` | implemented | src/engine/slicer.ts:883 |
+| 26 | `support_threshold_angle` | implemented | src/engine/slicer.ts:891 |
+| 27 | `support_on_build_plate_only` | implemented | src/engine/slicer.ts:920 |
+| 28 | `support_top_z_distance` | implemented | src/engine/slicer.ts:917 |
+| 29 | `support_interface_top_layers` | implemented | src/engine/slicer.ts:919 |
+| 30 | `tree_support_branch_angle` | implemented | src/engine/slicer.ts:928 |
+| 31 | `brim_type` | implemented | src/engine/slicer.ts:280 |
+| 32 | `brim_width` | implemented | src/engine/slicer.ts:1081 |
+| 33 | `enable_prime_tower` | implemented | src/engine/slicer.ts:997 |
+| 34 | `prime_tower_width` | implemented | src/engine/slicer.ts:1005 |
+| 35 | `flush_into_infill` | implemented | src/engine/slicer.ts:2125 |
 | 36 | `spiral_mode` | implemented | src/engine/gcode.ts:233 |
-| 37 | `print_sequence` | implemented | src/engine/slicer.ts:344 |
-| 38 | `ensure_vertical_shell_thickness` | implemented | src/engine/slicer.ts:690 |
-| 39 | `elefant_foot_compensation` | implemented | src/engine/slicer.ts:457 |
-| 40 | `xy_hole_compensation` | implemented | src/engine/slicer.ts:457 |
+| 37 | `print_sequence` | implemented | src/engine/slicer.ts:350 |
+| 38 | `ensure_vertical_shell_thickness` | implemented | src/engine/slicer.ts:696 |
+| 39 | `elefant_foot_compensation` | implemented | src/engine/slicer.ts:463 |
+| 40 | `xy_hole_compensation` | implemented | src/engine/slicer.ts:463 |
 | 41 | `nozzle_temperature` | implemented | src/engine/slicer.ts:240 |
 | 42 | `nozzle_temperature_initial_layer` | implemented | src/engine/gcode.ts:470 |
 | 43 | `hot_plate_temp` | implemented | src/engine/slicerOptionKinds.ts:9 |
@@ -144,15 +144,15 @@ Skipped on purpose or not yet built; none of these is exposed, so none can silen
 | 46 | `enable_pressure_advance` | implemented | src/engine/gcode.ts:463 |
 | 47 | `pressure_advance` | implemented | src/engine/gcode.ts:463 |
 | 48 | `fan_min_speed` | implemented | src/engine/gcode.ts:133 |
-| 49 | `overhang_fan_speed` | implemented | src/engine/slicer.ts:1819 |
-| 50 | `retraction_length` | implemented | src/engine/slicer.ts:1301 |
-| 51 | `retraction_speed` | implemented | src/engine/slicer.ts:1301 |
-| 52 | `z_hop` | implemented | src/engine/slicer.ts:1302 |
-| 53 | `retract_when_changing_layer` | implemented | src/engine/slicer.ts:1438 |
+| 49 | `overhang_fan_speed` | implemented | src/engine/slicer.ts:1825 |
+| 50 | `retraction_length` | implemented | src/engine/slicer.ts:1307 |
+| 51 | `retraction_speed` | implemented | src/engine/slicer.ts:1307 |
+| 52 | `z_hop` | implemented | src/engine/slicer.ts:1308 |
+| 53 | `retract_when_changing_layer` | implemented | src/engine/slicer.ts:1444 |
 | 54 | `wipe` | implemented | src/engine/gcode.ts:671 |
 | 55 | `printable_area` | MISSING (not exposed; owned by src/profiles/printers.ts, not editable) |  |
 | 56 | `printable_height` | MISSING (not exposed; owned by src/profiles/printers.ts, not editable) |  |
 | 57 | `machine_start_gcode` | implemented | src/engine/gcode.ts:449 |
 | 58 | `machine_end_gcode` | implemented | src/engine/gcode.ts:702 |
-| 59 | `change_filament_gcode` | implemented | src/engine/slicer.ts:1992 |
+| 59 | `change_filament_gcode` | implemented | src/engine/slicer.ts:1998 |
 | 60 | `layer_change_gcode` | implemented | src/engine/gcode.ts:548 |

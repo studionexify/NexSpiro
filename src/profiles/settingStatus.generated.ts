@@ -12,42 +12,42 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "line_width": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:351",
+  "implementedIn": "src/engine/slicer.ts:357",
   "testId": "tests/nozzle.test.ts:17"
  },
  "initial_layer_line_width": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:562",
+  "implementedIn": "src/engine/slicer.ts:568",
   "testId": "tests/reverse-verifier/runner.ts:29"
  },
  "initial_layer_infill_line_width": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1726",
+  "implementedIn": "src/engine/slicer.ts:1732",
   "testId": "tests/reverse-verifier/runner.ts:90"
  },
  "outer_wall_line_width": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:562",
+  "implementedIn": "src/engine/slicer.ts:568",
   "testId": "tests/reverse-verifier/runner.test.ts:48"
  },
  "inner_wall_line_width": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:563",
+  "implementedIn": "src/engine/slicer.ts:569",
   "testId": "tests/reverse-verifier/runner.test.ts:48"
  },
  "top_surface_line_width": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1725",
+  "implementedIn": "src/engine/slicer.ts:1731",
   "testId": "tests/reverse-verifier/runner.ts:29"
  },
  "sparse_infill_line_width": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:811",
+  "implementedIn": "src/engine/slicer.ts:817",
   "testId": "tests/reverse-verifier/runner.ts:30"
  },
  "internal_solid_infill_line_width": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:636",
+  "implementedIn": "src/engine/slicer.ts:642",
   "testId": "tests/reverse-verifier/runner.ts:30"
  },
  "bridge_line_width": {
@@ -57,142 +57,142 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "support_line_width": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:884",
+  "implementedIn": "src/engine/slicer.ts:890",
   "testId": "tests/reverse-verifier/runner.ts:30"
  },
  "seam_position": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2139",
+  "implementedIn": "src/engine/slicer.ts:2145",
   "testId": "tests/parity-options.test.ts:187"
  },
  "seam_placement_away_from_overhangs": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2179",
+  "implementedIn": "src/engine/slicer.ts:2185",
   "testId": ""
  },
  "seam_gap": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2232",
+  "implementedIn": "src/engine/slicer.ts:2238",
   "testId": "tests/parity-walls.test.ts:111"
  },
  "seam_slope_conditional": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2218",
+  "implementedIn": "src/engine/slicer.ts:2224",
   "testId": "tests/parity-walls.test.ts:146"
  },
  "scarf_angle_threshold": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2218",
+  "implementedIn": "src/engine/slicer.ts:2224",
   "testId": ""
  },
  "seam_slope_entire_loop": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2223",
+  "implementedIn": "src/engine/slicer.ts:2229",
   "testId": ""
  },
  "seam_slope_steps": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2224",
+  "implementedIn": "src/engine/slicer.ts:2230",
   "testId": "tests/settings-wiring.test.ts:62"
  },
  "seam_slope_inner_walls": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2217",
+  "implementedIn": "src/engine/slicer.ts:2223",
   "testId": ""
  },
  "override_filament_scarf_seam_setting": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1333",
+  "implementedIn": "src/engine/slicer.ts:1339",
   "testId": "tests/parity-walls.test.ts:146"
  },
  "seam_slope_type": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2149",
+  "implementedIn": "src/engine/slicer.ts:2155",
   "testId": "tests/parity-walls.test.ts:146"
  },
  "seam_slope_start_height": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2151",
+  "implementedIn": "src/engine/slicer.ts:2157",
   "testId": ""
  },
  "seam_slope_gap": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2152",
+  "implementedIn": "src/engine/slicer.ts:2158",
   "testId": ""
  },
  "seam_slope_min_length": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2150",
+  "implementedIn": "src/engine/slicer.ts:2156",
   "testId": "tests/settings-wiring.test.ts:62"
  },
  "scarf_joint_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2239",
+  "implementedIn": "src/engine/slicer.ts:2245",
   "testId": "tests/parity-walls.test.ts:150"
  },
  "scarf_joint_flow_ratio": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2166",
+  "implementedIn": "src/engine/slicer.ts:2172",
   "testId": "tests/parity-walls.test.ts:149"
  },
  "scarf_overhang_threshold": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2220",
+  "implementedIn": "src/engine/slicer.ts:2226",
   "testId": "tests/parity-walls.test.ts:159"
  },
  "staggered_inner_seams": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2154",
+  "implementedIn": "src/engine/slicer.ts:2160",
   "testId": "tests/parity-options.test.ts:187"
  },
  "wipe_on_loops": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2155",
+  "implementedIn": "src/engine/slicer.ts:2161",
   "testId": "tests/parity-options.test.ts:194"
  },
  "wipe_before_external_loop": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2156",
+  "implementedIn": "src/engine/slicer.ts:2162",
   "testId": "tests/parity-options.test.ts:202"
  },
  "role_based_wipe_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1505",
+  "implementedIn": "src/engine/slicer.ts:1511",
   "testId": "tests/parity-options.test.ts:107"
  },
  "wipe_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1505",
+  "implementedIn": "src/engine/slicer.ts:1511",
   "testId": "tests/parity-options.test.ts:107"
  },
  "wipe_inward": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2167",
+  "implementedIn": "src/engine/slicer.ts:2173",
   "testId": "tests/parity-walls.test.ts:240"
  },
  "wipe_inward_distance": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2251",
+  "implementedIn": "src/engine/slicer.ts:2257",
   "testId": "tests/parity-walls.test.ts:240"
  },
  "slice_closing_radius": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:455",
+  "implementedIn": "src/engine/slicer.ts:461",
   "testId": "tests/settings-wiring.test.ts:93"
  },
  "outline_smoothing": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:456",
+  "implementedIn": "src/engine/slicer.ts:462",
   "testId": "tests/cad-remesh-smooth.test.ts:76"
  },
  "outline_smoothing_corner": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:456",
+  "implementedIn": "src/engine/slicer.ts:462",
   "testId": ""
  },
  "resolution": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:414",
+  "implementedIn": "src/engine/slicer.ts:420",
   "testId": "tests/parity-walls.test.ts:195"
  },
  "enable_arc_fitting": {
@@ -202,202 +202,202 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "xy_hole_compensation": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:457",
+  "implementedIn": "src/engine/slicer.ts:463",
   "testId": "tests/settings/coverage.test.ts:45"
  },
  "xy_contour_compensation": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:457",
+  "implementedIn": "src/engine/slicer.ts:463",
   "testId": ""
  },
  "elefant_foot_compensation": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:457",
+  "implementedIn": "src/engine/slicer.ts:463",
   "testId": "tests/parity-options.test.ts:209"
  },
  "elefant_foot_compensation_layers": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:471",
+  "implementedIn": "src/engine/slicer.ts:477",
   "testId": "tests/parity-infill.test.ts:241"
  },
  "elefant_foot_layers_density": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1744",
+  "implementedIn": "src/engine/slicer.ts:1750",
   "testId": "tests/parity-infill.test.ts:242"
  },
  "precise_z_height": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:372",
+  "implementedIn": "src/engine/slicer.ts:378",
   "testId": "tests/settings-wiring.test.ts:85"
  },
  "hole_to_polyhole": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:479",
+  "implementedIn": "src/engine/slicer.ts:485",
   "testId": "tests/parity-walls.test.ts:82"
  },
  "hole_to_polyhole_threshold": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:479",
+  "implementedIn": "src/engine/slicer.ts:485",
   "testId": "tests/parity-walls.test.ts:84"
  },
  "hole_to_polyhole_twisted": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:479",
+  "implementedIn": "src/engine/slicer.ts:485",
   "testId": "tests/parity-walls.test.ts:82"
  },
  "hole_to_polyhole_max_edges": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:479",
+  "implementedIn": "src/engine/slicer.ts:485",
   "testId": "tests/parity-walls.test.ts:82"
  },
  "precise_outer_wall": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:597",
+  "implementedIn": "src/engine/slicer.ts:603",
   "testId": ""
  },
  "ironing_type": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1913",
+  "implementedIn": "src/engine/slicer.ts:1919",
   "testId": "tests/parity-infill.test.ts:180"
  },
  "ironing_pattern": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1921",
+  "implementedIn": "src/engine/slicer.ts:1927",
   "testId": "tests/settings-wiring.test.ts:102"
  },
  "ironing_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1259",
+  "implementedIn": "src/engine/slicer.ts:1265",
   "testId": ""
  },
  "ironing_flow": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1927",
+  "implementedIn": "src/engine/slicer.ts:1933",
   "testId": ""
  },
  "ironing_spacing": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1920",
+  "implementedIn": "src/engine/slicer.ts:1926",
   "testId": ""
  },
  "ironing_inset": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1919",
+  "implementedIn": "src/engine/slicer.ts:1925",
   "testId": "tests/settings-wiring.test.ts:103"
  },
  "ironing_direction": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1923",
+  "implementedIn": "src/engine/slicer.ts:1929",
   "testId": ""
  },
  "ironing_angle": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1923",
+  "implementedIn": "src/engine/slicer.ts:1929",
   "testId": "tests/parity-infill.test.ts:183"
  },
  "ironing_angle_fixed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1923",
+  "implementedIn": "src/engine/slicer.ts:1929",
   "testId": "tests/parity-infill.test.ts:184"
  },
  "ironing_expansion": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1919",
+  "implementedIn": "src/engine/slicer.ts:1925",
   "testId": "tests/parity-infill.test.ts:185"
  },
  "wall_generator": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:569",
+  "implementedIn": "src/engine/slicer.ts:575",
   "testId": "tests/core/orca-base.test.ts:23"
  },
  "wall_transition_filter_deviation": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:593",
+  "implementedIn": "src/engine/slicer.ts:599",
   "testId": ""
  },
  "wall_transition_length": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:594",
+  "implementedIn": "src/engine/slicer.ts:600",
   "testId": ""
  },
  "wall_transition_angle": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:595",
+  "implementedIn": "src/engine/slicer.ts:601",
   "testId": ""
  },
  "wall_distribution_count": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:596",
+  "implementedIn": "src/engine/slicer.ts:602",
   "testId": ""
  },
  "min_bead_width": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:588",
+  "implementedIn": "src/engine/slicer.ts:594",
   "testId": ""
  },
  "min_feature_size": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:592",
+  "implementedIn": "src/engine/slicer.ts:598",
   "testId": "tests/parity-walls.test.ts:219"
  },
  "initial_layer_min_bead_width": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:588",
+  "implementedIn": "src/engine/slicer.ts:594",
   "testId": "tests/parity-walls.test.ts:219"
  },
  "min_length_factor": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:589",
+  "implementedIn": "src/engine/slicer.ts:595",
   "testId": ""
  },
  "wall_maximum_resolution": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:590",
+  "implementedIn": "src/engine/slicer.ts:596",
   "testId": "tests/parity-walls.test.ts:203"
  },
  "wall_maximum_deviation": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:590",
+  "implementedIn": "src/engine/slicer.ts:596",
   "testId": "tests/parity-walls.test.ts:204"
  },
  "wall_sequence": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1229",
+  "implementedIn": "src/engine/slicer.ts:1235",
   "testId": "tests/golden/gen-orca-base.test.ts:16"
  },
  "is_infill_first": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2299",
+  "implementedIn": "src/engine/slicer.ts:2305",
   "testId": ""
  },
  "bridge_flow": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1827",
+  "implementedIn": "src/engine/slicer.ts:1833",
   "testId": ""
  },
  "thick_bridges": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1562",
+  "implementedIn": "src/engine/slicer.ts:1568",
   "testId": "tests/reverse-verifier/runner.test.ts:47"
  },
  "thick_internal_bridges": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1562",
+  "implementedIn": "src/engine/slicer.ts:1568",
   "testId": "tests/parity-infill.test.ts:210"
  },
  "dont_filter_internal_bridges": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:762",
+  "implementedIn": "src/engine/slicer.ts:768",
   "testId": "tests/parity-infill.test.ts:198"
  },
  "enable_extra_bridge_layer": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:785",
+  "implementedIn": "src/engine/slicer.ts:791",
   "testId": "tests/parity-infill.test.ts:217"
  },
  "internal_bridge_flow": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1838",
+  "implementedIn": "src/engine/slicer.ts:1844",
   "testId": "tests/parity-infill.test.ts:209"
  },
  "print_flow_ratio": {
@@ -407,292 +407,292 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "top_solid_infill_flow_ratio": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1573",
+  "implementedIn": "src/engine/slicer.ts:1579",
   "testId": "tests/reverse-verifier/runner.ts:109"
  },
  "initial_layer_flow_ratio": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1572",
+  "implementedIn": "src/engine/slicer.ts:1578",
   "testId": "tests/reverse-verifier/runner.ts:108"
  },
  "bottom_solid_infill_flow_ratio": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1573",
+  "implementedIn": "src/engine/slicer.ts:1579",
   "testId": "tests/core/orca-base.test.ts:30"
  },
  "set_other_flow_ratios": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1307",
+  "implementedIn": "src/engine/slicer.ts:1313",
   "testId": "tests/parity-options.test.ts:73"
  },
  "outer_wall_flow_ratio": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1309",
+  "implementedIn": "src/engine/slicer.ts:1315",
   "testId": "tests/parity-options.test.ts:72"
  },
  "inner_wall_flow_ratio": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1309",
+  "implementedIn": "src/engine/slicer.ts:1315",
   "testId": ""
  },
  "overhang_flow_ratio": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1309",
+  "implementedIn": "src/engine/slicer.ts:1315",
   "testId": ""
  },
  "sparse_infill_flow_ratio": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1309",
+  "implementedIn": "src/engine/slicer.ts:1315",
   "testId": "tests/parity-options.test.ts:75"
  },
  "internal_solid_infill_flow_ratio": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1310",
+  "implementedIn": "src/engine/slicer.ts:1316",
   "testId": ""
  },
  "gap_fill_flow_ratio": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1310",
+  "implementedIn": "src/engine/slicer.ts:1316",
   "testId": ""
  },
  "support_flow_ratio": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1310",
+  "implementedIn": "src/engine/slicer.ts:1316",
   "testId": ""
  },
  "support_interface_flow_ratio": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1310",
+  "implementedIn": "src/engine/slicer.ts:1316",
   "testId": ""
  },
  "top_one_wall_type": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:570",
+  "implementedIn": "src/engine/slicer.ts:576",
   "testId": "tests/golden/gen-orca-base.test.ts:34"
  },
  "top_area_threshold": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:582",
+  "implementedIn": "src/engine/slicer.ts:588",
   "testId": ""
  },
  "min_width_top_surface": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:582",
+  "implementedIn": "src/engine/slicer.ts:588",
   "testId": "tests/parity-infill.test.ts:171"
  },
  "small_area_infill_flow_compensation": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1313",
+  "implementedIn": "src/engine/slicer.ts:1319",
   "testId": "tests/parity-infill.test.ts:236"
  },
  "small_area_infill_flow_compensation_model": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1313",
+  "implementedIn": "src/engine/slicer.ts:1319",
   "testId": "tests/parity-infill.test.ts:237"
  },
  "only_one_wall_first_layer": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:566",
+  "implementedIn": "src/engine/slicer.ts:572",
   "testId": "tests/settings-wiring.test.ts:120"
  },
  "detect_overhang_wall": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2310",
+  "implementedIn": "src/engine/slicer.ts:2316",
   "testId": "tests/parity-options.test.ts:209"
  },
  "wall_direction": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2154",
+  "implementedIn": "src/engine/slicer.ts:2160",
   "testId": "tests/parity-options.test.ts:177"
  },
  "overhang_reverse": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2159",
+  "implementedIn": "src/engine/slicer.ts:2165",
   "testId": "tests/parity-walls.test.ts:116"
  },
  "overhang_reverse_internal_only": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2159",
+  "implementedIn": "src/engine/slicer.ts:2165",
   "testId": "tests/parity-walls.test.ts:122"
  },
  "overhang_reverse_threshold": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2161",
+  "implementedIn": "src/engine/slicer.ts:2167",
   "testId": "tests/parity-walls.test.ts:116"
  },
  "extra_perimeters_on_overhangs": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:591",
+  "implementedIn": "src/engine/slicer.ts:597",
   "testId": "tests/parity-walls.test.ts:131"
  },
  "unsupported_wall_last": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2259",
+  "implementedIn": "src/engine/slicer.ts:2265",
   "testId": "tests/parity-walls.test.ts:231"
  },
  "make_overhang_printable": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:478",
+  "implementedIn": "src/engine/slicer.ts:484",
   "testId": "tests/parity-walls.test.ts:93"
  },
  "make_overhang_printable_angle": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:478",
+  "implementedIn": "src/engine/slicer.ts:484",
   "testId": "tests/parity-walls.test.ts:93"
  },
  "make_overhang_printable_hole_size": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:478",
+  "implementedIn": "src/engine/slicer.ts:484",
   "testId": ""
  },
  "reduce_crossing_wall": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1332",
+  "implementedIn": "src/engine/slicer.ts:1338",
   "testId": "tests/settings/coverage.test.ts:43"
  },
  "max_travel_detour_distance": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1394",
+  "implementedIn": "src/engine/slicer.ts:1400",
   "testId": ""
  },
  "monotonic_travel_into_wall": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1797",
+  "implementedIn": "src/engine/slicer.ts:1803",
   "testId": "tests/settings-wiring.test.ts:476"
  },
  "wall_loops": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:565",
+  "implementedIn": "src/engine/slicer.ts:571",
   "testId": "tests/core/orca-base.test.ts:23"
  },
  "alternate_extra_wall": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:567",
+  "implementedIn": "src/engine/slicer.ts:573",
   "testId": "tests/settings-wiring.test.ts:136"
  },
  "detect_thin_wall": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:598",
+  "implementedIn": "src/engine/slicer.ts:604",
   "testId": "tests/settings/coverage.test.ts:42"
  },
  "top_surface_pattern": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1912",
+  "implementedIn": "src/engine/slicer.ts:1918",
   "testId": "tests/parity-infill.test.ts:59"
  },
  "top_surface_density": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1912",
+  "implementedIn": "src/engine/slicer.ts:1918",
   "testId": "tests/settings-wiring.test.ts:153"
  },
  "top_layer_direction": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1736",
+  "implementedIn": "src/engine/slicer.ts:1742",
   "testId": "tests/parity-infill.test.ts:62"
  },
  "top_surface_fill_order": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1782",
+  "implementedIn": "src/engine/slicer.ts:1788",
   "testId": "tests/parity-infill.test.ts:78"
  },
  "top_surface_expansion": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:642",
+  "implementedIn": "src/engine/slicer.ts:648",
   "testId": "tests/parity-infill.test.ts:165"
  },
  "top_surface_expansion_direction": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:643",
+  "implementedIn": "src/engine/slicer.ts:649",
   "testId": "tests/parity-infill.test.ts:165"
  },
  "top_surface_expansion_margin": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:643",
+  "implementedIn": "src/engine/slicer.ts:649",
   "testId": "tests/parity-infill.test.ts:167"
  },
  "top_color_penetration_layers": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:500",
+  "implementedIn": "src/engine/slicer.ts:506",
   "testId": "tests/parity-infill.test.ts:255"
  },
  "top_shell_layers": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:498",
+  "implementedIn": "src/engine/slicer.ts:504",
   "testId": "tests/engine-robust.test.ts:83"
  },
  "top_shell_thickness": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:498",
+  "implementedIn": "src/engine/slicer.ts:504",
   "testId": "tests/parity-walls.test.ts:237"
  },
  "bottom_surface_pattern": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1815",
+  "implementedIn": "src/engine/slicer.ts:1821",
   "testId": "tests/parity-infill.test.ts:62"
  },
  "bottom_surface_density": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1815",
+  "implementedIn": "src/engine/slicer.ts:1821",
   "testId": ""
  },
  "bottom_layer_direction": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1736",
+  "implementedIn": "src/engine/slicer.ts:1742",
   "testId": "tests/parity-infill.test.ts:62"
  },
  "bottom_surface_fill_order": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1782",
+  "implementedIn": "src/engine/slicer.ts:1788",
   "testId": "tests/parity-infill.test.ts:80"
  },
  "bottom_color_penetration_layers": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:500",
+  "implementedIn": "src/engine/slicer.ts:506",
   "testId": "tests/parity-infill.test.ts:256"
  },
  "center_of_surface_pattern": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1783",
+  "implementedIn": "src/engine/slicer.ts:1789",
   "testId": "tests/parity-infill.test.ts:86"
  },
  "top_bottom_infill_wall_overlap": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1740",
+  "implementedIn": "src/engine/slicer.ts:1746",
   "testId": "tests/parity-infill.test.ts:175"
  },
  "bottom_shell_layers": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:498",
+  "implementedIn": "src/engine/slicer.ts:504",
   "testId": "tests/engine-robust.test.ts:83"
  },
  "bottom_shell_thickness": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:498",
+  "implementedIn": "src/engine/slicer.ts:504",
   "testId": "tests/parity-walls.test.ts:237"
  },
  "interface_shells": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:695",
+  "implementedIn": "src/engine/slicer.ts:701",
   "testId": "tests/color-mixing.test.ts:244"
  },
  "infill_instead_top_bottom_surfaces": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:710",
+  "implementedIn": "src/engine/slicer.ts:716",
   "testId": ""
  },
  "internal_solid_infill_pattern": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1845",
+  "implementedIn": "src/engine/slicer.ts:1851",
   "testId": "tests/parity-infill.test.ts:59"
  },
  "sparse_infill_density": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:653",
+  "implementedIn": "src/engine/slicer.ts:659",
   "testId": "tests/engine-robust.test.ts:81"
  },
  "sparse_infill_pattern": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:740",
+  "implementedIn": "src/engine/slicer.ts:746",
   "testId": "tests/core/orca-base.test.ts:23"
  },
  "lateral_lattice_angle_1": {
@@ -732,192 +732,192 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "symmetric_infill_y_axis": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1883",
+  "implementedIn": "src/engine/slicer.ts:1889",
   "testId": "tests/parity-infill.test.ts:144"
  },
  "infill_complete_top": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1889",
+  "implementedIn": "src/engine/slicer.ts:1895",
   "testId": "tests/parity-infill.test.ts:113"
  },
  "gyroid_optimized": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1881",
+  "implementedIn": "src/engine/slicer.ts:1887",
   "testId": "tests/parity-infill.test.ts:95"
  },
  "adaptive_infill_mode": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1857",
+  "implementedIn": "src/engine/slicer.ts:1863",
   "testId": "tests/parity-infill.test.ts:101"
  },
  "adaptive_infill_gradient": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1880",
+  "implementedIn": "src/engine/slicer.ts:1886",
   "testId": "tests/parity-infill.test.ts:104"
  },
  "adaptive_infill_interior_density": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1879",
+  "implementedIn": "src/engine/slicer.ts:1885",
   "testId": "tests/parity-infill.test.ts:101"
  },
  "lightning_overhang_angle": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:839",
+  "implementedIn": "src/engine/slicer.ts:845",
   "testId": "tests/parity-infill.test.ts:153"
  },
  "lightning_prune_angle": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:839",
+  "implementedIn": "src/engine/slicer.ts:845",
   "testId": "tests/parity-infill.test.ts:154"
  },
  "lightning_straightening_angle": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:839",
+  "implementedIn": "src/engine/slicer.ts:845",
   "testId": "tests/parity-infill.test.ts:155"
  },
  "sparse_infill_smooth_factor": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1858",
+  "implementedIn": "src/engine/slicer.ts:1864",
   "testId": "tests/parity-infill.test.ts:135"
  },
  "sparse_infill_anchor": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1853",
+  "implementedIn": "src/engine/slicer.ts:1859",
   "testId": "tests/settings-wiring.test.ts:181"
  },
  "sparse_infill_anchor_max": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1853",
+  "implementedIn": "src/engine/slicer.ts:1859",
   "testId": "tests/settings-wiring.test.ts:181"
  },
  "filter_out_gap_fill": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2271",
+  "implementedIn": "src/engine/slicer.ts:2277",
   "testId": ""
  },
  "gap_fill_target": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2273",
+  "implementedIn": "src/engine/slicer.ts:2279",
   "testId": "tests/parity-options.test.ts:232"
  },
  "extra_solid_infills": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:654",
+  "implementedIn": "src/engine/slicer.ts:660",
   "testId": "tests/parity-options.test.ts:225"
  },
  "infill_wall_overlap": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:719",
+  "implementedIn": "src/engine/slicer.ts:725",
   "testId": ""
  },
  "infill_direction": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:745",
+  "implementedIn": "src/engine/slicer.ts:751",
   "testId": "tests/parity-infill.test.ts:68"
  },
  "sparse_infill_rotate_template": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1855",
+  "implementedIn": "src/engine/slicer.ts:1861",
   "testId": "tests/parity-infill.test.ts:54"
  },
  "align_infill_direction_to_model": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1732",
+  "implementedIn": "src/engine/slicer.ts:1738",
   "testId": "tests/parity-infill.test.ts:70"
  },
  "separated_infills": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1856",
+  "implementedIn": "src/engine/slicer.ts:1862",
   "testId": "tests/parity-infill.test.ts:141"
  },
  "solid_infill_direction": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1215",
+  "implementedIn": "src/engine/slicer.ts:1221",
   "testId": ""
  },
  "solid_infill_rotate_template": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1733",
+  "implementedIn": "src/engine/slicer.ts:1739",
   "testId": "tests/parity-infill.test.ts:59"
  },
  "bridge_angle": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1822",
+  "implementedIn": "src/engine/slicer.ts:1828",
   "testId": "tests/parity-infill.test.ts:225"
  },
  "bridge_density": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1826",
+  "implementedIn": "src/engine/slicer.ts:1832",
   "testId": "tests/parity-options.test.ts:237"
  },
  "internal_bridge_density": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1834",
+  "implementedIn": "src/engine/slicer.ts:1840",
   "testId": "tests/parity-infill.test.ts:207"
  },
  "internal_bridge_angle": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1836",
+  "implementedIn": "src/engine/slicer.ts:1842",
   "testId": "tests/parity-infill.test.ts:211"
  },
  "relative_bridge_angle": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1817",
+  "implementedIn": "src/engine/slicer.ts:1823",
   "testId": "tests/parity-infill.test.ts:225"
  },
  "minimum_sparse_infill_area": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:716",
+  "implementedIn": "src/engine/slicer.ts:722",
   "testId": ""
  },
  "infill_combination": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:801",
+  "implementedIn": "src/engine/slicer.ts:807",
   "testId": "tests/parity-infill.test.ts:108"
  },
  "infill_combination_max_layer_height": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:803",
+  "implementedIn": "src/engine/slicer.ts:809",
   "testId": "tests/parity-infill.test.ts:109"
  },
  "detect_narrow_internal_solid_infill": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1807",
+  "implementedIn": "src/engine/slicer.ts:1813",
   "testId": ""
  },
  "sub_top_surface_pattern": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1848",
+  "implementedIn": "src/engine/slicer.ts:1854",
   "testId": ""
  },
  "ensure_vertical_shell_thickness": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:690",
+  "implementedIn": "src/engine/slicer.ts:696",
   "testId": "tests/golden/gen-orca-base.test.ts:14"
  },
  "detect_floating_vertical_shell": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:750",
+  "implementedIn": "src/engine/slicer.ts:756",
   "testId": "tests/parity-infill.test.ts:202"
  },
  "initial_layer_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1235",
+  "implementedIn": "src/engine/slicer.ts:1241",
   "testId": "tests/settings/coverage.test.ts:42"
  },
  "initial_layer_infill_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1235",
+  "implementedIn": "src/engine/slicer.ts:1241",
   "testId": ""
  },
  "initial_layer_travel_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1414",
+  "implementedIn": "src/engine/slicer.ts:1420",
   "testId": "tests/parity-options.test.ts:57"
  },
  "slow_down_layers": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1237",
+  "implementedIn": "src/engine/slicer.ts:1243",
   "testId": "tests/parity-options.test.ts:44"
  },
  "outer_wall_speed": {
@@ -927,147 +927,147 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "inner_wall_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1251",
+  "implementedIn": "src/engine/slicer.ts:1257",
   "testId": "tests/settings/coverage.test.ts:41"
  },
  "small_perimeter_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2200",
+  "implementedIn": "src/engine/slicer.ts:2206",
   "testId": "tests/settings-wiring.test.ts:223"
  },
  "small_perimeter_threshold": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2153",
+  "implementedIn": "src/engine/slicer.ts:2159",
   "testId": "tests/settings-wiring.test.ts:223"
  },
  "sparse_infill_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:744",
+  "implementedIn": "src/engine/slicer.ts:750",
   "testId": "tests/settings/coverage.test.ts:42"
  },
  "internal_solid_infill_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1254",
+  "implementedIn": "src/engine/slicer.ts:1260",
   "testId": ""
  },
  "vertical_shell_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1846",
+  "implementedIn": "src/engine/slicer.ts:1852",
   "testId": ""
  },
  "top_surface_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1255",
+  "implementedIn": "src/engine/slicer.ts:1261",
   "testId": "tests/settings/coverage.test.ts:42"
  },
  "enable_overhang_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2338",
+  "implementedIn": "src/engine/slicer.ts:2344",
   "testId": "tests/parity-walls.test.ts:141"
  },
  "overhang_1_4_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2339",
+  "implementedIn": "src/engine/slicer.ts:2345",
   "testId": ""
  },
  "overhang_2_4_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2339",
+  "implementedIn": "src/engine/slicer.ts:2345",
   "testId": ""
  },
  "overhang_3_4_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2339",
+  "implementedIn": "src/engine/slicer.ts:2345",
   "testId": "tests/parity-walls.test.ts:139"
  },
  "overhang_4_4_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2339",
+  "implementedIn": "src/engine/slicer.ts:2345",
   "testId": "tests/settings-wiring.test.ts:212"
  },
  "overhang_totally_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2339",
+  "implementedIn": "src/engine/slicer.ts:2345",
   "testId": "tests/settings-wiring.test.ts:212"
  },
  "slowdown_for_curled_perimeters": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2344",
+  "implementedIn": "src/engine/slicer.ts:2350",
   "testId": "tests/parity-walls.test.ts:140"
  },
  "enable_height_slowdown": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1287",
+  "implementedIn": "src/engine/slicer.ts:1293",
   "testId": "tests/settings-wiring.test.ts:228"
  },
  "slowdown_start_height": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1288",
+  "implementedIn": "src/engine/slicer.ts:1294",
   "testId": "tests/settings-wiring.test.ts:228"
  },
  "slowdown_start_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1291",
+  "implementedIn": "src/engine/slicer.ts:1297",
   "testId": "tests/settings-wiring.test.ts:228"
  },
  "slowdown_start_acc": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1291",
+  "implementedIn": "src/engine/slicer.ts:1297",
   "testId": ""
  },
  "slowdown_end_height": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1288",
+  "implementedIn": "src/engine/slicer.ts:1294",
   "testId": "tests/settings-wiring.test.ts:228"
  },
  "slowdown_end_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1291",
+  "implementedIn": "src/engine/slicer.ts:1297",
   "testId": "tests/settings-wiring.test.ts:228"
  },
  "slowdown_end_acc": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1291",
+  "implementedIn": "src/engine/slicer.ts:1297",
   "testId": ""
  },
  "bridge_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1256",
+  "implementedIn": "src/engine/slicer.ts:1262",
   "testId": ""
  },
  "internal_bridge_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1257",
+  "implementedIn": "src/engine/slicer.ts:1263",
   "testId": "tests/parity-infill.test.ts:206"
  },
  "gap_infill_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1258",
+  "implementedIn": "src/engine/slicer.ts:1264",
   "testId": ""
  },
  "support_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1260",
+  "implementedIn": "src/engine/slicer.ts:1266",
   "testId": "tests/parity-support.test.ts:73"
  },
  "support_interface_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1261",
+  "implementedIn": "src/engine/slicer.ts:1267",
   "testId": "tests/parity-support.test.ts:73"
  },
  "small_support_perimeter_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2525",
+  "implementedIn": "src/engine/slicer.ts:2531",
   "testId": "tests/parity-support.test.ts:74"
  },
  "small_support_perimeter_threshold": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2521",
+  "implementedIn": "src/engine/slicer.ts:2527",
   "testId": "tests/parity-support.test.ts:74"
  },
  "skirt_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1239",
+  "implementedIn": "src/engine/slicer.ts:1245",
   "testId": "tests/parity-options.test.ts:39"
  },
  "travel_speed": {
@@ -1077,7 +1077,7 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "travel_speed_z": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1411",
+  "implementedIn": "src/engine/slicer.ts:1417",
   "testId": "tests/parity-options.test.ts:57"
  },
  "default_acceleration": {
@@ -1087,52 +1087,52 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "travel_acceleration": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1442",
+  "implementedIn": "src/engine/slicer.ts:1448",
   "testId": ""
  },
  "initial_layer_travel_acceleration": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1442",
+  "implementedIn": "src/engine/slicer.ts:1448",
   "testId": ""
  },
  "travel_short_distance_acceleration": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1442",
+  "implementedIn": "src/engine/slicer.ts:1448",
   "testId": "tests/settings-wiring.test.ts:467"
  },
  "initial_layer_acceleration": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1267",
+  "implementedIn": "src/engine/slicer.ts:1273",
   "testId": "tests/settings/coverage.test.ts:42"
  },
  "outer_wall_acceleration": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1268",
+  "implementedIn": "src/engine/slicer.ts:1274",
   "testId": "tests/parity-options.test.ts:53"
  },
  "inner_wall_acceleration": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1269",
+  "implementedIn": "src/engine/slicer.ts:1275",
   "testId": ""
  },
  "top_surface_acceleration": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1270",
+  "implementedIn": "src/engine/slicer.ts:1276",
   "testId": ""
  },
  "sparse_infill_acceleration": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1271",
+  "implementedIn": "src/engine/slicer.ts:1277",
   "testId": ""
  },
  "internal_solid_infill_acceleration": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1272",
+  "implementedIn": "src/engine/slicer.ts:1278",
   "testId": "tests/parity-options.test.ts:50"
  },
  "bridge_acceleration": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1273",
+  "implementedIn": "src/engine/slicer.ts:1279",
   "testId": "tests/parity-options.test.ts:50"
  },
  "accel_to_decel_enable": {
@@ -1152,32 +1152,32 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "outer_wall_jerk": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1279",
+  "implementedIn": "src/engine/slicer.ts:1285",
   "testId": ""
  },
  "inner_wall_jerk": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1280",
+  "implementedIn": "src/engine/slicer.ts:1286",
   "testId": ""
  },
  "infill_jerk": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1282",
+  "implementedIn": "src/engine/slicer.ts:1288",
   "testId": ""
  },
  "top_surface_jerk": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1281",
+  "implementedIn": "src/engine/slicer.ts:1287",
   "testId": ""
  },
  "initial_layer_jerk": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1278",
+  "implementedIn": "src/engine/slicer.ts:1284",
   "testId": ""
  },
  "travel_jerk": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1412",
+  "implementedIn": "src/engine/slicer.ts:1418",
   "testId": "tests/parity-options.test.ts:62"
  },
  "default_junction_deviation": {
@@ -1187,7 +1187,7 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "initial_layer_travel_jerk": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1412",
+  "implementedIn": "src/engine/slicer.ts:1418",
   "testId": "tests/parity-options.test.ts:62"
  },
  "max_volumetric_extrusion_rate_slope_positive": {
@@ -1212,417 +1212,417 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "enable_support": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:881",
+  "implementedIn": "src/engine/slicer.ts:887",
   "testId": "tests/engine.test.ts:65"
  },
  "support_type": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:877",
+  "implementedIn": "src/engine/slicer.ts:883",
   "testId": "tests/golden/models.ts:61"
  },
  "support_style": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:876",
+  "implementedIn": "src/engine/slicer.ts:882",
   "testId": "tests/golden/models.ts:61"
  },
  "support_threshold_angle": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:885",
+  "implementedIn": "src/engine/slicer.ts:891",
   "testId": "tests/settings/coverage.test.ts:41"
  },
  "independent_support_layer_height": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2462",
+  "implementedIn": "src/engine/slicer.ts:2468",
   "testId": "tests/settings-wiring.test.ts:482"
  },
  "support_on_build_plate_only": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:914",
+  "implementedIn": "src/engine/slicer.ts:920",
   "testId": "tests/settings/coverage.test.ts:41"
  },
  "support_critical_regions_only": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:886",
+  "implementedIn": "src/engine/slicer.ts:892",
   "testId": "tests/settings-wiring.test.ts:264"
  },
  "support_remove_small_overhang": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:885",
+  "implementedIn": "src/engine/slicer.ts:891",
   "testId": ""
  },
  "enforce_support_layers": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:880",
+  "implementedIn": "src/engine/slicer.ts:886",
   "testId": "tests/parity-support.test.ts:57"
  },
  "raft_layers": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:357",
+  "implementedIn": "src/engine/slicer.ts:363",
   "testId": "tests/parity-support.test.ts:62"
  },
  "raft_contact_distance": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:360",
+  "implementedIn": "src/engine/slicer.ts:366",
   "testId": ""
  },
  "raft_expansion": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:937",
+  "implementedIn": "src/engine/slicer.ts:943",
   "testId": "tests/parity-support.test.ts:62"
  },
  "support_filament": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:951",
+  "implementedIn": "src/engine/slicer.ts:957",
   "testId": ""
  },
  "support_interface_filament": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:907",
+  "implementedIn": "src/engine/slicer.ts:913",
   "testId": ""
  },
  "support_interface_not_for_body": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:954",
+  "implementedIn": "src/engine/slicer.ts:960",
   "testId": ""
  },
  "enable_support_ironing": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2513",
+  "implementedIn": "src/engine/slicer.ts:2519",
   "testId": "tests/settings-wiring.test.ts:261"
  },
  "support_ironing_pattern": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2516",
+  "implementedIn": "src/engine/slicer.ts:2522",
   "testId": ""
  },
  "support_ironing_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2517",
+  "implementedIn": "src/engine/slicer.ts:2523",
   "testId": ""
  },
  "support_ironing_flow": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2517",
+  "implementedIn": "src/engine/slicer.ts:2523",
   "testId": ""
  },
  "support_ironing_spacing": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2514",
+  "implementedIn": "src/engine/slicer.ts:2520",
   "testId": ""
  },
  "support_ironing_inset": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2515",
+  "implementedIn": "src/engine/slicer.ts:2521",
   "testId": ""
  },
  "support_ironing_direction": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2516",
+  "implementedIn": "src/engine/slicer.ts:2522",
   "testId": ""
  },
  "raft_first_layer_density": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2483",
+  "implementedIn": "src/engine/slicer.ts:2489",
   "testId": ""
  },
  "raft_first_layer_expansion": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:936",
+  "implementedIn": "src/engine/slicer.ts:942",
   "testId": ""
  },
  "tree_support_wall_count": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2475",
+  "implementedIn": "src/engine/slicer.ts:2481",
   "testId": ""
  },
  "support_top_z_distance": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:911",
+  "implementedIn": "src/engine/slicer.ts:917",
   "testId": "tests/settings/coverage.test.ts:41"
  },
  "support_bottom_z_distance": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:911",
+  "implementedIn": "src/engine/slicer.ts:917",
   "testId": ""
  },
  "support_base_pattern": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2482",
+  "implementedIn": "src/engine/slicer.ts:2488",
   "testId": "tests/settings-wiring.test.ts:242"
  },
  "support_base_pattern_spacing": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2484",
+  "implementedIn": "src/engine/slicer.ts:2490",
   "testId": ""
  },
  "support_angle": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2485",
+  "implementedIn": "src/engine/slicer.ts:2491",
   "testId": ""
  },
  "support_interface_top_layers": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:913",
+  "implementedIn": "src/engine/slicer.ts:919",
   "testId": "tests/parity-support.test.ts:67"
  },
  "support_interface_bottom_layers": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:913",
+  "implementedIn": "src/engine/slicer.ts:919",
   "testId": ""
  },
  "support_interface_pattern": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2497",
+  "implementedIn": "src/engine/slicer.ts:2503",
   "testId": "tests/settings-wiring.test.ts:245"
  },
  "support_interface_spacing": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2498",
+  "implementedIn": "src/engine/slicer.ts:2504",
   "testId": ""
  },
  "support_bottom_interface_spacing": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2498",
+  "implementedIn": "src/engine/slicer.ts:2504",
   "testId": ""
  },
  "support_interface_loop_pattern": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2502",
+  "implementedIn": "src/engine/slicer.ts:2508",
   "testId": "tests/parity-support.test.ts:68"
  },
  "support_expansion": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:914",
+  "implementedIn": "src/engine/slicer.ts:920",
   "testId": ""
  },
  "support_object_xy_distance": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:912",
+  "implementedIn": "src/engine/slicer.ts:918",
   "testId": ""
  },
  "top_z_overrides_xy_distance": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:915",
+  "implementedIn": "src/engine/slicer.ts:921",
   "testId": ""
  },
  "support_object_first_layer_gap": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:912",
+  "implementedIn": "src/engine/slicer.ts:918",
   "testId": ""
  },
  "bridge_no_support": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:886",
+  "implementedIn": "src/engine/slicer.ts:892",
   "testId": ""
  },
  "max_bridge_length": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:886",
+  "implementedIn": "src/engine/slicer.ts:892",
   "testId": ""
  },
  "tree_support_branch_distance": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:924",
+  "implementedIn": "src/engine/slicer.ts:930",
   "testId": "tests/parity-support.test.ts:100"
  },
  "tree_support_branch_diameter": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:923",
+  "implementedIn": "src/engine/slicer.ts:929",
   "testId": ""
  },
  "tree_support_branch_angle": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:922",
+  "implementedIn": "src/engine/slicer.ts:928",
   "testId": ""
  },
  "tree_support_branch_diameter_angle": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:925",
+  "implementedIn": "src/engine/slicer.ts:931",
   "testId": ""
  },
  "tree_support_tip_diameter": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:922",
+  "implementedIn": "src/engine/slicer.ts:928",
   "testId": ""
  },
  "tree_support_branch_distance_organic": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:924",
+  "implementedIn": "src/engine/slicer.ts:930",
   "testId": "tests/parity-support.test.ts:97"
  },
  "tree_support_top_rate": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:927",
+  "implementedIn": "src/engine/slicer.ts:933",
   "testId": "tests/parity-support.test.ts:97"
  },
  "tree_support_branch_diameter_organic": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:923",
+  "implementedIn": "src/engine/slicer.ts:929",
   "testId": "tests/parity-support.test.ts:97"
  },
  "tree_support_branch_angle_organic": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:922",
+  "implementedIn": "src/engine/slicer.ts:928",
   "testId": "tests/parity-support.test.ts:98"
  },
  "tree_support_angle_slow": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:926",
+  "implementedIn": "src/engine/slicer.ts:932",
   "testId": "tests/parity-support.test.ts:98"
  },
  "tree_support_auto_brim": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:928",
+  "implementedIn": "src/engine/slicer.ts:934",
   "testId": "tests/parity-support.test.ts:86"
  },
  "tree_support_brim_width": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:928",
+  "implementedIn": "src/engine/slicer.ts:934",
   "testId": "tests/parity-support.test.ts:86"
  },
  "skirt_loops": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1150",
+  "implementedIn": "src/engine/slicer.ts:280",
   "testId": "tests/engine.test.ts:65"
  },
  "skirt_height": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2109",
+  "implementedIn": "src/engine/slicer.ts:2115",
   "testId": ""
  },
  "skirt_distance": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1194",
-  "testId": "tests/stress/geometry-edges.test.ts:166"
+  "implementedIn": "src/engine/slicer.ts:1200",
+  "testId": "tests/stress/geometry-edges.test.ts:169"
  },
  "skirt_type": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1150",
+  "implementedIn": "src/engine/slicer.ts:1156",
   "testId": "tests/parity-options.test.ts:246"
  },
  "skirt_start_angle": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1186",
+  "implementedIn": "src/engine/slicer.ts:1192",
   "testId": "tests/parity-options.test.ts:265"
  },
  "min_skirt_length": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1184",
+  "implementedIn": "src/engine/slicer.ts:1190",
   "testId": "tests/parity-options.test.ts:253"
  },
  "draft_shield": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2109",
+  "implementedIn": "src/engine/slicer.ts:2115",
   "testId": "tests/parity-options.test.ts:260"
  },
  "single_loop_draft_shield": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2110",
+  "implementedIn": "src/engine/slicer.ts:2116",
   "testId": "tests/parity-options.test.ts:262"
  },
  "brim_type": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1074",
+  "implementedIn": "src/engine/slicer.ts:280",
   "testId": "tests/engine.test.ts:65"
  },
  "brim_width": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1075",
+  "implementedIn": "src/engine/slicer.ts:1081",
   "testId": "tests/calibration-overrides.test.ts:16"
  },
  "brim_object_gap": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1076",
+  "implementedIn": "src/engine/slicer.ts:1082",
   "testId": ""
  },
  "brim_flow_ratio": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1573",
+  "implementedIn": "src/engine/slicer.ts:1579",
   "testId": "tests/parity-options.test.ts:81"
  },
  "brim_use_efc_outline": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:472",
+  "implementedIn": "src/engine/slicer.ts:478",
   "testId": "tests/parity-support.test.ts:134"
  },
  "combine_brims": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1150",
+  "implementedIn": "src/engine/slicer.ts:1156",
   "testId": "tests/parity-support.test.ts:141"
  },
  "brim_ears_max_angle": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1081",
+  "implementedIn": "src/engine/slicer.ts:1087",
   "testId": "tests/parity-support.test.ts:110"
  },
  "brim_ears_detection_length": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1081",
+  "implementedIn": "src/engine/slicer.ts:1087",
   "testId": "tests/parity-support.test.ts:117"
  },
  "brim_ears_outer_only": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1081",
+  "implementedIn": "src/engine/slicer.ts:1087",
   "testId": "tests/parity-support.test.ts:126"
  },
  "enable_prime_tower": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:991",
+  "implementedIn": "src/engine/slicer.ts:997",
   "testId": "tests/color-mixing.test.ts:244"
  },
  "prime_tower_width": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:999",
+  "implementedIn": "src/engine/slicer.ts:1005",
   "testId": "tests/color-mixing.test.ts:244"
  },
  "prime_tower_max_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1262",
+  "implementedIn": "src/engine/slicer.ts:1268",
   "testId": "tests/color-mixing.test.ts:244"
  },
  "prime_tower_brim_width": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1018",
+  "implementedIn": "src/engine/slicer.ts:1024",
   "testId": "tests/color-mixing.test.ts:244"
  },
  "prime_tower_infill_gap": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1689",
+  "implementedIn": "src/engine/slicer.ts:1695",
   "testId": ""
  },
  "prime_tower_rib_wall": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1027",
+  "implementedIn": "src/engine/slicer.ts:1033",
   "testId": "tests/parity-mmu.test.ts:63"
  },
  "prime_tower_extra_rib_length": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1028",
+  "implementedIn": "src/engine/slicer.ts:1034",
   "testId": "tests/parity-mmu.test.ts:70"
  },
  "prime_tower_rib_width": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1026",
+  "implementedIn": "src/engine/slicer.ts:1032",
   "testId": "tests/parity-mmu.test.ts:70"
  },
  "prime_tower_fillet_wall": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1037",
+  "implementedIn": "src/engine/slicer.ts:1043",
   "testId": ""
  },
  "prime_volume": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1006",
+  "implementedIn": "src/engine/slicer.ts:1012",
   "testId": "tests/parity-mmu.test.ts:73"
  },
  "prime_tower_x": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1015",
+  "implementedIn": "src/engine/slicer.ts:1021",
   "testId": ""
  },
  "prime_tower_y": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1015",
+  "implementedIn": "src/engine/slicer.ts:1021",
   "testId": ""
  },
  "wipe_tower_rotation_angle": {
@@ -1682,12 +1682,12 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "wiping_volumes_extruders": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1002",
+  "implementedIn": "src/engine/slicer.ts:1008",
   "testId": ""
  },
  "single_extruder_multi_material_priming": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2096",
+  "implementedIn": "src/engine/slicer.ts:2102",
   "testId": "tests/parity-mmu.test.ts:136"
  },
  "preheat_steps": {
@@ -1697,52 +1697,52 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "flush_volume": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1002",
+  "implementedIn": "src/engine/slicer.ts:1008",
   "testId": "tests/parity-mmu.test.ts:73"
  },
  "flush_into_infill": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2119",
+  "implementedIn": "src/engine/slicer.ts:2125",
   "testId": "tests/color-mixing.test.ts:244"
  },
  "flush_into_objects": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:960",
+  "implementedIn": "src/engine/slicer.ts:966",
   "testId": "tests/color-mixing.test.ts:244"
  },
  "flush_into_support": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1965",
+  "implementedIn": "src/engine/slicer.ts:1971",
   "testId": "tests/color-mixing.test.ts:244"
  },
  "mix_subdivide": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:320",
+  "implementedIn": "src/engine/slicer.ts:326",
   "testId": "tests/color-mixing.test.ts:163"
  },
  "mix_subdivide_full_domain": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:320",
+  "implementedIn": "src/engine/slicer.ts:326",
   "testId": "tests/color-mixing.test.ts:189"
  },
  "mix_subdivide_infill": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:320",
+  "implementedIn": "src/engine/slicer.ts:326",
   "testId": "tests/color-mixing.test.ts:180"
  },
  "slicing_mode": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:412",
+  "implementedIn": "src/engine/slicer.ts:418",
   "testId": "tests/settings-wiring.test.ts:271"
  },
  "print_sequence": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:344",
+  "implementedIn": "src/engine/slicer.ts:350",
   "testId": "tests/settings-wiring.test.ts:277"
  },
  "print_order": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2435",
+  "implementedIn": "src/engine/slicer.ts:2441",
   "testId": ""
  },
  "spiral_mode": {
@@ -1752,147 +1752,147 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "spiral_mode_smooth": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2381",
+  "implementedIn": "src/engine/slicer.ts:2387",
   "testId": "tests/settings-wiring.test.ts:286"
  },
  "spiral_mode_max_xy_smoothing": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2384",
+  "implementedIn": "src/engine/slicer.ts:2390",
   "testId": ""
  },
  "spiral_starting_flow_ratio": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2207",
+  "implementedIn": "src/engine/slicer.ts:2213",
   "testId": "tests/parity-walls.test.ts:272"
  },
  "spiral_finishing_flow_ratio": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2210",
+  "implementedIn": "src/engine/slicer.ts:2216",
   "testId": "tests/parity-walls.test.ts:278"
  },
  "timelapse_type": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1062",
+  "implementedIn": "src/engine/slicer.ts:1068",
   "testId": "tests/golden/gen-orca-base.test.ts:15"
  },
  "fuzzy_skin": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2140",
+  "implementedIn": "src/engine/slicer.ts:2146",
   "testId": "tests/parity-walls.test.ts:181"
  },
  "fuzzy_skin_mode": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2191",
+  "implementedIn": "src/engine/slicer.ts:2197",
   "testId": "tests/settings-wiring.test.ts:295"
  },
  "fuzzy_skin_noise_type": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2191",
+  "implementedIn": "src/engine/slicer.ts:2197",
   "testId": "tests/parity-walls.test.ts:181"
  },
  "fuzzy_skin_point_distance": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2190",
+  "implementedIn": "src/engine/slicer.ts:2196",
   "testId": ""
  },
  "fuzzy_skin_thickness": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2190",
+  "implementedIn": "src/engine/slicer.ts:2196",
   "testId": ""
  },
  "fuzzy_skin_scale": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2192",
+  "implementedIn": "src/engine/slicer.ts:2198",
   "testId": ""
  },
  "fuzzy_skin_octaves": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2192",
+  "implementedIn": "src/engine/slicer.ts:2198",
   "testId": ""
  },
  "fuzzy_skin_persistence": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2192",
+  "implementedIn": "src/engine/slicer.ts:2198",
   "testId": ""
  },
  "fuzzy_skin_first_layer": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2141",
+  "implementedIn": "src/engine/slicer.ts:2147",
   "testId": "tests/settings-wiring.test.ts:298"
  },
  "fuzzy_skin_ripples_per_layer": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2194",
+  "implementedIn": "src/engine/slicer.ts:2200",
   "testId": "tests/parity-walls.test.ts:183"
  },
  "fuzzy_skin_ripple_offset": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2195",
+  "implementedIn": "src/engine/slicer.ts:2201",
   "testId": "tests/parity-walls.test.ts:184"
  },
  "fuzzy_skin_layers_between_ripple_offset": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2195",
+  "implementedIn": "src/engine/slicer.ts:2201",
   "testId": "tests/parity-walls.test.ts:185"
  },
  "sparse_infill_filament": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:956",
+  "implementedIn": "src/engine/slicer.ts:962",
   "testId": "tests/color-mixing.test.ts:244"
  },
  "solid_infill_filament": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:956",
+  "implementedIn": "src/engine/slicer.ts:962",
   "testId": "tests/color-mixing.test.ts:244"
  },
  "mmu_segmented_region_max_width": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:496",
+  "implementedIn": "src/engine/slicer.ts:502",
   "testId": "tests/color-mixing.test.ts:210"
  },
  "mmu_segmented_region_interlocking_depth": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:496",
+  "implementedIn": "src/engine/slicer.ts:502",
   "testId": "tests/color-mixing.test.ts:211"
  },
  "interlocking_beam": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:538",
+  "implementedIn": "src/engine/slicer.ts:544",
   "testId": ""
  },
  "interlocking_beam_width": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:540",
+  "implementedIn": "src/engine/slicer.ts:546",
   "testId": ""
  },
  "interlocking_orientation": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:540",
+  "implementedIn": "src/engine/slicer.ts:546",
   "testId": ""
  },
  "interlocking_beam_layer_count": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:540",
+  "implementedIn": "src/engine/slicer.ts:546",
   "testId": ""
  },
  "interlocking_depth": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:541",
+  "implementedIn": "src/engine/slicer.ts:547",
   "testId": ""
  },
  "interlocking_boundary_avoidance": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:541",
+  "implementedIn": "src/engine/slicer.ts:547",
   "testId": ""
  },
  "wall_filament": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:956",
+  "implementedIn": "src/engine/slicer.ts:962",
   "testId": "tests/color-mixing.test.ts:244"
  },
  "reduce_infill_retraction_mode": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1318",
+  "implementedIn": "src/engine/slicer.ts:1324",
   "testId": ""
  },
  "gcode_add_line_number": {
@@ -1907,7 +1907,7 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "calib_flowrate_topinfill_special_order": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2288",
+  "implementedIn": "src/engine/slicer.ts:2294",
   "testId": "tests/parity-mmu.test.ts:200"
  },
  "gcode_comments": {
@@ -1952,12 +1952,12 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "filament_soluble": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:909",
+  "implementedIn": "src/engine/slicer.ts:915",
   "testId": ""
  },
  "filament_is_support": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:909",
+  "implementedIn": "src/engine/slicer.ts:915",
   "testId": ""
  },
  "filament_diameter": {
@@ -2022,7 +2022,7 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "filament_prime_volume": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1005",
+  "implementedIn": "src/engine/slicer.ts:1011",
   "testId": ""
  },
  "chamber_temperatures": {
@@ -2132,22 +2132,22 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "filament_scarf_seam_type": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2149",
+  "implementedIn": "src/engine/slicer.ts:2155",
   "testId": ""
  },
  "filament_scarf_height": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2151",
+  "implementedIn": "src/engine/slicer.ts:2157",
   "testId": ""
  },
  "filament_scarf_gap": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2152",
+  "implementedIn": "src/engine/slicer.ts:2158",
   "testId": ""
  },
  "filament_scarf_length": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2150",
+  "implementedIn": "src/engine/slicer.ts:2156",
   "testId": ""
  },
  "close_fan_the_first_x_layers": {
@@ -2202,7 +2202,7 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "no_slow_down_for_cooling_on_outwalls": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2201",
+  "implementedIn": "src/engine/slicer.ts:2207",
   "testId": ""
  },
  "slow_down_min_speed": {
@@ -2212,32 +2212,32 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "enable_overhang_bridge_fan": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1819",
+  "implementedIn": "src/engine/slicer.ts:1825",
   "testId": "tests/settings-wiring.test.ts:365"
  },
  "overhang_fan_threshold": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2341",
+  "implementedIn": "src/engine/slicer.ts:2347",
   "testId": "tests/settings-wiring.test.ts:365"
  },
  "overhang_fan_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1819",
+  "implementedIn": "src/engine/slicer.ts:1825",
   "testId": "tests/parity-walls.test.ts:293"
  },
  "internal_bridge_fan_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1833",
+  "implementedIn": "src/engine/slicer.ts:1839",
   "testId": "tests/parity-infill.test.ts:212"
  },
  "ironing_fan_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1925",
+  "implementedIn": "src/engine/slicer.ts:1931",
   "testId": ""
  },
  "support_material_interface_fan_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1583",
+  "implementedIn": "src/engine/slicer.ts:1589",
   "testId": "tests/parity-options.test.ts:160"
  },
  "close_additional_fan_first_x_layers": {
@@ -2312,37 +2312,37 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "filament_z_hop": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1302",
+  "implementedIn": "src/engine/slicer.ts:1308",
   "testId": ""
  },
  "filament_z_hop_types": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1450",
+  "implementedIn": "src/engine/slicer.ts:1456",
   "testId": ""
  },
  "filament_retraction_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1301",
+  "implementedIn": "src/engine/slicer.ts:1307",
   "testId": ""
  },
  "filament_deretraction_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1301",
+  "implementedIn": "src/engine/slicer.ts:1307",
   "testId": ""
  },
  "filament_retract_restart_extra": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1302",
+  "implementedIn": "src/engine/slicer.ts:1308",
   "testId": ""
  },
  "filament_retraction_minimum_travel": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1302",
+  "implementedIn": "src/engine/slicer.ts:1308",
   "testId": ""
  },
  "filament_retract_when_changing_layer": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1438",
+  "implementedIn": "src/engine/slicer.ts:1444",
   "testId": ""
  },
  "filament_wipe": {
@@ -2352,22 +2352,22 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "filament_wipe_distance": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1480",
+  "implementedIn": "src/engine/slicer.ts:1486",
   "testId": ""
  },
  "filament_retract_before_wipe": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1484",
+  "implementedIn": "src/engine/slicer.ts:1490",
   "testId": ""
  },
  "filament_start_gcode": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1949",
+  "implementedIn": "src/engine/slicer.ts:1955",
   "testId": "tests/settings-wiring.test.ts:388"
  },
  "filament_end_gcode": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1985",
+  "implementedIn": "src/engine/slicer.ts:1991",
   "testId": "tests/settings-wiring.test.ts:388"
  },
  "filament_minimal_purge_on_wipe_tower": {
@@ -2497,17 +2497,17 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "extruder_clearance_max_radius": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2614",
+  "implementedIn": "src/engine/slicer.ts:2620",
   "testId": "tests/machine-gcode.test.ts:45"
  },
  "extruder_clearance_height_to_rod": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2621",
+  "implementedIn": "src/engine/slicer.ts:2627",
   "testId": ""
  },
  "extruder_clearance_height_to_lid": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2621",
+  "implementedIn": "src/engine/slicer.ts:2627",
   "testId": ""
  },
  "auxiliary_fan": {
@@ -2522,12 +2522,12 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "default_wipe_tower_pos": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1017",
+  "implementedIn": "src/engine/slicer.ts:1023",
   "testId": ""
  },
  "filament_change_time": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1989",
+  "implementedIn": "src/engine/slicer.ts:1995",
   "testId": "tests/multimaterial.test.ts:77"
  },
  "purge_target": {
@@ -2547,7 +2547,7 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "tool_prime_volume": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1956",
+  "implementedIn": "src/engine/slicer.ts:1962",
   "testId": ""
  },
  "ooze_prevention": {
@@ -2583,46 +2583,52 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  "enable_filament_ramming": {
   "status": "ignored",
   "implementedIn": "",
-  "testId": ""
+  "testId": "",
+  "note": "Exposed, but the Core build no longer emits MMU ramming / cooling-tube moves (removed in the Core clean-up). Changing it has no effect on the G-code."
  },
  "cooling_tube_retraction": {
   "status": "ignored",
   "implementedIn": "",
-  "testId": ""
+  "testId": "",
+  "note": "Exposed, but the Core build no longer emits MMU ramming / cooling-tube moves (removed in the Core clean-up). Changing it has no effect on the G-code."
  },
  "cooling_tube_length": {
   "status": "ignored",
   "implementedIn": "",
-  "testId": ""
+  "testId": "",
+  "note": "Exposed, but the Core build no longer emits MMU ramming / cooling-tube moves (removed in the Core clean-up). Changing it has no effect on the G-code."
  },
  "parking_pos_retraction": {
   "status": "ignored",
   "implementedIn": "",
-  "testId": ""
+  "testId": "",
+  "note": "Exposed, but the Core build no longer emits MMU ramming / cooling-tube moves (removed in the Core clean-up). Changing it has no effect on the G-code."
  },
  "extra_loading_move": {
   "status": "ignored",
   "implementedIn": "",
-  "testId": ""
+  "testId": "",
+  "note": "Exposed, but the Core build no longer emits MMU ramming / cooling-tube moves (removed in the Core clean-up). Changing it has no effect on the G-code."
  },
  "high_current_on_filament_swap": {
   "status": "ignored",
   "implementedIn": "",
-  "testId": ""
+  "testId": "",
+  "note": "Exposed, but the Core build no longer emits MMU ramming / cooling-tube moves (removed in the Core clean-up). Changing it has no effect on the G-code."
  },
  "tool_change_on_wipe_tower": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1987",
+  "implementedIn": "src/engine/slicer.ts:1993",
   "testId": ""
  },
  "wait_for_temp_on_wipe_tower": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2031",
+  "implementedIn": "src/engine/slicer.ts:2037",
   "testId": "tests/parity-mmu.test.ts:142"
  },
  "farthest_point_timelapse": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2056",
+  "implementedIn": "src/engine/slicer.ts:2062",
   "testId": "tests/parity-mmu.test.ts:185"
  },
  "machine_start_gcode": {
@@ -2637,7 +2643,7 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "printing_by_object_gcode": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2585",
+  "implementedIn": "src/engine/slicer.ts:2591",
   "testId": ""
  },
  "before_layer_change_gcode": {
@@ -2652,17 +2658,17 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "time_lapse_gcode": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1062",
+  "implementedIn": "src/engine/slicer.ts:1068",
   "testId": "tests/parity-mmu.test.ts:185"
  },
  "change_filament_gcode": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1992",
+  "implementedIn": "src/engine/slicer.ts:1998",
   "testId": "tests/multimaterial.test.ts:19"
  },
  "machine_pause_gcode": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2050",
+  "implementedIn": "src/engine/slicer.ts:2056",
   "testId": ""
  },
  "change_extrusion_role_gcode": {
@@ -2677,7 +2683,7 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "max_speed_z": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1411",
+  "implementedIn": "src/engine/slicer.ts:1417",
   "testId": ""
  },
  "max_acceleration": {
@@ -2782,77 +2788,77 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "min_layer_height": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:374",
+  "implementedIn": "src/engine/slicer.ts:380",
   "testId": "tests/nozzle.test.ts:19"
  },
  "max_layer_height": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:374",
+  "implementedIn": "src/engine/slicer.ts:380",
   "testId": "tests/nozzle.test.ts:18"
  },
  "retraction_length": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1301",
+  "implementedIn": "src/engine/slicer.ts:1307",
   "testId": "tests/machine-gcode.test.ts:45"
  },
  "z_hop": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1302",
+  "implementedIn": "src/engine/slicer.ts:1308",
   "testId": "tests/machine-gcode.test.ts:45"
  },
  "retract_lift_above": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1400",
+  "implementedIn": "src/engine/slicer.ts:1406",
   "testId": "tests/settings-wiring.test.ts:374"
  },
  "retract_lift_below": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1400",
+  "implementedIn": "src/engine/slicer.ts:1406",
   "testId": ""
  },
  "retract_lift_enforce": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1402",
+  "implementedIn": "src/engine/slicer.ts:1408",
   "testId": "tests/golden/gen-orca-machine.test.ts:11"
  },
  "travel_slope": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1453",
+  "implementedIn": "src/engine/slicer.ts:1459",
   "testId": "tests/parity-options.test.ts:95"
  },
  "z_hop_types": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1450",
+  "implementedIn": "src/engine/slicer.ts:1456",
   "testId": "tests/golden/gen-orca-machine.test.ts:11"
  },
  "retraction_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1301",
+  "implementedIn": "src/engine/slicer.ts:1307",
   "testId": "tests/settings/coverage.test.ts:43"
  },
  "deretraction_speed": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1301",
+  "implementedIn": "src/engine/slicer.ts:1307",
   "testId": "tests/vendor-gcode.test.ts:176"
  },
  "deretract_speed_extruder_change": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2020",
+  "implementedIn": "src/engine/slicer.ts:2026",
   "testId": ""
  },
  "retract_restart_extra": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1302",
+  "implementedIn": "src/engine/slicer.ts:1308",
   "testId": ""
  },
  "retraction_minimum_travel": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1302",
+  "implementedIn": "src/engine/slicer.ts:1308",
   "testId": "tests/calibration-overrides.test.ts:23"
  },
  "retract_when_changing_layer": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1438",
+  "implementedIn": "src/engine/slicer.ts:1444",
   "testId": ""
  },
  "wipe": {
@@ -2862,27 +2868,27 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "wipe_distance": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1480",
+  "implementedIn": "src/engine/slicer.ts:1486",
   "testId": "tests/parity-options.test.ts:103"
  },
  "retract_before_wipe": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1484",
+  "implementedIn": "src/engine/slicer.ts:1490",
   "testId": "tests/parity-options.test.ts:103"
  },
  "retract_after_wipe": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1485",
+  "implementedIn": "src/engine/slicer.ts:1491",
   "testId": "tests/parity-options.test.ts:103"
  },
  "retract_length_toolchange": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:1980",
+  "implementedIn": "src/engine/slicer.ts:1986",
   "testId": "tests/color-mixing.test.ts:244"
  },
  "retract_restart_extra_toolchange": {
   "status": "implemented",
-  "implementedIn": "src/engine/slicer.ts:2021",
+  "implementedIn": "src/engine/slicer.ts:2027",
   "testId": ""
  },
  "printer_notes": {
