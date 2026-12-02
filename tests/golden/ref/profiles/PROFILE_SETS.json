@@ -23,13 +23,13 @@
    "keys": 96
   },
   "process": {
-   "name": "0.20mm Standard @BBL P1P",
-   "source": "resources/profiles/BBL/process/0.20mm Standard @BBL P1P.json",
-   "keys": 198
+   "name": "0.20mm Standard @BBL X1C",
+   "source": "resources/profiles/BBL/process/0.20mm Standard @BBL X1C.json",
+   "keys": 199
   },
   "filament": {
-   "name": "Bambu PLA Basic @BBL P1P",
-   "source": "resources/profiles/BBL/filament/P1P/Bambu PLA Basic @BBL P1P.json",
+   "name": "Bambu PLA Basic @BBL P1S 0.4 nozzle",
+   "source": "resources/profiles/BBL/filament/Bambu PLA Basic @BBL P1S 0.4 nozzle.json",
    "keys": 79
   }
  },

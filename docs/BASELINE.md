@@ -74,3 +74,6 @@ So NexSpiro's "0.20 Standard" is not Orca's: fewer walls, different infill, no A
 ## Needed from you
 1. Run `tools/orca-ref/README.md` on a dev machine (Orca version + OS), commit `tests/golden/ref/*.gcode` + stats, or tell me where the Orca binary is reachable.
 2. Colour parts (`two-colour`, `four-colour`) need a 3MF with filament assignment: build once in Orca GUI, or confirm `--load-filament-ids` works on your version.
+
+
+> **Correction (Phase 3):** the P1S reference set above used `0.20mm Standard @BBL P1P`; Orca offers the `@BBL X1C` presets for the P1S. The set was regenerated; the P1S process diff in this file is stale.

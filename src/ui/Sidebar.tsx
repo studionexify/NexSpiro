@@ -1,12 +1,13 @@
 import { useUi } from '../state/ui';
 import { useMemo, useState, type ReactNode } from 'react';
-import { FILAMENTS, filamentById } from '../profiles/filaments';
+import { filamentsFor, filamentById } from '../profiles/filaments';
+import { processPresetsFor } from '../profiles/orcaPresets';
 import { touchAdd } from './TouchMods';
 import { arcSupportNote, PRINTERS, printerById } from '../profiles/printers';
 import { autoFlushMatrix } from '../profiles/flush';
 import { baseProcess, bedTemps, effectiveNozzle, NOZZLES } from '../profiles/resolve';
 import { filamentConfig } from '../profiles/filamentParams';
-import { HEIGHT_RANGE_KEYS, MODIFIER_KEYS, OBJECT_KEYS, PARAM_BY_KEY, PROCESS_PARAMS, PROCESS_PRESETS, PROCESS_TABS, type Config, type ProcessTab } from '../profiles/settings';
+import { HEIGHT_RANGE_KEYS, MODIFIER_KEYS, OBJECT_KEYS, PARAM_BY_KEY, PROCESS_PARAMS, PROCESS_TABS, type Config, type ProcessTab } from '../profiles/settings';
 import { activeUserPreset, currentPresetValue, isActiveUserPresetModified, selectPresetValue } from '../state/userPresets';
 import { USER_PREFIX } from '../profiles/userPresets';
 import { amsUnavailableReason, syncAmsFromPrinter } from '../state/amsSync';
@@ -149,7 +150,7 @@ export function PresetOptions({ modified, model }: { modified: boolean; model?: 
   const at = model ? ` @${printerById(s.printerId).model}` : '';
   return <>
     <optgroup label="System presets">
-      {PROCESS_PRESETS.map((p) => <option key={p.id} value={p.id}>{mark(!up && modified && p.id === s.presetId, p.name, at)}</option>)}
+      {processPresetsFor(s.printerId).map((p) => <option key={p.id} value={p.id}>{mark(!up && modified && p.id === s.presetId, p.name, at)}</option>)}
     </optgroup>
     {s.userPresets.length > 0 && (
       <optgroup label="My presets">
@@ -225,7 +226,7 @@ export function FilamentCard() {
                 <input type="color" value={f.color} onChange={(e) => update(k, { color: e.target.value })} />
               </label>
               <select className="select" value={f.presetId} aria-label={`Filament ${k + 1}`} onChange={(e) => update(k, { presetId: e.target.value })}>
-                {FILAMENTS.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+                {filamentsFor(printerId).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
               </select>
               <span className="badge mat" title={f.overrides ? 'Filament type · settings changed on this slot' : 'Filament type'}>{String(f.overrides?.filament_type ?? fil.type)}{f.overrides ? '*' : ''}</span>
               {f.planned

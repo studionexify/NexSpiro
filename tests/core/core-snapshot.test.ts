@@ -2,6 +2,7 @@
 // Hashes in core-snapshot.json were captured on v0.2-final, then regenerated once when the Patternex-only setting
 // `mmu_paint_depth` was dropped from the schema (verified by diff: that single `; mmu_paint_depth = 1.5` config-block
 // comment is the ONLY difference to v0.2-final output; every move is identical). Regenerate only on purpose: UPDATE_CORE_SNAPSHOT=1.
+// Phase 3: rebaselined ON PURPOSE. The 0.20 preset is now each printer's Orca "0.20 Standard"; changed values per printer are listed in docs/PHASE3_PROCESS_CHANGES.md.
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';

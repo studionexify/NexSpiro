@@ -4,7 +4,8 @@
 // Replaces the old left Sidebar; it reuses the Sidebar's cards and process model so behaviour is identical.
 import { askOk } from '../askOk';
 import { useEffect, useRef, useState } from 'react';
-import { PARAM_BY_KEY, PROCESS_PRESETS, PROCESS_TABS, type ProcessTab } from '../../profiles/settings';
+import { processPresetsFor } from '../../profiles/orcaPresets';
+import { PARAM_BY_KEY, PROCESS_TABS, type ProcessTab } from '../../profiles/settings';
 import { useStore } from '../../state/store';
 import { applyIntentPreset, INTENT_PRESETS, useActiveIntentPreset, useUi } from '../../state/ui';
 import { ParamRow } from '../ParamRow';
@@ -115,7 +116,7 @@ function PresetModal({ onClose }: { onClose: () => void }) {
       <span className="spacer" />
       <button className="btn-primary btn-small" onClick={onClose}>Done</button>
     </>}>
-      <p className="muted" style={{ fontSize: 12, marginTop: 0 }}>Save the current process settings ({PROCESS_PRESETS.find((p) => p.id === s.presetId)?.name ?? s.presetId}{n ? ` + ${n} change${n === 1 ? '' : 's'}` : ''}) as your own preset. Presets are kept on this computer and saved with the project.</p>
+      <p className="muted" style={{ fontSize: 12, marginTop: 0 }}>Save the current process settings ({processPresetsFor(s.printerId).find((p) => p.id === s.presetId)?.name ?? s.presetId}{n ? ` + ${n} change${n === 1 ? '' : 's'}` : ''}) as your own preset. Presets are kept on this computer and saved with the project.</p>
       <div className="row" style={{ display: 'flex', gap: 6 }}>
         <input className="input" style={{ flex: 1 }} placeholder="Preset name" aria-label="New preset name" value={name} autoFocus
           onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} />

@@ -2307,7 +2307,7 @@ export const SETTING_STATUS: Record<string, { status: 'implemented' | 'partial' 
  },
  "filament_retraction_length": {
   "status": "implemented",
-  "implementedIn": "src/profiles/resolve.ts:127",
+  "implementedIn": "src/profiles/resolve.ts:128",
   "testId": "tests/settings-wiring.test.ts:416"
  },
  "filament_z_hop": {

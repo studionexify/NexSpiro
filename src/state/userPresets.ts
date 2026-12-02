@@ -1,5 +1,5 @@
 // User process preset actions (save / apply / rename / overwrite / delete) on the store.
-import { PROCESS_PRESETS } from '../profiles/settings';
+import { processPresetsFor } from '../profiles/orcaPresets';
 import { USER_PREFIX, userPresetModified, type UserPreset } from '../profiles/userPresets';
 import { newId, useStore } from './store';
 
@@ -30,7 +30,7 @@ export function applyUserPreset(id: string) {
   const s = st();
   const p = s.userPresets.find((x) => x.id === id);
   if (!p) return;
-  const base = PROCESS_PRESETS.some((x) => x.id === p.basePresetId) ? p.basePresetId : s.presetId;
+  const base = processPresetsFor(s.printerId).some((x) => x.id === p.basePresetId) ? p.basePresetId : s.presetId;
   s.set({ presetId: base, overrides: structuredClone(p.overrides), userPresetId: p.id });
   s.markDirty();
 }

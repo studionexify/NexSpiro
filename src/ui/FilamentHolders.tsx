@@ -1,6 +1,7 @@
 // Filament holders UI: the machine's loaded-filament list (Device tab), the source badge used on the Filament
 // card, and the prompt shown when the machine's filaments change under objects or designs that use them.
-import { FILAMENTS, filamentById } from '../profiles/filaments';
+import { filamentsFor, filamentById } from '../profiles/filaments';
+import { useStore } from '../state/store';
 import { addHolder, answerPrompt, editHolder, removeHolder, takeReported, useHolders, type Holder } from '../state/holders';
 import { Icon } from './icons';
 import { Modal } from './Modals';
@@ -21,6 +22,7 @@ export function HolderBadge({ h }: { h?: Holder }) {
  *  is the project's printer. */
 export function HoldersTile({ deviceKey, title = 'Filament holders' }: { deviceKey: string; title?: string }) {
   const list = useHolders((s) => s.lists[deviceKey]) ?? [];
+  const printerId = useStore((s) => s.printerId);
   return (
     <div className="tile holders-tile">
       <div className="row" style={{ marginBottom: 6 }}>
@@ -38,7 +40,7 @@ export function HoldersTile({ deviceKey, title = 'Filament holders' }: { deviceK
               <input type="color" disabled={locked} value={h.color} onChange={(e) => editHolder(deviceKey, i, { color: e.target.value.toUpperCase() })} />
             </label>
             <select className="select" disabled={locked} value={h.presetId} aria-label={`Holder ${i + 1} filament`} onChange={(e) => editHolder(deviceKey, i, { presetId: e.target.value })}>
-              {FILAMENTS.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+              {filamentsFor(printerId).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
             </select>
             <HolderBadge h={h} />
             {h.reported && (

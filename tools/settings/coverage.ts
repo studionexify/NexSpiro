@@ -19,7 +19,7 @@ const walk = (d: string, out: string[] = []): string[] => {
   return out;
 };
 const rel = (p: string) => relative(ROOT, p).replaceAll('\\', '/');
-const SKIP_SRC = /(^|\/)(ui\/|profiles\/(settings|machineParams|filamentParams|registry|settingStatus[^/]*)\.ts$|.*\.d\.ts$)/;
+const SKIP_SRC = /(^|\/)(ui\/|profiles\/(settings|machineParams|filamentParams|registry|orcaPresets|settingStatus[^/]*)\.ts$|profiles\/vendor\/presets\/|.*\.d\.ts$)/;
 const srcFiles = walk(join(ROOT, 'src')).filter((p) => !SKIP_SRC.test(rel(p)));
 const testFiles = walk(join(ROOT, 'tests')).filter((p) => !rel(p).includes('_removed'));
 const read = (files: string[]) => files.map((p) => ({ p: rel(p), lines: readFileSync(p, 'utf8').split('\n') }));

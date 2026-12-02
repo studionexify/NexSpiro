@@ -4,7 +4,8 @@ import { filamentById } from './filaments';
 import { FILAMENT_OVERRIDE_KEYS, filamentConfig, PLATE_TEMP_KEYS } from './filamentParams';
 import { MACHINE_DEFAULTS } from './machineParams';
 import { printerById, type PlateType } from './printers';
-import { PROCESS_DEFAULTS, PROCESS_PRESETS, type Config } from './settings';
+import { PROCESS_DEFAULTS, type Config } from './settings';
+import { processPresetFor } from './orcaPresets';
 
 export interface ProfileSelection {
   printerId: string;
@@ -29,14 +30,14 @@ export function effectiveNozzle(printerId: string, machineOverrides?: Config): n
 
 export function baseProcess(sel: Pick<ProfileSelection, 'printerId' | 'presetId' | 'machineOverrides'>): Config {
   const printer = printerById(sel.printerId);
-  const preset = PROCESS_PRESETS.find((p) => p.id === sel.presetId) ?? PROCESS_PRESETS[3];
+  const preset = processPresetFor(printer.id, sel.presetId);
   const nz = effectiveNozzle(sel.printerId, sel.machineOverrides);
   const scaled: Config = nz === 0.4 ? {} : {
     line_width: +(nz * 1.05).toFixed(2), outer_wall_line_width: +(nz * 1.05).toFixed(2), inner_wall_line_width: +(nz * 1.125).toFixed(2),
     top_surface_line_width: +(nz * 1.05).toFixed(2), sparse_infill_line_width: +(nz * 1.125).toFixed(2),
     internal_solid_infill_line_width: +(nz * 1.05).toFixed(2), support_line_width: +(nz * 1.05).toFixed(2), initial_layer_line_width: +(nz * 1.25).toFixed(2),
   };
-  const merged: Config = { ...PROCESS_DEFAULTS, ...scaled, ...printer.processOverrides, ...preset.values };
+  const merged: Config = { ...PROCESS_DEFAULTS, ...scaled, ...printer.processOverrides, ...(preset?.values ?? {}) };
   // layers stay between 10% and 75% of the nozzle diameter (and never below 0.04 mm)
   const lo = Math.max(0.04, +(nz * 0.1).toFixed(2)), hi = Math.floor(nz * 75 + 1e-9) / 100;
   const fit = (v: unknown) => Math.min(hi, Math.max(lo, Number(v)));

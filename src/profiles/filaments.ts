@@ -50,4 +50,9 @@ export const FILAMENTS: FilamentProfile[] = [
     fanMin: 30, fanMax: 60, fanOffFirstLayers: 1, slowDownLayerTime: 6, slowDownMinSpeed: 20, maxVolumetricSpeed: 12, flowRatio: 1, retractionLength: 0.4 },
 ];
 
+// Orca vendor presets (per printer). Generic entries above stay first so type lookups (AMS sync) keep finding them.
+import { ORCA_FILAMENTS } from './orcaPresets';
+FILAMENTS.push(...ORCA_FILAMENTS);
+/** Filaments offered for a printer: the generic ones plus that printer's Orca presets. */
+export const filamentsFor = (printerId: string): FilamentProfile[] => FILAMENTS.filter((f) => !('printerId' in f) || (f as { printerId: string }).printerId === printerId);
 export const filamentById = (id: string) => FILAMENTS.find((f) => f.id === id) ?? FILAMENTS[0];
