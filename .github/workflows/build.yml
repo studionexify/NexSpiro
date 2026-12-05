@@ -1,0 +1,20 @@
+name: Build (internal)
+on: workflow_dispatch
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: deps/build
+          key: deps-linux-${{ hashFiles('deps/**/CMakeLists.txt', 'deps/*.cmake') }}
+      - run: sudo ./build_linux.sh -u
+      - run: ./build_linux.sh -d
+      - run: ./build_linux.sh -s -i
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexspiro-linux
+          path: build/*.AppImage
+          retention-days: 7
