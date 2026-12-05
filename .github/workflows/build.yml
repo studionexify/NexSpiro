@@ -18,3 +18,21 @@ jobs:
           name: nexspiro-linux
           path: build/*.AppImage
           retention-days: 7
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: deps/build
+          key: deps-win-${{ hashFiles('deps/**/CMakeLists.txt', 'deps/*.cmake') }}
+      - run: .\build_win.bat -d
+        shell: cmd
+      - run: .\build_win.bat -s -i
+        shell: cmd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexspiro-windows
+          path: build*/OrcaSlicer
+          retention-days: 7
